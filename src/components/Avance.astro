@@ -1,0 +1,38 @@
+---
+/** Barra y texto "N de M subtemas" con los valores iniciales; el script los actualiza. */
+import type { EtapaDeCatalogo } from '../lib/progreso/catalogo.ts';
+import { avanceDeEtapa } from '../lib/progreso/derivar.ts';
+import { textoDeAvance } from '../lib/progreso/textos.ts';
+import { documentoVacio } from '../lib/progreso/tipos.ts';
+
+interface Props {
+  etapa: EtapaDeCatalogo;
+}
+
+const { etapa } = Astro.props;
+const avance = avanceDeEtapa(etapa, documentoVacio());
+---
+
+{avance.tieneContenido ? (
+  <div class="avance" data-avance={etapa.id}>
+    <div class="barra" aria-hidden="true"><span data-campo="barra"></span></div>
+    <span data-campo="texto">{textoDeAvance(avance)}</span>
+    {avance.contenidoParcial && <span class="parcial">contenido parcial</span>}
+  </div>
+) : (
+  <span class="secundario-texto">Sin contenido aún</span>
+)}
+
+<style>
+  .avance {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.375rem 0;
+    font-size: 0.8125rem;
+  }
+
+  .parcial {
+    color: var(--advertencia);
+  }
+</style>

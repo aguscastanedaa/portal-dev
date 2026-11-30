@@ -1,8 +1,221 @@
 ---
-import EnConstruccion from '../components/EnConstruccion.astro';
+import Avance from '../components/Avance.astro';
+import EtiquetaProfundidad from '../components/EtiquetaProfundidad.astro';
 import Base from '../layouts/Base.astro';
+import { estadoDeEtapa } from '../lib/progreso/derivar.ts';
+import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_ETAPA } from '../lib/progreso/textos.ts';
+import { documentoVacio } from '../lib/progreso/tipos.ts';
+import { leerContenido } from '../lib/sitio/contenido.ts';
+import { CAPAS_TRANSVERSALES, NOMBRE_DE_PROFUNDIDAD } from '../lib/sitio/textos.ts';
+
+const { etapas, catalogo } = await leerContenido();
+const filas = etapas.map(({ data }) => ({
+  ...data,
+  enCatalogo: catalogo.find((e) => e.id === data.id)!,
+}));
 ---
 
 <Base titulo="Roadmap" seccion="roadmap">
-  <EnConstruccion titulo="Roadmap" hito="M1" />
+  <h1>Roadmap</h1>
+  <p class="bajada">{filas.length} etapas ordenadas por dependencias.</p>
+
+  <div class="desplazable">
+    <table>
+      <caption class="solo-lectores">Etapas del recorrido. Cada nombre lleva a la página de la etapa.</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="c-etapa">Etapa</th>
+          <th scope="col" class="c-nombre">Nombre</th>
+          <th scope="col">Contenido</th>
+          <th scope="col" class="c-prof">Prof.</th>
+          <th scope="col" class="c-requiere">Requiere</th>
+          <th scope="col" class="c-estado">Estado</th>
+          <th scope="col" class="c-avance">Avance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map((etapa) => (
+          <tr>
+            <th scope="row">{codigoDeEtapa(etapa.id)}</th>
+            <td class="nombre">
+              <a href={`/etapas/${etapa.id}`}>{etapa.titulo}</a>
+            </td>
+            <td class="secundario-texto">{etapa.contenidoBreve}</td>
+            <td><EtiquetaProfundidad nivel={etapa.profundidad} /></td>
+            <td class="secundario-texto requisitos">
+              {etapa.requiere.length > 0 ? (
+                etapa.requiere.map(codigoDeEtapa).join(' ')
+              ) : (
+                <Fragment>
+                  <span aria-hidden="true">—</span>
+                  <span class="solo-lectores">Ninguno</span>
+                </Fragment>
+              )}
+            </td>
+            <td class="estado" data-estado-etapa={etapa.id}>
+              {NOMBRE_DE_ESTADO_DE_ETAPA[estadoDeEtapa(etapa.enCatalogo, documentoVacio())]}
+            </td>
+            <td><Avance etapa={etapa.enCatalogo} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="pie"><strong>Capas transversales</strong> · {CAPAS_TRANSVERSALES.join(' · ')}</p>
+  <p class="pie">
+    <strong>Profundidad</strong> · {Object.entries(NOMBRE_DE_PROFUNDIDAD).map(([letra, nombre]) => `${letra} ${nombre}`).join(' · ')}
+  </p>
 </Base>
+
+<style>
+  .desplazable {
+    overflow-x: auto;
+    /* Lugar para el contorno de foco. */
+    padding: 3px;
+    margin: -3px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 50rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    height: var(--alto-control);
+    padding: 0 0.375rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 1rem;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 1rem;
+  }
+
+  thead th {
+    height: 2rem;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .c-etapa {
+    width: 4rem;
+  }
+
+  .c-nombre {
+    width: 11rem;
+  }
+
+  .c-prof {
+    width: 3rem;
+  }
+
+  .c-requiere {
+    width: 5.5rem;
+  }
+
+  .c-estado {
+    width: 7rem;
+  }
+
+  .c-avance {
+    width: 8.5rem;
+  }
+
+  /* Toda la fila abre la etapa: el enlace del nombre se extiende sobre ella. */
+  tbody tr {
+    position: relative;
+  }
+
+  .nombre a {
+    color: var(--texto);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nombre a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .nombre a:focus-visible {
+    outline: none;
+  }
+
+  .nombre a:focus-visible::after {
+    outline: 3px solid var(--acento);
+    outline-offset: -3px;
+    border-radius: var(--radio-boton);
+  }
+
+  tbody tr:hover .nombre a {
+    color: var(--acento);
+    text-decoration: underline;
+  }
+
+  tbody th,
+  tbody td {
+    border-top: 1px solid var(--borde);
+    background: var(--fondo-tarjeta);
+  }
+
+  tbody th:first-child {
+    border-left: 1px solid var(--borde);
+  }
+
+  tbody td:last-child {
+    border-right: 1px solid var(--borde);
+  }
+
+  tbody tr:first-child th {
+    border-top-left-radius: var(--radio-tarjeta);
+  }
+
+  tbody tr:first-child td:last-child {
+    border-top-right-radius: var(--radio-tarjeta);
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  tbody tr:last-child th {
+    border-bottom-left-radius: var(--radio-tarjeta);
+  }
+
+  tbody tr:last-child td:last-child {
+    border-bottom-right-radius: var(--radio-tarjeta);
+  }
+
+  .requisitos,
+  .estado {
+    font-size: 0.8125rem;
+  }
+
+  .pie {
+    margin: 1.25rem 0 0;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+  }
+
+  .pie + .pie {
+    margin-top: 0.25rem;
+  }
+
+  .pie strong {
+    color: var(--texto);
+  }
+</style>

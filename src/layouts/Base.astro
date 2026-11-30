@@ -1,5 +1,9 @@
 ---
 import BarraLateral, { type Seccion } from '../components/BarraLateral.astro';
+import { avanceGlobal } from '../lib/progreso/derivar.ts';
+import { notaDeAvanceGlobal, porcentaje } from '../lib/progreso/textos.ts';
+import { documentoVacio } from '../lib/progreso/tipos.ts';
+import { leerContenido } from '../lib/sitio/contenido.ts';
 import '../styles/global.css';
 
 interface Props {
@@ -8,6 +12,10 @@ interface Props {
 }
 
 const { titulo, seccion } = Astro.props;
+const { catalogo } = await leerContenido();
+const inicial = avanceGlobal(catalogo, documentoVacio());
+// "<" escapado: el JSON no puede cerrar la etiqueta <script>.
+const catalogoJson = JSON.stringify(catalogo).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -22,10 +30,28 @@ const { titulo, seccion } = Astro.props;
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <div class="marco">
-      <BarraLateral seccion={seccion} />
+      <BarraLateral seccion={seccion}>
+        <div class="avance-global">
+          <p>Avance global: <strong data-global="porcentaje">{porcentaje(inicial.fraccion)}</strong></p>
+          <div class="barra" aria-hidden="true"><span data-global="barra"></span></div>
+          <p class="nota">{notaDeAvanceGlobal(inicial)}</p>
+        </div>
+      </BarraLateral>
       <main class="contenido" id="contenido" tabindex="-1">
+        <noscript>
+          <div class="aviso">
+            <p>Sin JavaScript no se puede leer ni guardar tu progreso: se muestran los valores iniciales.</p>
+          </div>
+        </noscript>
+        <div role="status">
+          <div class="aviso" data-aviso-progreso hidden><p></p></div>
+        </div>
         <slot />
       </main>
     </div>
+    <script type="application/json" id="catalogo" is:inline set:html={catalogoJson}></script>
+    <script>
+      import '../scripts/progreso.ts';
+    </script>
   </body>
 </html>

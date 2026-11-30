@@ -1,0 +1,15 @@
+---
+import { NOMBRE_DE_PROFUNDIDAD } from '../lib/sitio/textos.ts';
+
+interface Props {
+  nivel: 'P' | 'F' | 'C';
+}
+
+const { nivel } = Astro.props;
+const nombre = NOMBRE_DE_PROFUNDIDAD[nivel];
+---
+
+<span class={`etiqueta etiqueta-${nivel}`} title={`Profundidad ${nombre}`}>
+  <span aria-hidden="true">{nivel}</span>
+  <span class="solo-lectores">{nombre}</span>
+</span>
