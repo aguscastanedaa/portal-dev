@@ -28,3 +28,5 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 | `npm test` | Pruebas automáticas |
 | `npm run typecheck` | Revisa los tipos |
 | `npm run check:links` | Comprueba los enlaces del contenido (manual, solo avisa; usa internet) |
+| `npm run check:site` | Después de `build`: páginas esperadas, enlaces internos y nada cargado de internet |
+| `npm run check:contrast` | Contraste de los colores |

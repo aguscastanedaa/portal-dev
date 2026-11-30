@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (ajustes M0.1).
+Última actualización: 2026-11-30 (hito M1).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md) y [ADR 002](docs/adr/002-estados-y-progreso.md). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md) y [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura de la interfaz, a revisar con M1). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -56,16 +56,25 @@ content/                 contenido (lo único que se edita para estudiar)
   datos/glosario.yaml
 src/
   content.config.ts      colecciones de Astro
-  lib/contenido/         esquemas y lógica pura compartida
-  pages/                 pantallas (por ahora, una provisoria)
+  layouts/Base.astro     barra lateral, avisos y datos para el progreso
+  components/            piezas de interfaz
+  pages/                 roadmap, etapas/[id], bibliografia; unidades y glosario provisorias
+  scripts/               TypeScript que corre en el navegador
+  styles/global.css      variables de color y estilos comunes
+  lib/contenido/         esquemas y lógica pura del contenido
+  lib/progreso/          documento, guardado, estados y avance
+  lib/sitio/             ayudas de las páginas
 scripts/
   validar.ts             npm run validate
   validador/             lectura, reglas e informe
   comprobar-enlaces.ts   npm run check:links
-  enlaces/
+  comprobar-sitio.ts     npm run check:site
+  comprobar-contraste.ts npm run check:contrast
+  enlaces/  sitio/  contraste/
 tests/                   pruebas; tests/datos/ son datos ficticios
 docs/                    referencia, maqueta y ADR
 public/                  archivos estáticos
+capturas/                capturas de verificación (git la ignora)
 ```
 
 ## Formato del contenido
@@ -106,7 +115,21 @@ npm run typecheck
 npm run build          # valida primero (prebuild)
 npm run preview
 npm run check:links    # manual, usa internet, no falla por enlaces caídos
+npm run check:site     # después de build: páginas, enlaces internos, nada de internet
+npm run check:contrast # contraste de los colores
 ```
+
+Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, usá un archivo (`git commit -F mensaje.txt`).
+
+## Pantallas disponibles
+
+| Ruta | Estado |
+|---|---|
+| `/` | Redirige a `/roadmap` |
+| `/roadmap`, `/etapas/<id>`, `/bibliografia` | Funcionan (M1) |
+| `/unidades`, `/glosario` | Provisorias ("En construcción") |
+
+El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Exportar e importar llegan en M4.
 
 `npm run validate` termina con código 1 si hay errores y 0 si solo hay avisos (`$LASTEXITCODE`).
 
@@ -116,7 +139,7 @@ npm run check:links    # manual, usa internet, no falla por enlaces caídos
 |---|---|---|
 | M0 | Esqueleto, esquemas, validador con pruebas, datos semilla | Aprobado |
 | M0.1 | Ajustes de la especificación v1.1.1 | Hecho |
-| M1 | Roadmap, Etapa y Bibliografía | Sin empezar |
+| M1 | Roadmap, Etapa y Bibliografía | Hecho; falta la revisión del usuario |
 | M2 | Unidades, detalle de unidad y subtema | Sin empezar |
 | M3 | Visor, maximizar, términos en el texto | Sin empezar |
 | M4 | Cuestionario y progreso | Sin empezar |
@@ -124,7 +147,9 @@ npm run check:links    # manual, usa internet, no falla por enlaces caídos
 
 ## Qué sigue
 
-1. M1.
+1. Revisión de M1 en el navegador.
+2. M2: listado de unidades, detalle de unidad y subtema. Necesita el subtema de ejemplo `e0-terminal-shell-basico`.
+3. Al crear las pantallas de M2, enlazar las unidades (página de etapa) y los subtemas ("Usado en").
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 

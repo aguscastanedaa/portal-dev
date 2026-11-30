@@ -6,6 +6,9 @@ dist/
 # dependencias
 node_modules/
 
+# capturas de pantalla de la verificación manual
+capturas/
+
 # cobertura de pruebas
 coverage/
 

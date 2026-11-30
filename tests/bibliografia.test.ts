@@ -48,6 +48,15 @@ describe('"Usado en"', () => {
     assert.equal(usos.get('curso')?.length, 1);
     assert.equal(usos.get('nadie'), undefined);
   });
+
+  test('ordena por unidad, aunque los subtemas lleguen mezclados', () => {
+    const de = (titulo: string, unidad: string) => ({ titulo, unidad, referencias: [{ recurso: 'libro' }] });
+    const usos = usosDeRecursos(
+      [de('B1', 'e1-b'), de('A1', 'e0-a'), de('B2', 'e1-b'), de('A2', 'e0-a')],
+      [...unidades, { id: 'e1-b', titulo: 'Unidad B', etapa: 'e1' }],
+    );
+    assert.deepEqual(usos.get('libro')!.map((u) => u.subtema), ['A1', 'A2', 'B1', 'B2']);
+  });
 });
 
 describe('enlaces dentro de las notas', () => {

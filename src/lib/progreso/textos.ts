@@ -45,7 +45,8 @@ export function textoDeAvance({ completados, total }: AvanceDeEtapa): string {
 
 export function notaDeAvanceGlobal({ excluidas }: AvanceGlobal): string {
   if (excluidas.length === 0) return '';
-  return `Sin contar ${enumerar(excluidas.map(codigoDeEtapa))}: no tienen horas estimadas.`;
+  const verbo = excluidas.length === 1 ? 'no tiene' : 'no tienen';
+  return `Sin contar ${enumerar(excluidas.map(codigoDeEtapa))}: ${verbo} horas estimadas.`;
 }
 
 /** AAAA-MM-DD -> DD/MM/AAAA */

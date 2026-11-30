@@ -44,19 +44,22 @@ export interface Uso {
   etapa: string;
 }
 
-/** Por id de recurso, los subtemas que lo referencian (una vez cada uno). */
+/**
+ * Por id de recurso, los subtemas que lo referencian (una vez cada uno), en el
+ * orden de `unidades` y, dentro de cada una, en el de `subtemas`.
+ */
 export function usosDeRecursos(
   subtemas: { titulo: string; unidad: string; referencias: { recurso: string }[] }[],
   unidades: { id: string; titulo: string; etapa: string }[],
 ): Map<string, Uso[]> {
   const usos = new Map<string, Uso[]>();
-  for (const subtema of subtemas) {
-    const unidad = unidades.find((u) => u.id === subtema.unidad);
-    if (!unidad) continue;
-    for (const recurso of new Set(subtema.referencias.map((r) => r.recurso))) {
-      const lista = usos.get(recurso) ?? [];
-      lista.push({ subtema: subtema.titulo, unidad: unidad.titulo, etapa: unidad.etapa });
-      usos.set(recurso, lista);
+  for (const unidad of unidades) {
+    for (const subtema of subtemas.filter((s) => s.unidad === unidad.id)) {
+      for (const recurso of new Set(subtema.referencias.map((r) => r.recurso))) {
+        const lista = usos.get(recurso) ?? [];
+        lista.push({ subtema: subtema.titulo, unidad: unidad.titulo, etapa: unidad.etapa });
+        usos.set(recurso, lista);
+      }
     }
   }
   return usos;

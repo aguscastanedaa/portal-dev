@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import { parse } from 'yaml';
+import recursosYaml from '../../content/datos/recursos.yaml?raw';
 import FichaDeRecurso from '../components/FichaDeRecurso.astro';
 import Base from '../layouts/Base.astro';
 import {
@@ -11,12 +13,17 @@ import {
 } from '../lib/sitio/bibliografia.ts';
 import { leerContenido } from '../lib/sitio/contenido.ts';
 
-// Se conserva el orden del archivo recursos.yaml.
-const recursos = (await getCollection('recursos')).map((r) => r.data);
-const { unidades, subtemas } = await leerContenido();
+// Se muestra el orden del archivo: Astro devuelve las colecciones ordenadas por id.
+const orden = (parse(recursosYaml) as { id: string }[]).map((r) => r.id);
+const recursos = (await getCollection('recursos'))
+  .map((r) => r.data)
+  .sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+const { unidades, subtemas, catalogo } = await leerContenido();
+// Las unidades en el orden del recorrido: etapa y, dentro de ella, unidad.
+const enOrden = catalogo.flatMap((e) => e.unidades.map((u) => unidades.find((x) => x.data.id === u.id)!.data));
 const usos = usosDeRecursos(
   subtemas.map((s) => s.data),
-  unidades.map((u) => u.data),
+  enOrden,
 );
 const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verificado' : autor);
 ---

@@ -216,7 +216,11 @@ describe('avance global (5.10)', () => {
     const global = avanceGlobal(etapas, con({ s5: 'completado' }));
     assert.equal(global.fraccion, 0);
     assert.deepEqual([global.incluidas, global.excluidas], [['e0', 'e1'], ['e5']]);
-    assert.equal(notaDeAvanceGlobal(global), 'Sin contar E5: no tienen horas estimadas.');
+    assert.equal(notaDeAvanceGlobal(global), 'Sin contar E5: no tiene horas estimadas.');
+    assert.equal(
+      notaDeAvanceGlobal({ ...global, excluidas: ['e5', 'e6'] }),
+      'Sin contar E5 y E6: no tienen horas estimadas.',
+    );
   });
 
   test('aprobar una prueba no cambia el avance', () => {

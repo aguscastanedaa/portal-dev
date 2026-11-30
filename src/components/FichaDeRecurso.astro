@@ -117,15 +117,18 @@ const listas = [
   .etapas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
   }
 
-  /* Enlaces sueltos: al menos 44 px de lado para tocarlos. */
+  /* Enlaces sueltos con forma de botón: al menos 44 px de lado para tocarlos. */
   .etapas a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: var(--alto-control);
     min-height: var(--alto-control);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-boton);
   }
 </style>
