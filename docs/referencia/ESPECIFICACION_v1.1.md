@@ -6,6 +6,8 @@
 > Marcas: **[Decidido]** cerrado · **[Hipótesis]** estimación a ajustar · **[Pendiente]** falta decidir o verificar.
 
 Fecha: 2026-11-30. Meta de la primera entrega: **2026-12-11**.
+**v1.1.3 (tras C1 paso 1, 2026-11-30):** el ejecutar comandos en Ubuntu permite LEER fuera de la carpeta temporal (nunca escribir); C4 aclarada; ejemplos con usuario genérico. Ver sección 12.
+
 **v1.1.2 (tras M1, 2026-11-30):** el estado de unidad ignora los subtemas opcionales; `parcial` exige descripción y aplica la regla del 40 % como aviso; el aviso C13 solo salta si la parte citada no está verificada; el subtema muestra sus requisitos. Ver sección 12.
 **v1.1.1 (tras M0, 2026-11-30):** entorno de aprendizaje = Ubuntu en WSL2; estado `parcial` de unidad; avance con subtemas planificados; reglas de consulta de la prueba de E0; build falla ante recursos `no-verificado`. Ver sección 12.
 
@@ -166,7 +168,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `parcial` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas. Una `parcial` exige descripción de la unidad y que **cada subtema escrito** esté completo (presentación, referencias, consignas y al menos 1 pregunta) pero **no** exige las 8 a 12 preguntas de la unidad ni los términos de conjunto; esas reglas se aplican cuando pasa a `escrita` |
 | C2 | **Regla 10 reemplazada:** el build **no falla** por `borrador`. Falla si una unidad `revisada` contiene subtemas en `borrador`. Los borradores se muestran con la marca BORRADOR |
 | C3 | **Cuestionario:** la posición de `correcta` en el archivo no importa (la app mezcla). Cada opción **incorrecta** lleva `error`: el error de razonamiento real que representa. Error de build si falta |
-| C4 | **Calidad de preguntas (error de build, por unidad escrita; aviso en unidad `parcial`):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
+| C4 | **Calidad de preguntas (error de build, por unidad escrita; en unidad `parcial` SOLO la regla del 40 % pasa a aviso, todo lo demás sigue siendo error):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
 | C5 | **Sintaxis de presentación (propia, mínima):** `---` separa diapositivas; `Note:` abre la **explicación ampliada** de esa diapositiva (se muestra debajo del visor, no dentro de la diapositiva); `{{t:id}}` término del glosario; `{{ref:id}}` referencia del subtema. No se usan atributos de reveal.js ni separadores verticales. El Markdown se convierte a HTML al compilar y reveal.js solo muestra el resultado |
 | C6 | **Regla 8 precisada:** todo `{{t:id}}` usado en una presentación debe estar en `terminos` del subtema (error). Un término declarado y no usado es aviso |
 | C7 | **Regla 9 precisada:** las definiciones del glosario referencian otros términos con `{{t:id}}`, y el build verifica que existan. El texto libre no se verifica |
@@ -195,7 +197,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 - Ninguna jerga ni sintaxis antes de definirla. Los ejemplos parten de lo que ya conocés (IDE, web, git desde el IDE).
 - Referencias a la bibliografía con **parte exacta verificada** o sin parte (`completo`).
 - Consignas que obligan a pensar: predecir antes de ejecutar, romper y diagnosticar, explicar con tus palabras, implementar. Prohibido "copiá este comando y pegalo" como consigna.
-- **Todo comando de ejemplo se ejecuta de verdad en Ubuntu (WSL2)**, el entorno de aprendizaje, y la salida se guarda como evidencia en el reporte. Claude Code lo hace con `wsl` en una carpeta temporal dentro de Linux (nunca sobre archivos de Windows ni fuera de esa carpeta). Si algo no se puede ejecutar así, queda marcado "no probado" y lo probás vos, pegando la salida. Lo no probado se marca "no probado".
+- **Todo comando de ejemplo se ejecuta de verdad en Ubuntu (WSL2)**, el entorno de aprendizaje, y la salida se guarda como evidencia en el reporte. Claude Code lo hace con `wsl` en una carpeta temporal dentro de Linux (nunca sobre archivos de Windows). Toda escritura ocurre solo dentro de esa carpeta; fuera de ella solo se LEE, y solo directorios del sistema (`/`, `/usr`, `/etc`), nunca el directorio personal del usuario ni `/mnt/c`. Las salidas que se publican usan un usuario genérico (`estudiante`) avisando que el nombre real será otro. Si algo no se puede ejecutar así, queda marcado "no probado" y lo probás vos, pegando la salida. Lo no probado se marca "no probado".
 - Preguntas de razonamiento (predecir una salida, interpretar un error, justificar una decisión).
 
 **Orden de escritura de E0:**
@@ -265,3 +267,4 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | Recursos | Se resuelven los duplicados (vale el segundo bloque) |
 | v1.1.1 (tras M0) | Ubuntu en WSL2 como entorno de aprendizaje; `contenido: parcial` (C1); `subtemasPlanificados` y `opcional` (C12); recursos `no-verificado` fallan el build (C13); `id` de referencia (C14); avance de etapa con denominador planificado (5.10); reglas de consulta de la prueba de E0; filtro de Bibliografía para `rfc` y `repositorio`; 24 unidades en lugar de 23 |
 | v1.1.2 (tras M1) | Estado de unidad sin opcionales (5.4); `parcial` exige descripción (C1); regla del 40 % como aviso en `parcial` (C4); aviso C13 solo con parte sin verificar; línea Requiere en el subtema (5.6) |
+| v1.1.3 (tras C1 paso 1) | Lectura permitida fuera de la carpeta temporal (solo directorios del sistema); C4 aclarada; usuario genérico en salidas publicadas |
