@@ -1,0 +1,82 @@
+/** Lógica de la pantalla Bibliografía (especificación 5.3). Funciones puras. */
+import type { Recurso } from '../contenido/esquemas.ts';
+
+export const FILTROS = [
+  { id: 'todos', nombre: 'Todos' },
+  { id: 'libros', nombre: 'Libros' },
+  { id: 'cursos', nombre: 'Cursos' },
+  { id: 'documentacion', nombre: 'Documentación' },
+  { id: 'videos', nombre: 'Videos' },
+] as const;
+
+export type Filtro = (typeof FILTROS)[number]['id'];
+
+/** En qué filtro aparece cada tipo. `rfc` y `repositorio` van en Documentación. */
+export const FILTRO_DE_TIPO: Record<Recurso['tipo'], Exclude<Filtro, 'todos'>> = {
+  libro: 'libros',
+  curso: 'cursos',
+  documentacion: 'documentacion',
+  rfc: 'documentacion',
+  repositorio: 'documentacion',
+  video: 'videos',
+};
+
+export const NOMBRE_DE_TIPO: Record<Recurso['tipo'], string> = {
+  libro: 'Libro',
+  curso: 'Curso',
+  documentacion: 'Documentación',
+  rfc: 'RFC',
+  repositorio: 'Repositorio',
+  video: 'Video',
+};
+
+export const NOMBRE_DE_VERIFICACION: Record<Recurso['estadoVerificacion'], string> = {
+  verificado: 'Verificado',
+  parcial: 'Parcial',
+  'no-verificado': 'No verificado',
+};
+
+export const NOMBRE_DE_COSTO: Record<Recurso['costo'], string> = { gratis: 'Gratis', pago: 'Pago', mixto: 'Mixto' };
+
+export interface Uso {
+  subtema: string;
+  unidad: string;
+  etapa: string;
+}
+
+/** Por id de recurso, los subtemas que lo referencian (una vez cada uno). */
+export function usosDeRecursos(
+  subtemas: { titulo: string; unidad: string; referencias: { recurso: string }[] }[],
+  unidades: { id: string; titulo: string; etapa: string }[],
+): Map<string, Uso[]> {
+  const usos = new Map<string, Uso[]>();
+  for (const subtema of subtemas) {
+    const unidad = unidades.find((u) => u.id === subtema.unidad);
+    if (!unidad) continue;
+    for (const recurso of new Set(subtema.referencias.map((r) => r.recurso))) {
+      const lista = usos.get(recurso) ?? [];
+      lista.push({ subtema: subtema.titulo, unidad: unidad.titulo, etapa: unidad.etapa });
+      usos.set(recurso, lista);
+    }
+  }
+  return usos;
+}
+
+export interface Tramo {
+  texto: string;
+  enlace: boolean;
+}
+
+/** Separa las direcciones web de un texto para poder mostrarlas como enlaces. */
+export function dividirEnlaces(texto: string): Tramo[] {
+  const tramos: Tramo[] = [];
+  let desde = 0;
+  for (const hallado of texto.matchAll(/https?:\/\/[^\s"'<>()[\]]+/g)) {
+    const url = hallado[0].replace(/[.,;:!?]+$/, '');
+    if (hallado.index > desde) tramos.push({ texto: texto.slice(desde, hallado.index), enlace: false });
+    tramos.push({ texto: url, enlace: true });
+    desde = hallado.index + url.length;
+  }
+  if (desde < texto.length) tramos.push({ texto: texto.slice(desde), enlace: false });
+  return tramos;
+}

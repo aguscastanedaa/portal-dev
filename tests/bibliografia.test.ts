@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { TIPOS_DE_RECURSO } from '../src/lib/contenido/esquemas.ts';
+import {
+  dividirEnlaces,
+  FILTRO_DE_TIPO,
+  FILTROS,
+  NOMBRE_DE_TIPO,
+  usosDeRecursos,
+} from '../src/lib/sitio/bibliografia.ts';
+
+describe('filtros de Bibliografía', () => {
+  test('todo tipo del esquema tiene nombre y un filtro que existe', () => {
+    const filtros = FILTROS.map((f) => f.id as string);
+    for (const tipo of TIPOS_DE_RECURSO) {
+      assert.ok(filtros.includes(FILTRO_DE_TIPO[tipo]), tipo);
+      assert.ok(NOMBRE_DE_TIPO[tipo], tipo);
+    }
+  });
+
+  test('el mapa completo, con rfc y repositorio en Documentación', () => {
+    assert.deepEqual(FILTRO_DE_TIPO, {
+      libro: 'libros',
+      curso: 'cursos',
+      documentacion: 'documentacion',
+      rfc: 'documentacion',
+      repositorio: 'documentacion',
+      video: 'videos',
+    });
+  });
+});
+
+describe('"Usado en"', () => {
+  const unidades = [{ id: 'e0-a', titulo: 'Unidad A', etapa: 'e0' }];
+
+  test('junta los subtemas de cada recurso, una vez cada uno', () => {
+    const usos = usosDeRecursos(
+      [
+        { titulo: 'Uno', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'libro' }] },
+        { titulo: 'Dos', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'curso' }] },
+      ],
+      unidades,
+    );
+    assert.deepEqual(usos.get('libro'), [
+      { subtema: 'Uno', unidad: 'Unidad A', etapa: 'e0' },
+      { subtema: 'Dos', unidad: 'Unidad A', etapa: 'e0' },
+    ]);
+    assert.equal(usos.get('curso')?.length, 1);
+    assert.equal(usos.get('nadie'), undefined);
+  });
+});
+
+describe('enlaces dentro de las notas', () => {
+  test('separa las direcciones sin la puntuación final', () => {
+    assert.deepEqual(dividirEnlaces('Ver https://example.com/a . Y (https://example.org/b).'), [
+      { texto: 'Ver ', enlace: false },
+      { texto: 'https://example.com/a', enlace: true },
+      { texto: ' . Y (', enlace: false },
+      { texto: 'https://example.org/b', enlace: true },
+      { texto: ').', enlace: false },
+    ]);
+  });
+
+  test('un texto sin direcciones queda entero', () => {
+    assert.deepEqual(dividirEnlaces('Sin enlaces.'), [{ texto: 'Sin enlaces.', enlace: false }]);
+  });
+
+  test('al juntar los tramos vuelve el texto original', () => {
+    const original = 'a https://x.test/1, b https://x.test/2';
+    assert.equal(dividirEnlaces(original).map((t) => t.texto).join(''), original);
+  });
+});

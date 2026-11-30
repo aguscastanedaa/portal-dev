@@ -1,8 +1,178 @@
 ---
-import EnConstruccion from '../components/EnConstruccion.astro';
+import { getCollection } from 'astro:content';
+import FichaDeRecurso from '../components/FichaDeRecurso.astro';
 import Base from '../layouts/Base.astro';
+import {
+  FILTRO_DE_TIPO,
+  FILTROS,
+  NOMBRE_DE_TIPO,
+  NOMBRE_DE_VERIFICACION,
+  usosDeRecursos,
+} from '../lib/sitio/bibliografia.ts';
+import { leerContenido } from '../lib/sitio/contenido.ts';
+
+// Se conserva el orden del archivo recursos.yaml.
+const recursos = (await getCollection('recursos')).map((r) => r.data);
+const { unidades, subtemas } = await leerContenido();
+const usos = usosDeRecursos(
+  subtemas.map((s) => s.data),
+  unidades.map((u) => u.data),
+);
+const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verificado' : autor);
 ---
 
 <Base titulo="Bibliografía" seccion="bibliografia">
-  <EnConstruccion titulo="Bibliografía" hito="M1" />
+  <h1>Bibliografía</h1>
+  <p class="bajada">Catálogo único de recursos. Cada subtema los referencia con la parte exacta.</p>
+
+  <div class="biblioteca" data-biblioteca>
+    <div class="catalogo">
+      <div class="filtros" role="group" aria-label="Filtrar por tipo" data-filtros hidden>
+        {FILTROS.map(({ id, nombre }) => (
+          <button type="button" class="secundario" data-filtro={id} aria-pressed={id === 'todos' ? 'true' : 'false'}>
+            {nombre}
+          </button>
+        ))}
+      </div>
+      <p class="solo-lectores" role="status" data-conteo></p>
+
+      <ul class="lista">
+        {recursos.map((r) => (
+          <li data-filtro-de-tipo={FILTRO_DE_TIPO[r.tipo]}>
+            <a href={`/bibliografia?recurso=${r.id}#ficha-${r.id}`} data-abrir={r.id}>
+              <span class="titulo">{r.titulo}</span>
+              <span class="secundario-texto">{autorDe(r.autor)}</span>
+              <span class="secundario-texto">{NOMBRE_DE_TIPO[r.tipo]}</span>
+              <span class={`verificacion ${r.estadoVerificacion}`}>
+                <span class="solo-lectores">Verificación: </span>
+                {NOMBRE_DE_VERIFICACION[r.estadoVerificacion]}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="tarjeta" data-sin-resultados hidden>No hay recursos de este tipo todavía.</p>
+    </div>
+
+    <div class="fichas">
+      <div class="tarjeta" data-ficha-vacia hidden><p>Elegí un recurso para ver su ficha.</p></div>
+      {recursos.map((r) => <FichaDeRecurso recurso={r} usos={usos.get(r.id) ?? []} />)}
+    </div>
+  </div>
 </Base>
+
+<script>
+  import '../scripts/bibliografia.ts';
+</script>
+
+<style>
+  .biblioteca {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .catalogo {
+    flex: 999 1 30rem;
+    min-width: 0;
+  }
+
+  .fichas {
+    display: flex;
+    flex: 1 1 18.75rem;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .filtros button {
+    border-radius: 99px;
+  }
+
+  /* El filtro elegido se distingue por la marca, además del color. */
+  .filtros button[aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--fondo-tarjeta);
+  }
+
+  .filtros button[aria-pressed='true']::before {
+    content: '✓ ' / '';
+  }
+
+  .lista {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-tarjeta);
+    background: var(--fondo-tarjeta);
+    list-style: none;
+  }
+
+  .lista li + li {
+    border-top: 1px solid var(--borde);
+  }
+
+  .lista a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 6.75rem 6.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    color: var(--texto);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .lista a:hover .titulo {
+    color: var(--acento);
+    text-decoration: underline;
+  }
+
+  .lista a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .lista a[aria-current] {
+    background: var(--acento-suave);
+    box-shadow: inset 4px 0 0 var(--acento);
+  }
+
+  .titulo {
+    font-weight: 600;
+  }
+
+  .verificacion {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .verificado {
+    color: var(--acento);
+  }
+
+  .parcial,
+  .no-verificado {
+    color: var(--advertencia);
+  }
+
+  @media (max-width: 40rem) {
+    .lista a {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .lista .titulo {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

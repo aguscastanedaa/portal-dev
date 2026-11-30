@@ -1,0 +1,131 @@
+---
+import type { Recurso } from '../lib/contenido/esquemas.ts';
+import { codigoDeEtapa, fechaLegible } from '../lib/progreso/textos.ts';
+import {
+  dividirEnlaces,
+  NOMBRE_DE_COSTO,
+  NOMBRE_DE_VERIFICACION,
+  type Uso,
+} from '../lib/sitio/bibliografia.ts';
+
+interface Props {
+  recurso: Recurso;
+  usos: Uso[];
+}
+
+const { recurso: r, usos } = Astro.props;
+const sinVerificar = (valor: string) => (valor === 'no-verificado' ? 'No verificado' : valor);
+const listas = [
+  ['Cubre', r.cubre],
+  ['No cubre', r.noCubre],
+] as const;
+---
+
+<article class="tarjeta ficha" id={`ficha-${r.id}`} data-ficha={r.id} aria-labelledby={`titulo-${r.id}`}>
+  <button type="button" class="secundario" data-cerrar hidden>Cerrar ficha</button>
+  <p class="sobretitulo">Ficha del recurso</p>
+  <h2 id={`titulo-${r.id}`} tabindex="-1">{r.titulo}</h2>
+  <dl>
+    <dt>Enlace</dt>
+    <dd>
+      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.url}</a>
+      <span class="secundario-texto">(se abre en otra pestaña)</span>
+    </dd>
+    <dt>Costo</dt>
+    <dd>{NOMBRE_DE_COSTO[r.costo]}</dd>
+    <dt>Licencia</dt>
+    <dd>{r.licencia ?? 'Sin datos'}</dd>
+    <dt>Nivel</dt>
+    <dd>{sinVerificar(r.nivel)}</dd>
+    {listas.map(([nombre, lista]) => (
+      <Fragment>
+        <dt>{nombre}</dt>
+        <dd>{lista?.length ? <ul>{lista.map((x) => <li>{x}</li>)}</ul> : 'Sin datos'}</dd>
+      </Fragment>
+    ))}
+    <dt>Etapas</dt>
+    <dd class="etapas">
+      {r.etapas.map((id) => <a href={`/etapas/${id}`}>{codigoDeEtapa(id)}</a>)}
+    </dd>
+    <dt>Verificación</dt>
+    <dd>{NOMBRE_DE_VERIFICACION[r.estadoVerificacion]}</dd>
+    <dt>Verificado el</dt>
+    <dd>{fechaLegible(r.verificadoEn)}</dd>
+    <dt>Notas</dt>
+    <dd>
+      {r.notas
+        ? dividirEnlaces(r.notas).map((t) =>
+            t.enlace ? <a href={t.texto} target="_blank" rel="noopener noreferrer">{t.texto}</a> : t.texto,
+          )
+        : 'Sin notas'}
+    </dd>
+    <dt>Usado en</dt>
+    <dd>
+      {usos.length ? (
+        <ul>
+          {usos.map((u) => <li>{codigoDeEtapa(u.etapa)} · {u.unidad} › {u.subtema}</li>)}
+        </ul>
+      ) : (
+        'Todavía no se usa en ningún subtema.'
+      )}
+    </dd>
+  </dl>
+</article>
+
+<style>
+  .ficha {
+    overflow-wrap: anywhere;
+    scroll-margin-top: 1rem;
+  }
+
+  .ficha button {
+    float: right;
+    margin: 0 0 0.5rem 0.5rem;
+  }
+
+  .sobretitulo {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+  }
+
+  h2 {
+    margin: 0.25rem 0 0;
+  }
+
+  dl {
+    clear: both;
+    margin: 0;
+  }
+
+  dt {
+    margin-top: 0.625rem;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.125rem;
+  }
+
+  .etapas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* Enlaces sueltos: al menos 44 px de lado para tocarlos. */
+  .etapas a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--alto-control);
+    min-height: var(--alto-control);
+  }
+</style>
