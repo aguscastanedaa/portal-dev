@@ -1,0 +1,31 @@
+---
+import BarraLateral, { type Seccion } from '../components/BarraLateral.astro';
+import '../styles/global.css';
+
+interface Props {
+  titulo: string;
+  seccion?: Seccion | undefined;
+}
+
+const { titulo, seccion } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{titulo} · Formación</title>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="marco">
+      <BarraLateral seccion={seccion} />
+      <main class="contenido" id="contenido" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

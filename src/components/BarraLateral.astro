@@ -1,0 +1,33 @@
+---
+export type Seccion = 'roadmap' | 'bibliografia' | 'unidades' | 'glosario';
+
+interface Props {
+  seccion?: Seccion | undefined;
+}
+
+const { seccion } = Astro.props;
+const secciones: { id: Seccion; nombre: string }[] = [
+  { id: 'roadmap', nombre: 'Roadmap' },
+  { id: 'bibliografia', nombre: 'Bibliografía' },
+  { id: 'unidades', nombre: 'Unidades' },
+  { id: 'glosario', nombre: 'Glosario' },
+];
+const ruta = Astro.url.pathname.replace(/\/$/, '');
+
+/** `page` en la página misma; `true` en las páginas que cuelgan de la sección. */
+const actual = (id: Seccion) => (ruta === `/${id}` ? 'page' : id === seccion ? 'true' : undefined);
+---
+
+<header class="lateral">
+  <p class="marca">Formación<span>Ingeniería de software</span></p>
+  <nav aria-label="Principal">
+    <ul class="menu">
+      {secciones.map(({ id, nombre }) => (
+        <li>
+          <a href={`/${id}`} aria-current={actual(id)}>{nombre}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <slot />
+</header>

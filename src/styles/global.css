@@ -1,0 +1,307 @@
+/*
+ * Estilos comunes. Colores, radios y alturas: ESPECIFICACION_v1.1, sección 6.
+ * No se carga nada de internet. Sin modo oscuro en esta fase.
+ */
+:root {
+  color-scheme: light;
+
+  --fondo-pagina: #f7f6f3;
+  --fondo-tarjeta: #ffffff;
+  --borde: #dad8d2;
+  --texto: #1b1b1a;
+  --texto-secundario: #5c5c57;
+  --texto-medio: #33332f;
+  --acento: #0b5c5c;
+  --acento-suave: #ddeeee;
+  --etiqueta-f-fondo: #fbe9c8;
+  --etiqueta-f-texto: #6b4400;
+  --etiqueta-p-fondo: #ddeeee;
+  --etiqueta-p-texto: #0b5c5c;
+  --etiqueta-c-fondo: #e7e4f5;
+  --etiqueta-c-texto: #3e3578;
+  --advertencia: #8a3b00;
+
+  --radio-tarjeta: 12px;
+  --radio-boton: 8px;
+  --alto-control: 44px;
+  --ancho-lateral: 13rem;
+  --fuente: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* `hidden` gana siempre, aunque el elemento tenga otro `display`. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo-pagina);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+a {
+  color: var(--acento);
+}
+
+code {
+  padding: 0 0.25em;
+  border-radius: 4px;
+  background: var(--fondo-pagina);
+  font-size: 0.9em;
+}
+
+button {
+  min-height: var(--alto-control);
+  padding: 0 1rem;
+  border: 1px solid var(--acento);
+  border-radius: var(--radio-boton);
+  background: var(--acento);
+  color: var(--fondo-tarjeta);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+button.secundario {
+  border-color: var(--borde);
+  background: var(--fondo-tarjeta);
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Estructura: barra lateral y contenido ---------- */
+
+.saltar {
+  position: absolute;
+  left: -100vw;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio-boton);
+  background: var(--fondo-tarjeta);
+}
+
+.saltar:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+.marco {
+  display: flex;
+  min-height: 100vh;
+}
+
+.lateral {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 var(--ancho-lateral);
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--borde);
+  background: var(--fondo-tarjeta);
+}
+
+.marca {
+  margin: 0;
+  padding: 0 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.marca span {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: 0 0.75rem;
+  border-radius: var(--radio-boton);
+  color: var(--texto-medio);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+}
+
+/* La sección actual se distingue por fondo, peso y la marca lateral. */
+.menu a[aria-current] {
+  background: var(--acento-suave);
+  box-shadow: inset 4px 0 0 var(--acento);
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.avance-global {
+  margin-top: auto;
+  padding: 0.75rem;
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+}
+
+.avance-global p {
+  margin: 0 0 0.375rem;
+}
+
+.avance-global strong {
+  color: var(--texto);
+}
+
+.avance-global .nota {
+  margin: 0.5rem 0 0;
+}
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem 2.5rem;
+}
+
+@media (max-width: 48rem) {
+  .marco {
+    flex-direction: column;
+  }
+
+  .lateral {
+    position: static;
+    flex: none;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--borde);
+    padding: 1rem;
+  }
+
+  .menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .contenido {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* ---------- Piezas comunes ---------- */
+
+.bajada {
+  margin: 0.375rem 0 1.5rem;
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+}
+
+.tarjeta {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo-tarjeta);
+}
+
+.secundario-texto {
+  color: var(--texto-secundario);
+}
+
+.barra {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--borde);
+}
+
+.barra > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--acento);
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.etiqueta-P {
+  background: var(--etiqueta-p-fondo);
+  color: var(--etiqueta-p-texto);
+}
+
+.etiqueta-F {
+  background: var(--etiqueta-f-fondo);
+  color: var(--etiqueta-f-texto);
+}
+
+.etiqueta-C {
+  background: var(--etiqueta-c-fondo);
+  color: var(--etiqueta-c-texto);
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--advertencia);
+  border-radius: var(--radio-boton);
+  background: var(--fondo-tarjeta);
+  color: var(--advertencia);
+}
+
+.aviso p {
+  margin: 0;
+}
