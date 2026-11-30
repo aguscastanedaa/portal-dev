@@ -80,9 +80,12 @@ export function analizarPresentacion(markdown: string): PresentacionAnalizada {
   let nota: string[] | null = null;
   let inicio = 1;
 
+  // Se quitan las líneas en blanco de los extremos, no la sangría (puede ser código).
+  const recortar = (partes: string[]) => partes.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
+
   const cerrar = () => {
-    const textoVisible = visible.join('\n').trim();
-    const textoNota = nota === null ? null : nota.join('\n').trim();
+    const textoVisible = recortar(visible);
+    const textoNota = nota === null ? null : recortar(nota).trimStart();
     if (textoVisible === '' && !textoNota) lineasVacias.push(inicio);
     else diapositivas.push({ visible: textoVisible, nota: textoNota || null, linea: inicio });
   };
@@ -110,6 +113,32 @@ export function quitarCodigo(markdown: string): string {
   return clasificarLineas(markdown)
     .lineas.filter((linea) => !linea.enCodigo)
     .map((linea) => linea.texto.replace(/(`+)[^\n]*?\1/g, ' '))
+    .join('\n');
+}
+
+export type TipoDeMarca = 't' | 'ref';
+
+/**
+ * Reemplaza cada `{{t:id}}` y `{{ref:id}}` por lo que devuelva `nombrar`.
+ * Lo que está dentro de código queda igual. Lo usan las páginas para mostrar
+ * el contenido (el comportamiento definitivo de las marcas llega en M3).
+ */
+export function reemplazarMarcas(markdown: string, nombrar: (tipo: TipoDeMarca, id: string) => string): string {
+  const enTexto = (texto: string) =>
+    texto.replace(/\{\{(t|ref):([a-z0-9-]+)\}\}/g, (_, tipo: TipoDeMarca, id: string) => nombrar(tipo, id));
+
+  return clasificarLineas(markdown)
+    .lineas.map(({ texto, enCodigo }) => {
+      if (enCodigo) return texto;
+      // Los tramos impares son código en línea.
+      return texto
+        .split(/((`+)[^\n]*?\2)/)
+        .map((tramo, indice) => {
+          if (indice % 3 === 0) return enTexto(tramo);
+          return indice % 3 === 1 ? tramo : '';
+        })
+        .join('');
+    })
     .join('\n');
 }
 

@@ -1,0 +1,19 @@
+---
+/** Migas de pan. El último elemento, sin ruta, es la página actual. */
+interface Props {
+  pasos: { texto: string; ruta?: string }[];
+}
+
+const { pasos } = Astro.props;
+---
+
+<nav class="migas" aria-label="Ubicación">
+  <ol>
+    {pasos.map(({ texto, ruta }, indice) => (
+      <li>
+        {indice > 0 && <span aria-hidden="true">›</span>}
+        {ruta ? <a href={ruta}>{texto}</a> : <span aria-current="page">{texto}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

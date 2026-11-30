@@ -9,15 +9,18 @@ async function cargar() {
     getCollection('subtemas'),
   ]);
   const porOrden = (a: { data: { orden: number } }, b: { data: { orden: number } }) => a.data.orden - b.data.orden;
+  const catalogo = construirCatalogo(
+    etapas.map((e) => e.data),
+    unidades.map((u) => u.data),
+    subtemas.map((s) => s.data),
+  );
   return {
     etapas: etapas.sort(porOrden),
     unidades: unidades.sort(porOrden),
     subtemas: subtemas.sort(porOrden),
-    catalogo: construirCatalogo(
-      etapas.map((e) => e.data),
-      unidades.map((u) => u.data),
-      subtemas.map((s) => s.data),
-    ),
+    catalogo,
+    /** Las unidades en el orden del recorrido: etapa y, dentro de ella, unidad. */
+    recorrido: catalogo.flatMap((e) => e.unidades.map((u) => unidades.find((x) => x.data.id === u.id)!)),
   };
 }
 
@@ -25,3 +28,19 @@ let memoria: ReturnType<typeof cargar> | undefined;
 
 /** En el build se lee una sola vez; en `dev` se relee para ver los cambios. */
 export const leerContenido = () => (import.meta.env.PROD ? (memoria ??= cargar()) : cargar());
+
+/** Lo que además necesitan las páginas de unidad y de subtema. */
+export async function leerMaterial() {
+  const [presentaciones, recursos, glosario] = await Promise.all([
+    getCollection('presentaciones'),
+    getCollection('recursos'),
+    getCollection('glosario'),
+  ]);
+  return {
+    /** Markdown de cada presentación, por id de subtema. */
+    presentaciones: new Map(presentaciones.map((p) => [p.id, p.body ?? ''])),
+    recursos: new Map(recursos.map((r) => [r.data.id, r.data])),
+    titulosDeRecursos: new Map(recursos.map((r) => [r.data.id, r.data.titulo])),
+    terminos: new Map(glosario.map((t) => [t.data.id, t.data.termino])),
+  };
+}

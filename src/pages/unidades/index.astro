@@ -1,0 +1,118 @@
+---
+import EtiquetaProfundidad from '../../components/EtiquetaProfundidad.astro';
+import Base from '../../layouts/Base.astro';
+import { estadoDeUnidad } from '../../lib/progreso/derivar.ts';
+import { codigoDeEtapa, rotuloDeUnidad } from '../../lib/progreso/textos.ts';
+import { documentoVacio } from '../../lib/progreso/tipos.ts';
+import { leerContenido } from '../../lib/sitio/contenido.ts';
+import { rutaDeUnidad } from '../../lib/sitio/lectura.ts';
+
+const { etapas, recorrido, catalogo } = await leerContenido();
+const filas = recorrido.map(({ data }) => {
+  const enCatalogo = catalogo.flatMap((e) => e.unidades).find((u) => u.id === data.id)!;
+  return {
+    ...data,
+    // La profundidad de una unidad es la de su etapa.
+    profundidad: etapas.find((e) => e.data.id === data.etapa)!.data.profundidad,
+    rotulo: rotuloDeUnidad(data.contenido, estadoDeUnidad(enCatalogo, documentoVacio())),
+    ruta: data.contenido === 'planificada' ? null : rutaDeUnidad(data.id),
+  };
+});
+---
+
+<Base titulo="Unidades" seccion="unidades">
+  <h1>Unidades</h1>
+  <p class="bajada">Todas las unidades del recorrido. Listado orientativo: se ajusta al armar el contenido.</p>
+
+  <ul class="unidades">
+    {filas.map((unidad) => {
+      const Fila = unidad.ruta ? 'a' : 'div';
+      return (
+        <li data-unidad={unidad.id}>
+          <Fila class="fila" href={unidad.ruta ?? undefined}>
+            <span class="etapa"><span class="solo-lectores">Etapa </span>{codigoDeEtapa(unidad.etapa)}</span>
+            <span class="nombre">{unidad.titulo}</span>
+            <span><span class="solo-lectores">Profundidad </span><EtiquetaProfundidad nivel={unidad.profundidad} /></span>
+            <span class="estado">
+              <span class="solo-lectores">Estado: </span>
+              <span data-estado-unidad={unidad.id}>{unidad.rotulo}</span>
+            </span>
+            <span class="flecha" aria-hidden="true">{unidad.ruta ? '›' : ''}</span>
+          </Fila>
+        </li>
+      );
+    })}
+  </ul>
+</Base>
+
+<style>
+  .unidades {
+    max-width: 62rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-tarjeta);
+    background: var(--fondo-tarjeta);
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--borde);
+  }
+
+  .fila {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem 8.5rem 1rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--alto-control);
+    padding: 0.25rem 1rem;
+    color: var(--texto);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  a.fila:hover .nombre {
+    color: var(--acento);
+    text-decoration: underline;
+  }
+
+  a.fila:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radio-boton);
+  }
+
+  .etapa {
+    font-weight: 700;
+  }
+
+  .nombre {
+    font-weight: 600;
+  }
+
+  .estado {
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+  }
+
+  .flecha {
+    color: var(--texto-secundario);
+  }
+
+  @media (max-width: 40rem) {
+    .fila {
+      grid-template-columns: 3rem minmax(0, 1fr) 3rem 1rem;
+      padding-block: 0.5rem;
+    }
+
+    .estado {
+      grid-row: 2;
+      grid-column: 2 / 4;
+    }
+
+    .flecha {
+      grid-row: 1;
+      grid-column: 4;
+    }
+  }
+</style>

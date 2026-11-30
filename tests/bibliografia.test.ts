@@ -31,29 +31,42 @@ describe('filtros de Bibliografía', () => {
 });
 
 describe('"Usado en"', () => {
-  const unidades = [{ id: 'e0-a', titulo: 'Unidad A', etapa: 'e0' }];
+  const unidades = [{ id: 'e0-a', titulo: 'Unidad A', etapa: 'e0', contenido: 'parcial' }];
 
-  test('junta los subtemas de cada recurso, una vez cada uno', () => {
+  test('junta los subtemas de cada recurso, una vez cada uno, con su enlace', () => {
     const usos = usosDeRecursos(
       [
-        { titulo: 'Uno', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'libro' }] },
-        { titulo: 'Dos', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'curso' }] },
+        { id: 'e0-a-uno', titulo: 'Uno', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'libro' }] },
+        { id: 'e0-a-dos', titulo: 'Dos', unidad: 'e0-a', referencias: [{ recurso: 'libro' }, { recurso: 'curso' }] },
       ],
       unidades,
     );
     assert.deepEqual(usos.get('libro'), [
-      { subtema: 'Uno', unidad: 'Unidad A', etapa: 'e0' },
-      { subtema: 'Dos', unidad: 'Unidad A', etapa: 'e0' },
+      { subtema: 'Uno', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-uno' },
+      { subtema: 'Dos', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-dos' },
     ]);
     assert.equal(usos.get('curso')?.length, 1);
     assert.equal(usos.get('nadie'), undefined);
   });
 
+  test('un subtema de una unidad planificada figura sin enlace', () => {
+    const usos = usosDeRecursos(
+      [{ id: 'e1-p-x', titulo: 'X', unidad: 'e1-p', referencias: [{ recurso: 'libro' }] }],
+      [{ id: 'e1-p', titulo: 'P', etapa: 'e1', contenido: 'planificada' }],
+    );
+    assert.equal(usos.get('libro')![0]!.ruta, null);
+  });
+
   test('ordena por unidad, aunque los subtemas lleguen mezclados', () => {
-    const de = (titulo: string, unidad: string) => ({ titulo, unidad, referencias: [{ recurso: 'libro' }] });
+    const de = (titulo: string, unidad: string) => ({
+      id: titulo,
+      titulo,
+      unidad,
+      referencias: [{ recurso: 'libro' }],
+    });
     const usos = usosDeRecursos(
       [de('B1', 'e1-b'), de('A1', 'e0-a'), de('B2', 'e1-b'), de('A2', 'e0-a')],
-      [...unidades, { id: 'e1-b', titulo: 'Unidad B', etapa: 'e1' }],
+      [...unidades, { id: 'e1-b', titulo: 'Unidad B', etapa: 'e1', contenido: 'escrita' }],
     );
     assert.deepEqual(usos.get('libro')!.map((u) => u.subtema), ['A1', 'A2', 'B1', 'B2']);
   });

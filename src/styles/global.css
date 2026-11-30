@@ -256,6 +256,135 @@ button.secundario {
   color: var(--texto-secundario);
 }
 
+.migas {
+  margin-bottom: 0.375rem;
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+}
+
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.migas li {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* Un enlace con forma de botón principal. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: 0 1rem;
+  border-radius: var(--radio-boton);
+  background: var(--acento);
+  color: var(--fondo-tarjeta);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.boton:hover {
+  text-decoration: underline;
+}
+
+button:disabled {
+  border-style: dashed;
+  border-color: var(--texto-secundario);
+  background: var(--fondo-tarjeta);
+  color: var(--texto-secundario);
+  cursor: default;
+}
+
+.borrador,
+.marca-opcional {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 2px solid var(--advertencia);
+  border-radius: 4px;
+  color: var(--advertencia);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.marca-opcional {
+  border: 1px solid var(--texto-secundario);
+  color: var(--texto-secundario);
+  font-weight: 600;
+}
+
+/* ---------- Texto que viene de Markdown ---------- */
+
+.markdown {
+  overflow-wrap: break-word;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown :is(p, ul, ol, pre, blockquote, .desplazable) {
+  margin: 0 0 0.75rem;
+}
+
+.markdown :is(h2, h3, h4, h5, h6) {
+  margin: 1rem 0 0.5rem;
+}
+
+.markdown > :is(h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--fondo-pagina);
+  line-height: 1.45;
+}
+
+.markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.desplazable {
+  overflow-x: auto;
+}
+
+.markdown table {
+  border-collapse: collapse;
+}
+
+.markdown :is(th, td) {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--borde);
+  text-align: left;
+}
+
+.markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown blockquote {
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--borde);
+}
+
 .barra {
   height: 6px;
   overflow: hidden;

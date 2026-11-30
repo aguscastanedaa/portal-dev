@@ -4,6 +4,13 @@
  */
 import type { UnidadDeCatalogo } from './catalogo.ts';
 import type { AvanceDeEtapa, AvanceGlobal, EstadoDeEtapa, EstadoDeUnidad } from './derivar.ts';
+import type { EstadoDeSubtema } from './tipos.ts';
+
+export const NOMBRE_DE_ESTADO_DE_SUBTEMA: Record<EstadoDeSubtema, string> = {
+  'no-iniciado': 'No iniciado',
+  'en-estudio': 'En estudio',
+  completado: 'Completado',
+};
 
 export const NOMBRE_DE_ESTADO_DE_ETAPA: Record<EstadoDeEtapa, string> = {
   'no-iniciada': 'No iniciada',

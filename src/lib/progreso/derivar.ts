@@ -36,6 +36,10 @@ const propio = <T>(grupo: Record<string, T>, id: string): T | undefined =>
 export const estadoDeSubtema = (documento: DocumentoDeProgreso, id: string): EstadoDeSubtema =>
   propio(documento.subtemas, id)?.estado ?? 'no-iniciado';
 
+/** Fecha en que se marcó el estado actual, o `null` si no se marcó. */
+export const fechaDeEstadoDeSubtema = (documento: DocumentoDeProgreso, id: string): string | null =>
+  propio(documento.subtemas, id)?.fecha ?? null;
+
 export const subtemasDeEtapa = (etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
   etapa.unidades.filter((u) => u.contenido !== 'planificada').flatMap((u) => u.subtemas);
 

@@ -1,0 +1,65 @@
+/**
+ * Cómo se muestran unidades y subtemas (especificación 5.4 a 5.6).
+ * Funciones puras.
+ */
+import type { Referencia } from '../contenido/esquemas.ts';
+import type { TipoDeMarca } from '../contenido/presentacion.ts';
+import { claveDeReferencia } from '../contenido/referencias.ts';
+
+export const rutaDeUnidad = (unidad: string) => `/unidades/${unidad}`;
+export const rutaDeSubtema = (unidad: string, subtema: string) => `${rutaDeUnidad(unidad)}/${subtema}`;
+
+export const NOMBRE_DE_CONSIGNA = {
+  explicar: 'Explicar',
+  dibujar: 'Dibujar',
+  predecir: 'Predecir',
+  romper: 'Romper y diagnosticar',
+  implementar: 'Implementar',
+} as const;
+
+/**
+ * Hace que un texto cualquiera se vea tal cual dentro de Markdown (o de HTML):
+ * la puntuación ASCII se escribe como referencia numérica, así no se toma como
+ * formato ni como etiqueta.
+ */
+export function textoLiteral(texto: string): string {
+  return texto
+    .replace(/\s+/g, ' ')
+    .replace(/[!-/:-@[-`{-~]/g, (caracter) => `&#${caracter.charCodeAt(0)};`);
+}
+
+/**
+ * Nombre con que se muestra cada marca de un subtema: el término del glosario o
+ * el título del recurso referenciado. Si algo no existiera (el validador lo
+ * impide), se muestra el id.
+ */
+export function crearNombrador(
+  terminos: ReadonlyMap<string, string>,
+  recursos: ReadonlyMap<string, string>,
+  referencias: { id?: string | undefined; recurso: string }[] = [],
+): (tipo: TipoDeMarca, id: string) => string {
+  return (tipo, id) => {
+    if (tipo === 't') return terminos.get(id) ?? id;
+    const referencia = referencias.find((r) => claveDeReferencia(r) === id);
+    return (referencia && recursos.get(referencia.recurso)) ?? id;
+  };
+}
+
+/** Obligatorias primero; dentro de cada grupo, el orden del archivo. */
+export function ordenarReferencias<T extends { obligatoria: boolean }>(referencias: T[]): T[] {
+  return [...referencias].sort((a, b) => Number(b.obligatoria) - Number(a.obligatoria));
+}
+
+/** La parte exacta que hay que leer. */
+export function textoDeParte({ parteTipo, parte }: Pick<Referencia, 'parteTipo' | 'parte'>): string {
+  if (parteTipo !== 'completo') return parte ?? '';
+  return parte ? `Recurso completo: ${parte}` : 'Recurso completo';
+}
+
+/** 5.6: el subtema se marca BORRADOR si él o su unidad no están revisados. */
+export function subtemaEsBorrador(
+  estadoDeLaUnidad: string | undefined,
+  estadoDelSubtema: 'borrador' | 'revisado',
+): boolean {
+  return estadoDeLaUnidad !== 'revisada' || estadoDelSubtema !== 'revisado';
+}

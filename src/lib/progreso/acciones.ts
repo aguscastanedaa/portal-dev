@@ -1,5 +1,5 @@
 /** Cambios sobre el progreso. Funciones puras: devuelven un documento nuevo. */
-import type { DocumentoDeProgreso } from './tipos.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
 
 /** Fecha local (no UTC) en formato AAAA-MM-DD. */
 export function fechaLocal(momento: Date): string {
@@ -12,6 +12,23 @@ export function aprobarPrueba(documento: DocumentoDeProgreso, etapa: string, fec
     ...documento,
     etapas: { ...documento.etapas, [etapa]: { pruebaDeEtapa: 'aprobada', fecha } },
   };
+}
+
+/**
+ * El estado lo elige siempre el usuario. `no-iniciado` no se guarda: sin
+ * registro, el subtema está sin empezar.
+ */
+export function cambiarEstadoDeSubtema(
+  documento: DocumentoDeProgreso,
+  subtema: string,
+  estado: EstadoDeSubtema,
+  fecha: string,
+): DocumentoDeProgreso {
+  const otros = Object.entries(documento.subtemas).filter(([id]) => id !== subtema);
+  const subtemas = Object.fromEntries(
+    estado === 'no-iniciado' ? otros : [...otros, [subtema, { estado, fecha }]],
+  );
+  return { ...documento, subtemas };
 }
 
 /** Sin registro, la prueba está pendiente. */

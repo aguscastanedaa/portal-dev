@@ -1,0 +1,266 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Borrador from '../../../components/Borrador.astro';
+import EtiquetaProfundidad from '../../../components/EtiquetaProfundidad.astro';
+import Migas from '../../../components/Migas.astro';
+import Base from '../../../layouts/Base.astro';
+import { analizarPresentacion, reemplazarMarcas } from '../../../lib/contenido/presentacion.ts';
+import { estadoDeUnidad } from '../../../lib/progreso/derivar.ts';
+import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA, rotuloDeUnidad } from '../../../lib/progreso/textos.ts';
+import { documentoVacio } from '../../../lib/progreso/tipos.ts';
+import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import {
+  crearNombrador,
+  NOMBRE_DE_CONSIGNA,
+  ordenarReferencias,
+  rutaDeSubtema,
+  textoDeParte,
+} from '../../../lib/sitio/lectura.ts';
+import { fragmentoAHtml } from '../../../lib/sitio/markdown.ts';
+import { NOMBRE_DE_PROFUNDIDAD } from '../../../lib/sitio/textos.ts';
+
+export async function getStaticPaths() {
+  const { unidades } = await leerContenido();
+  return unidades
+    .filter((u) => u.data.contenido !== 'planificada')
+    .map((entrada) => ({ params: { unidad: entrada.data.id }, props: { entrada } }));
+}
+
+interface Props {
+  entrada: CollectionEntry<'unidades'>;
+}
+
+const { entrada } = Astro.props;
+const unidad = entrada.data;
+const { etapas, subtemas, catalogo } = await leerContenido();
+const material = await leerMaterial();
+
+const etapa = etapas.find((e) => e.data.id === unidad.etapa)!.data;
+const enCatalogo = catalogo.flatMap((e) => e.unidades).find((u) => u.id === unidad.id)!;
+const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
+const descripcion = await fragmentoAHtml(entrada.body ?? '', nombrar, { prefijo: 'u-', bajar: 0, minimo: 2 });
+
+const tarjetas = await Promise.all(
+  subtemas
+    .filter((s) => s.data.unidad === unidad.id)
+    .map(async ({ data }) => {
+      const nombrarEnSubtema = crearNombrador(material.terminos, material.titulosDeRecursos, data.referencias);
+      const primera = data.consignas[0]!;
+      return {
+        ...data,
+        ruta: rutaDeSubtema(unidad.id, data.id),
+        diapositivas: analizarPresentacion(material.presentaciones.get(data.id) ?? '').diapositivas.length,
+        referencias: ordenarReferencias(data.referencias),
+        primera: {
+          tipo: NOMBRE_DE_CONSIGNA[primera.tipo],
+          texto: reemplazarMarcas(primera.enunciado, nombrarEnSubtema),
+          html: await fragmentoAHtml(primera.enunciado, nombrarEnSubtema, {
+            prefijo: `${data.id}-`,
+            bajar: 2,
+            minimo: 4,
+          }),
+        },
+      };
+    }),
+);
+---
+
+<Base titulo={unidad.titulo} seccion="unidades">
+  <Migas
+    pasos={[
+      { texto: 'Unidades', ruta: '/unidades' },
+      { texto: `${codigoDeEtapa(etapa.id)} ${etapa.titulo}`, ruta: `/etapas/${etapa.id}` },
+      { texto: unidad.titulo },
+    ]}
+  />
+  <h1>{unidad.titulo} {unidad.estadoRevision !== 'revisada' && <Borrador />}</h1>
+  <p class="datos">
+    <EtiquetaProfundidad nivel={etapa.profundidad} />
+    <span>Profundidad {NOMBRE_DE_PROFUNDIDAD[etapa.profundidad]}</span>
+    <span>
+      Estado:
+      <strong data-estado-unidad={unidad.id}>
+        {rotuloDeUnidad(unidad.contenido, estadoDeUnidad(enCatalogo, documentoVacio()))}
+      </strong>
+    </span>
+  </p>
+  <div class="descripcion markdown" set:html={descripcion} />
+
+  {tarjetas.length === 0 && <p class="tarjeta">Todavía no hay subtemas en esta unidad.</p>}
+
+  <ol class="subtemas">
+    {tarjetas.map((s) => (
+      <li class="tarjeta" data-subtema={s.id}>
+        <div class="cabecera">
+          <div>
+            <h2>{s.titulo}</h2>
+            <p class="marcas">
+              {s.estadoRevision !== 'revisado' && <Borrador />}
+              {s.opcional && <span class="marca-opcional">Opcional</span>}
+            </p>
+            <p class="secundario-texto resumen">{s.resumen}</p>
+          </div>
+          <a class="boton" href={s.ruta}>Abrir presentación<span class="solo-lectores">: {s.titulo}</span></a>
+        </div>
+
+        <div class="detalles">
+          <div>
+            <h3>Presentación</h3>
+            <p>{s.diapositivas} {s.diapositivas === 1 ? 'diapositiva' : 'diapositivas'}</p>
+            <p>
+              Estado:
+              <strong data-estado-subtema={s.id}>{NOMBRE_DE_ESTADO_DE_SUBTEMA['no-iniciado']}</strong>
+            </p>
+          </div>
+          <div>
+            <h3>Bibliografía</h3>
+            <ul class="referencias">
+              {s.referencias.map((r) => (
+                <li>
+                  <strong class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'}</strong>
+                  <a href={`/bibliografia?recurso=${r.recurso}`}>{material.titulosDeRecursos.get(r.recurso)}</a>
+                  <span>· {textoDeParte(r)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Consigna (fuera de la app)</h3>
+            <p class="tipo">{s.primera.tipo}</p>
+            <div class="markdown" set:html={s.primera.html} />
+            <a class="ver-todas" href={`${s.ruta}#consignas`}>
+              Ver todas ({s.consignas.length})<span class="solo-lectores">: consignas de {s.titulo}</span>
+            </a>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <section class="tarjeta cuestionario" aria-labelledby="cuestionario">
+    <div>
+      <h2 id="cuestionario">Cuestionario de la unidad</h2>
+      <p class="secundario-texto">Solo repaso. Todavía sin intentos.</p>
+    </div>
+    <button type="button" disabled>Disponible más adelante</button>
+  </section>
+</Base>
+
+<style>
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0 1rem;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+  }
+
+  .datos strong {
+    color: var(--texto);
+  }
+
+  .descripcion {
+    max-width: 48rem;
+    margin-bottom: 1.25rem;
+    color: var(--texto-medio);
+  }
+
+  .subtemas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cabecera,
+  .cuestionario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .cabecera > div {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .marcas {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+  }
+
+  .marcas:empty {
+    display: none;
+  }
+
+  .resumen,
+  .cuestionario p {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+  }
+
+  .detalles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .detalles > div {
+    flex: 1 1 14rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .detalles > div:first-child {
+    flex: 0 1 11rem;
+  }
+
+  h3 {
+    margin: 0 0 0.25rem;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .detalles p {
+    margin: 0 0 0.25rem;
+  }
+
+  .referencias {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .referencias li {
+    margin-bottom: 0.5rem;
+  }
+
+  .obligatoriedad {
+    display: block;
+  }
+
+  .tipo {
+    font-weight: 700;
+  }
+
+  .ver-todas {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alto-control);
+  }
+</style>
