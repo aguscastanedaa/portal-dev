@@ -83,7 +83,7 @@ scripts/
   demo.ts                npm run demo y demo:borrar
   enlaces/  sitio/  contraste/
 tests/                   pruebas; tests/html/ compila la copia ficticia; tests/datos/ son datos inventados
-docs/                    referencia, maqueta y ADR
+docs/                    referencia, maqueta, ADR y esquemas de contenido en revisión
 public/                  archivos estáticos
 capturas/                capturas de verificación (git la ignora)
 ```
@@ -162,6 +162,7 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M1.1 | Ajustes de la especificación v1.1.2 | Hecho |
 | M2 | Unidades, detalle de unidad y subtema | Aprobado |
 | M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Hecho |
+| C1, paso 1 | [Esquema del subtema `e0-terminal-shell-basico`](docs/contenido/e0-terminal-shell-basico-esquema.md) | Hecho; falta la revisión del usuario |
 | M3 | Visor, maximizar, términos en el texto | Sin empezar |
 | M4 | Cuestionario y progreso | Sin empezar |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
