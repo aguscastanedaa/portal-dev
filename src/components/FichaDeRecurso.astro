@@ -63,7 +63,11 @@ const listas = [
     <dd>
       {usos.length ? (
         <ul>
-          {usos.map((u) => <li>{codigoDeEtapa(u.etapa)} · {u.unidad} › {u.subtema}</li>)}
+          {usos.map((u) => (
+            <li>
+              {codigoDeEtapa(u.etapa)} · {u.unidad} › {u.ruta ? <a href={u.ruta}>{u.subtema}</a> : u.subtema}
+            </li>
+          ))}
         </ul>
       ) : (
         'Todavía no se usa en ningún subtema.'

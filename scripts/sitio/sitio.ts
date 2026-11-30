@@ -10,6 +10,13 @@ export interface Sitio {
   archivos: ReadonlySet<string>;
 }
 
+/** Lo que hay en content/ y determina qué páginas y enlaces tienen que existir. */
+export interface Estructura {
+  etapas: string[];
+  unidades: { id: string; etapa: string; contenido: 'planificada' | 'parcial' | 'escrita' }[];
+  subtemas: { id: string; unidad: string }[];
+}
+
 export interface Enlace {
   desde: string;
   destino: string;
@@ -98,14 +105,69 @@ export function cargasExternas({ textos }: Sitio): Enlace[] {
   return cargas;
 }
 
-/** Páginas que M1 tiene que generar. */
-export function paginasEsperadas(etapas: string[]): string[] {
+/** Ids repetidos dentro de una misma página. */
+export function idsRepetidos({ textos }: Sitio): { desde: string; id: string }[] {
+  const repetidos: { desde: string; id: string }[] = [];
+  for (const [desde, html] of textos) {
+    if (!desde.endsWith('.html')) continue;
+    const vistos = new Set<string>();
+    for (const { nombre, valor } of atributos(html)) {
+      if (nombre !== 'id') continue;
+      if (vistos.has(valor)) repetidos.push({ desde, id: valor });
+      vistos.add(valor);
+    }
+  }
+  return repetidos;
+}
+
+/** Las unidades que tienen páginas: todas menos las planificadas. */
+const abiertas = ({ unidades }: Estructura) => unidades.filter((u) => u.contenido !== 'planificada');
+
+const subtemasDe = ({ subtemas }: Estructura, unidad: string) => subtemas.filter((s) => s.unidad === unidad);
+
+export function paginasEsperadas(estructura: Estructura): string[] {
   return [
     'index.html',
     'roadmap/index.html',
     'bibliografia/index.html',
     'unidades/index.html',
     'glosario/index.html',
-    ...etapas.map((id) => `etapas/${id}/index.html`),
+    ...estructura.etapas.map((id) => `etapas/${id}/index.html`),
+    ...abiertas(estructura).flatMap((u) => [
+      `unidades/${u.id}/index.html`,
+      ...subtemasDe(estructura, u.id).map((s) => `unidades/${u.id}/${s.id}/index.html`),
+    ]),
   ];
+}
+
+/** Páginas de unidad o de subtema que no deberían existir (por ejemplo, de una planificada). */
+export function paginasSobrantes({ archivos }: Sitio, estructura: Estructura): string[] {
+  const esperadas = new Set(paginasEsperadas(estructura));
+  return [...archivos].filter((a) => a.startsWith('unidades/') && a.endsWith('.html') && !esperadas.has(a));
+}
+
+/** Enlaces que tienen que estar: se llega a cada unidad y a cada subtema navegando. */
+export function enlacesFaltantes({ textos }: Sitio, estructura: Estructura): Enlace[] {
+  const faltan: Enlace[] = [];
+  const exigir = (desde: string, destino: string) => {
+    const html = textos.get(desde);
+    if (html === undefined) return; // La página que falta ya se informa aparte.
+    const enlazada = atributos(html).some(
+      (a) => a.etiqueta === 'a' && a.nombre === 'href' && a.valor.replace(/\/$/, '') === destino,
+    );
+    if (!enlazada) faltan.push({ desde, destino });
+  };
+
+  for (const unidad of abiertas(estructura)) {
+    const ruta = `/unidades/${unidad.id}`;
+    exigir('unidades/index.html', ruta);
+    exigir(`etapas/${unidad.etapa}/index.html`, ruta);
+    const subtemas = subtemasDe(estructura, unidad.id);
+    for (const subtema of subtemas) {
+      exigir(`unidades/${unidad.id}/index.html`, `${ruta}/${subtema.id}`);
+      // Las pestañas: desde cada subtema se llega a todos los de su unidad.
+      for (const otro of subtemas) exigir(`unidades/${unidad.id}/${otro.id}/index.html`, `${ruta}/${subtema.id}`);
+    }
+  }
+  return faltan;
 }

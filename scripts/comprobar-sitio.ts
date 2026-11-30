@@ -1,39 +1,74 @@
 /**
- * npm run check:site   (después de npm run build)
- * Revisa dist/: páginas esperadas, enlaces internos y que no se cargue nada de
- * internet. Termina con código 1 si algo falla.
+ * npm run check:site [-- --proyecto <carpeta>]   (después de npm run build)
+ * Revisa dist/ contra content/: páginas esperadas y sobrantes, enlaces internos,
+ * ids repetidos y que no se cargue nada de internet. Código 1 si algo falla.
  */
-import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cargasExternas, enlacesRotos, paginasEsperadas } from './sitio/sitio.ts';
+import { parseArgs } from 'node:util';
+import {
+  cargasExternas,
+  enlacesFaltantes,
+  enlacesRotos,
+  idsRepetidos,
+  paginasEsperadas,
+  paginasSobrantes,
+  type Estructura,
+} from './sitio/sitio.ts';
+import { interpretar } from './validador/interpretar.ts';
 import { leerCarpeta } from './validador/leer-carpeta.ts';
 
 try {
-  const dist = fileURLToPath(new URL('../dist', import.meta.url));
-  const todo = await leerCarpeta(dist);
+  const { values } = parseArgs({ options: { proyecto: { type: 'string' } } });
+  const proyecto = path.resolve(values.proyecto ?? fileURLToPath(new URL('..', import.meta.url)));
+
+  const todo = await leerCarpeta(path.join(proyecto, 'dist'));
   const sitio = {
     textos: new Map([...todo].filter(([ruta]) => /\.(html|css)$/.test(ruta))),
     archivos: new Set(todo.keys()),
   };
+  const { contenido } = interpretar(await leerCarpeta(path.join(proyecto, 'content')));
+  const estructura: Estructura = {
+    etapas: contenido.etapas.map((e) => e.datos.id),
+    unidades: contenido.unidades.map((u) => u.datos),
+    subtemas: contenido.subtemas.map((s) => s.datos),
+  };
 
-  const etapas = (await readdir(new URL('../content/etapas', import.meta.url)))
-    .filter((nombre) => nombre.endsWith('.md'))
-    .map((nombre) => nombre.replace(/\.md$/, ''));
-
-  const faltantes = paginasEsperadas(etapas).filter((pagina) => !sitio.archivos.has(pagina));
+  const esperadas = paginasEsperadas(estructura);
+  const faltantes = esperadas.filter((pagina) => !sitio.archivos.has(pagina));
+  const sobrantes = paginasSobrantes(sitio, estructura);
+  const sinEnlace = enlacesFaltantes(sitio, estructura);
   const rotos = enlacesRotos(sitio);
+  const repetidos = idsRepetidos(sitio);
   const externas = cargasExternas(sitio);
-  const paginas = [...sitio.textos.keys()].filter((r) => r.endsWith('.html')).length;
-  const paginasDeEtapa = [...sitio.archivos].filter((r) => /^etapas\/[^/]+\/index\.html$/.test(r)).length;
 
-  console.log(`Páginas HTML en dist/: ${paginas}. Páginas de etapa: ${paginasDeEtapa} de ${etapas.length}.`);
+  const contar = (patron: RegExp) => [
+    esperadas.filter((p) => patron.test(p) && sitio.archivos.has(p)).length,
+    esperadas.filter((p) => patron.test(p)).length,
+  ];
+  const [etapas, deEtapas] = contar(/^etapas\//);
+  const [unidades, deUnidades] = contar(/^unidades\/[^/]+\/index\.html$/);
+  const [subtemas, deSubtemas] = contar(/^unidades\/[^/]+\/[^/]+\/index\.html$/);
+  const paginas = [...sitio.textos.keys()].filter((r) => r.endsWith('.html')).length;
+
+  console.log(
+    `Páginas HTML en dist/: ${paginas}. De etapa: ${etapas} de ${deEtapas}; de unidad: ${unidades} de ${deUnidades}; de subtema: ${subtemas} de ${deSubtemas}.`,
+  );
   for (const pagina of faltantes) console.log(`ERROR falta la página ${pagina}`);
+  for (const pagina of sobrantes) console.log(`ERROR página que no debería existir: ${pagina}`);
+  for (const f of sinEnlace) console.log(`ERROR en ${f.desde} falta el enlace a ${f.destino}`);
   for (const r of rotos) console.log(`ERROR enlace roto en ${r.desde}: ${r.destino} (${r.motivo})`);
+  for (const r of repetidos) console.log(`ERROR id repetido en ${r.desde}: ${r.id}`);
   for (const c of externas) console.log(`ERROR carga desde internet en ${c.desde}: ${c.destino}`);
   console.log(
-    `Páginas faltantes: ${faltantes.length}. Enlaces internos rotos: ${rotos.length}. Cargas desde internet: ${externas.length}.`,
+    [
+      `Páginas faltantes: ${faltantes.length}. Sobrantes: ${sobrantes.length}.`,
+      `Enlaces internos rotos: ${rotos.length}. Enlaces que faltan: ${sinEnlace.length}.`,
+      `Ids repetidos: ${repetidos.length}. Cargas desde internet: ${externas.length}.`,
+    ].join(' '),
   );
-  process.exitCode = faltantes.length + rotos.length + externas.length > 0 ? 1 : 0;
+  const fallas = [faltantes, sobrantes, sinEnlace, rotos, repetidos, externas].reduce((n, l) => n + l.length, 0);
+  process.exitCode = fallas > 0 ? 1 : 0;
 } catch (causa) {
   const error = causa as NodeJS.ErrnoException;
   console.error(

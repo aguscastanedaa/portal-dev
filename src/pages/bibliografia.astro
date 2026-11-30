@@ -18,12 +18,10 @@ const orden = (parse(recursosYaml) as { id: string }[]).map((r) => r.id);
 const recursos = (await getCollection('recursos'))
   .map((r) => r.data)
   .sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
-const { unidades, subtemas, catalogo } = await leerContenido();
-// Las unidades en el orden del recorrido: etapa y, dentro de ella, unidad.
-const enOrden = catalogo.flatMap((e) => e.unidades.map((u) => unidades.find((x) => x.data.id === u.id)!.data));
+const { recorrido, subtemas } = await leerContenido();
 const usos = usosDeRecursos(
   subtemas.map((s) => s.data),
-  enOrden,
+  recorrido.map((u) => u.data),
 );
 const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verificado' : autor);
 ---
