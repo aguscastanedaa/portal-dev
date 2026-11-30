@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { aprobarPrueba } from '../src/lib/progreso/acciones.ts';
+import { aprobarPrueba, recordarDiapositiva } from '../src/lib/progreso/acciones.ts';
 import { almacenDelNavegador, crearProgreso, textoDeAviso, type Almacen } from '../src/lib/progreso/almacenamiento.ts';
+import { diapositivaInicial } from '../src/lib/progreso/derivar.ts';
 import { interpretarProgreso } from '../src/lib/progreso/documento.ts';
 import { CLAVE_DE_PROGRESO, documentoVacio } from '../src/lib/progreso/tipos.ts';
 
@@ -30,6 +31,7 @@ const valido = {
   subtemas: { s1: { estado: 'completado', fecha: '2026-12-14' } },
   cuestionarios: { u1: [{ fecha: '2026-12-16', aciertos: 8, total: 10, semilla: 7 }] },
   etapas: { e0: { pruebaDeEtapa: 'aprobada', fecha: '2026-12-18' } },
+  diapositivas: { s1: 4 },
 };
 
 describe('interpretar lo guardado', () => {
@@ -88,6 +90,63 @@ describe('interpretar lo guardado', () => {
     const r = interpretarProgreso('{"version":1,"etapas":{"__proto__":{"pruebaDeEtapa":"aprobada","fecha":"2026-12-01"}}}');
     assert.equal(Object.getPrototypeOf(r.documento.etapas), Object.prototype);
     assert.equal(({} as Record<string, unknown>).pruebaDeEtapa, undefined);
+  });
+});
+
+describe('la última diapositiva vista (M3)', () => {
+  const anterior = { version: 1, subtemas: valido.subtemas, cuestionarios: valido.cuestionarios, etapas: valido.etapas };
+
+  test('un documento guardado antes de M3 se lee completo, sin aviso', () => {
+    const r = interpretarProgreso(JSON.stringify(anterior));
+    assert.equal(r.resultado, 'correcto');
+    assert.equal(r.descartados, 0);
+    assert.deepEqual(r.documento, { ...anterior, diapositivas: {} });
+  });
+
+  test('al guardar algo sobre un documento anterior se agrega el campo y no se pierde nada ni se hace copia', () => {
+    const a = almacen(JSON.stringify(anterior));
+    crearProgreso(a).cambiar((d) => recordarDiapositiva(d, 's2', 7));
+    assert.deepEqual([...a.datos.keys()], [CLAVE_DE_PROGRESO]);
+    assert.deepEqual(JSON.parse(a.datos.get(CLAVE_DE_PROGRESO)!), { ...anterior, diapositivas: { s2: 7 } });
+  });
+
+  test('se recupera con otra instancia (como al recargar)', () => {
+    const a = almacen();
+    crearProgreso(a).cambiar((d) => recordarDiapositiva(d, 's1', 5));
+    assert.equal(diapositivaInicial(crearProgreso(a).leer().documento, 's1', 12), 5);
+  });
+
+  test('volver a la primera borra el registro y no toca los demás', () => {
+    let d = recordarDiapositiva(recordarDiapositiva(documentoVacio(), 's1', 5), 's2', 3);
+    d = recordarDiapositiva(d, 's1', 1);
+    assert.deepEqual(d.diapositivas, { s2: 3 });
+    assert.equal(diapositivaInicial(d, 's1', 12), 1);
+  });
+
+  test('no cambia el estado del subtema', () => {
+    assert.deepEqual(recordarDiapositiva(documentoVacio(), 's1', 5).subtemas, {});
+  });
+
+  test('si el número ya no existe, se vuelve a la primera', () => {
+    const d = recordarDiapositiva(documentoVacio(), 's1', 9);
+    assert.equal(diapositivaInicial(d, 's1', 9), 9, 'la última existe');
+    assert.equal(diapositivaInicial(d, 's1', 8), 1);
+    assert.equal(diapositivaInicial(d, 's1', 0), 1);
+    assert.equal(diapositivaInicial(d, 'toString', 8), 1);
+  });
+
+  test('descarta los números que no sirven', () => {
+    const r = interpretarProgreso(
+      JSON.stringify({ version: 1, diapositivas: { bien: 2, cero: 0, negativo: -1, decimal: 2.5, texto: '3', nulo: null } }),
+    );
+    assert.equal(r.resultado, 'parcial');
+    assert.equal(r.descartados, 5);
+    assert.deepEqual(r.documento.diapositivas, { bien: 2 });
+  });
+
+  test('un campo con forma equivocada se descarta entero', () => {
+    const r = interpretarProgreso('{"version":1,"diapositivas":[1,2]}');
+    assert.deepEqual([r.resultado, r.descartados, r.documento.diapositivas], ['parcial', 1, {}]);
   });
 });
 

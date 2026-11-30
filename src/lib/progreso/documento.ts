@@ -54,6 +54,8 @@ function leerIntento(valor: unknown): IntentoDeCuestionario | null {
   return { fecha, aciertos, total, semilla };
 }
 
+const leerDiapositiva = (valor: unknown): number | null => (esEntero(valor) && valor >= 1 ? valor : null);
+
 export function interpretarProgreso(texto: string | null): Interpretacion {
   if (texto === null) return { documento: documentoVacio(), resultado: 'vacio', descartados: 0 };
 
@@ -95,6 +97,8 @@ export function interpretarProgreso(texto: string | null): Interpretacion {
       return intentos;
     }),
     etapas: grupo(datos.etapas, leerEtapa),
+    // Si falta (guardado antes de M3), queda vacío sin avisar: es la migración.
+    diapositivas: grupo(datos.diapositivas, leerDiapositiva),
   };
 
   const conocidas = new Set(Object.keys(documento));

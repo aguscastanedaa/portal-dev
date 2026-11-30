@@ -38,8 +38,13 @@ export interface DocumentoDeProgreso {
   cuestionarios: Record<string, IntentoDeCuestionario[]>;
   /** Por id de etapa. */
   etapas: Record<string, RegistroDeEtapa>;
+  /**
+   * Por id de subtema: la última diapositiva vista, contando desde 1 (M3). La
+   * primera no se guarda. Los documentos anteriores no lo tienen: vale vacío.
+   */
+  diapositivas: Record<string, number>;
 }
 
 export function documentoVacio(): DocumentoDeProgreso {
-  return { version: VERSION_DE_PROGRESO, subtemas: {}, cuestionarios: {}, etapas: {} };
+  return { version: VERSION_DE_PROGRESO, subtemas: {}, cuestionarios: {}, etapas: {}, diapositivas: {} };
 }

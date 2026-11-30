@@ -31,6 +31,17 @@ export function cambiarEstadoDeSubtema(
   return { ...documento, subtemas };
 }
 
+/** La primera no se guarda: sin registro, la presentación se abre en la primera. */
+export function recordarDiapositiva(
+  documento: DocumentoDeProgreso,
+  subtema: string,
+  numero: number,
+): DocumentoDeProgreso {
+  const otras = Object.entries(documento.diapositivas).filter(([id]) => id !== subtema);
+  const diapositivas = Object.fromEntries(numero <= 1 ? otras : [...otras, [subtema, numero]]);
+  return { ...documento, diapositivas };
+}
+
 /** Sin registro, la prueba está pendiente. */
 export function deshacerAprobacion(documento: DocumentoDeProgreso, etapa: string): DocumentoDeProgreso {
   const etapas = Object.fromEntries(Object.entries(documento.etapas).filter(([id]) => id !== etapa));

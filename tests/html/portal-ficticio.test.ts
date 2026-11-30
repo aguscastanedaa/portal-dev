@@ -191,13 +191,42 @@ describe('página de subtema', () => {
     assert.doesNotMatch(await encabezado('unidades/e0-beta/e0-beta-uno'), /class="borrador"/);
   });
 
-  test('vista provisoria rotulada, con todas las diapositivas y sus explicaciones', async () => {
+  test('sin script: todas las diapositivas y sus explicaciones a la vista, con el aviso', async () => {
     const html = await pagina(ruta);
-    assert.match(texto(html), /Vista provisoria: el visor interactivo llega en M3\./);
-    assert.equal(veces(html, /<article aria-label="Diapositiva \d+ de 11"/g), 11);
-    assert.equal(veces(html, /<div class="explicacion"/g), 9, 'portada y cierre no tienen');
+    assert.doesNotMatch(texto(html), /Vista provisoria/);
+    assert.equal(veces(html, /<section data-diapositiva="\d+" role="group" aria-roledescription="diapositiva" aria-label="Diapositiva \d+ de 11">/g), 11);
+    assert.equal(veces(html, /<div class="visor-nota" data-nota="\d+">/g), 9, 'portada y cierre no tienen');
+    // Ninguna diapositiva ni explicación viene oculta desde el servidor.
+    assert.doesNotMatch(html, /<(section|div)[^>]*data-(diapositiva|nota)="\d+"[^>]*\shidden/);
     assert.match(texto(html), /Explicación ampliada Esta explicación ampliada desarrolla la idea\./);
+    const avisos = [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((m) => texto(m[1]!));
+    assert.ok(
+      avisos.includes('Sin JavaScript no hay visor: ves todas las diapositivas, una debajo de otra, con su explicación ampliada.'),
+      avisos.join(' | '),
+    );
     assert.doesNotMatch(texto(html), /Note:/);
+  });
+
+  test('los controles vienen ocultos hasta que corra el script, con la ayuda de atajos', async () => {
+    const html = await pagina(ruta);
+    assert.equal(veces(html, /data-visor-con-script hidden/g), 3, 'controles, explicación y ayuda');
+    for (const accion of ['anterior', 'siguiente', 'maximizar', 'salir', 'explicacion']) {
+      assert.equal(veces(html, new RegExp(`data-visor-accion="${accion}"`, 'g')), 1, accion);
+    }
+    assert.match(texto(trozo(html, 'class="visor-ayuda"', '</p>')), /← → cambian de diapositiva · N abre o cierra la explicación ampliada · Esc sale de pantalla completa/);
+    assert.match(html, /<p class="solo-lectores" aria-live="polite" data-visor-anuncio><\/p>/);
+  });
+
+  test('el visor (con reveal.js) se carga solo en las páginas de subtema', async () => {
+    const guiones = async (r: string) => {
+      const html = await readFile(path.join(sitio, 'dist', r, 'index.html'), 'utf8');
+      const rutas = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => m[1]!);
+      return (await Promise.all(rutas.map((g) => readFile(path.join(sitio, 'dist', g), 'utf8')))).join('\n');
+    };
+    assert.match(await guiones(ruta), /reveal/);
+    for (const otra of ['roadmap', 'unidades', 'unidades/e0-alfa', 'glosario', 'bibliografia']) {
+      assert.doesNotMatch(await guiones(otra), /reveal/, otra);
+    }
   });
 
   test('cada término con botón tiene su definición, con enlace a un ancla del glosario', async () => {

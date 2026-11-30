@@ -42,6 +42,15 @@ export const estadoDeSubtema = (documento: DocumentoDeProgreso, id: string): Est
 export const fechaDeEstadoDeSubtema = (documento: DocumentoDeProgreso, id: string): string | null =>
   propio(documento.subtemas, id)?.fecha ?? null;
 
+/**
+ * En qué diapositiva abrir la presentación (desde 1): la última vista, o la
+ * primera si no hay ninguna o el contenido cambió y ese número ya no existe.
+ */
+export function diapositivaInicial(documento: DocumentoDeProgreso, subtema: string, total: number): number {
+  const guardada = propio(documento.diapositivas, subtema) ?? 1;
+  return guardada <= total ? guardada : 1;
+}
+
 export const subtemasDeEtapa = (etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
   etapa.unidades.filter((u) => u.contenido !== 'planificada').flatMap((u) => u.subtemas);
 

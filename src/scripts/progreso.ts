@@ -8,7 +8,7 @@ import {
   deshacerAprobacion,
   fechaLocal,
 } from '../lib/progreso/acciones.ts';
-import { almacenDelNavegador, crearProgreso, textoDeAviso, type Lectura } from '../lib/progreso/almacenamiento.ts';
+import { textoDeAviso, type Lectura } from '../lib/progreso/almacenamiento.ts';
 import type { EtapaDeCatalogo } from '../lib/progreso/catalogo.ts';
 import {
   avanceDeEtapa,
@@ -29,6 +29,7 @@ import {
   textoDeAvance,
 } from '../lib/progreso/textos.ts';
 import { CLAVE_DE_PROGRESO, ESTADOS_DE_SUBTEMA, type DocumentoDeProgreso } from '../lib/progreso/tipos.ts';
+import { CAMBIO_DE_PROGRESO, progreso } from './progreso-compartido.ts';
 
 const todos = (selector: string, raiz: ParentNode = document) => [...raiz.querySelectorAll<HTMLElement>(selector)];
 
@@ -114,7 +115,6 @@ function mostrar(catalogo: EtapaDeCatalogo[], { documento, aviso }: Lectura) {
 
 function iniciar() {
   const catalogo = JSON.parse(document.getElementById('catalogo')!.textContent!) as EtapaDeCatalogo[];
-  const progreso = crearProgreso(almacenDelNavegador(window));
 
   const actualizar = () => mostrar(catalogo, progreso.leer());
   actualizar();
@@ -124,6 +124,9 @@ function iniciar() {
   window.addEventListener('storage', (evento) => {
     if (evento.key === null || evento.key === CLAVE_DE_PROGRESO) actualizar();
   });
+
+  // Cambios hechos por otro script de la página (la diapositiva vista).
+  document.addEventListener(CAMBIO_DE_PROGRESO, (evento) => mostrar(catalogo, (evento as CustomEvent<Lectura>).detail));
 
   // Selector de estado de un subtema: se guarda al elegir.
   document.addEventListener('change', (evento) => {

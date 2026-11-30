@@ -4,6 +4,7 @@ import Borrador from '../../../components/Borrador.astro';
 import Definiciones from '../../../components/Definiciones.astro';
 import Migas from '../../../components/Migas.astro';
 import SelectorDeEstado from '../../../components/SelectorDeEstado.astro';
+import Visor from '../../../components/Visor.astro';
 import Base from '../../../layouts/Base.astro';
 import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../../../lib/progreso/textos.ts';
 import { NOMBRE_DE_VERIFICACION } from '../../../lib/sitio/bibliografia.ts';
@@ -132,25 +133,9 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
     <div class="principal">
       <section aria-labelledby="presentacion">
         <h2 id="presentacion">Presentación</h2>
-        <p class="provisoria"><strong>Vista provisoria:</strong> el visor interactivo llega en M3.</p>
-        <ol class="diapositivas">
-          {diapositivas.map((d, indice) => (
-            <li>
-              <article aria-label={`Diapositiva ${indice + 1} de ${diapositivas.length}`}>
-                <div class="diapositiva tarjeta">
-                  <div class="markdown" set:html={d.html} />
-                  <p class="posicion" aria-hidden="true">Diapositiva {indice + 1} de {diapositivas.length}</p>
-                </div>
-                {d.nota !== null && (
-                  <div class="explicacion">
-                    <p class="rotulo">Explicación ampliada</p>
-                    <div class="markdown" set:html={d.nota} />
-                  </div>
-                )}
-              </article>
-            </li>
-          ))}
-        </ol>
+        <Visor subtema={subtema.id} titulo={subtema.titulo} unidad={unidad.titulo} diapositivas={diapositivas}>
+          <Definiciones terminos={terminosDeLaPagina} />
+        </Visor>
       </section>
 
       <section class="tarjeta" id="consignas" aria-labelledby="titulo-consignas">
@@ -191,8 +176,6 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       <SelectorDeEstado subtema={subtema.id} copia="columna" titulo="Estado" />
     </div>
   </div>
-
-  <Definiciones terminos={terminosDeLaPagina} />
 </Base>
 
 <style>
@@ -309,58 +292,6 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
     font-size: 1rem;
   }
 
-  .provisoria {
-    margin: 0 0 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 2px dashed var(--texto-secundario);
-    border-radius: var(--radio-boton);
-    font-size: 0.875rem;
-  }
-
-  .diapositivas {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .diapositiva {
-    display: flex;
-    flex-direction: column;
-    min-height: 12rem;
-    padding: 1.5rem 2rem 1rem;
-    font-size: 1rem;
-  }
-
-  .posicion {
-    margin: auto 0 0;
-    padding-top: 1rem;
-    color: var(--texto-secundario);
-    font-size: 0.75rem;
-  }
-
-  /* El primer título de cada diapositiva es el grande. */
-  .diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {
-    font-size: 1.5rem;
-    line-height: 1.3;
-  }
-
-  .explicacion {
-    margin: 0.5rem 0 0;
-    padding: 0.75rem 1rem;
-    border-left: 4px solid var(--acento);
-    background: var(--acento-suave);
-    border-radius: 0 var(--radio-boton) var(--radio-boton) 0;
-    font-size: 0.9375rem;
-  }
-
-  .explicacion .rotulo {
-    margin: 0 0 0.25rem;
-    color: var(--acento);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
   .tarjeta h2 {
     margin-bottom: 0.5rem;
   }
@@ -425,11 +356,5 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
   .parcial,
   .no-verificado {
     color: var(--advertencia);
-  }
-
-  @media (max-width: 40rem) {
-    .diapositiva {
-      padding: 1rem;
-    }
   }
 </style>

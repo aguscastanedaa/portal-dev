@@ -1,7 +1,7 @@
 # ADR 002: Estados y progreso
 
 - Estado: aceptada (resume la ESPECIFICACION_v1.1.2, secciones 5 y 7). Se implementa en M1 a M4.
-- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados) y tras M1 (estado de unidad sin opcionales; `parcial` exige descripción).
+- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados), tras M1 (estado de unidad sin opcionales; `parcial` exige descripción), en M2.1 (estado de lo escrito) y en M3 (última diapositiva vista).
 
 ## Contexto
 
@@ -94,9 +94,19 @@ Clave de `localStorage`: `formacion.progreso.v1`. Forma (esquema v0.2, sección 
   "version": 1,
   "subtemas": { "e0-terminal-shell-basico": { "estado": "completado", "fecha": "2026-12-14" } },
   "cuestionarios": { "e0-terminal": [{ "fecha": "2026-12-16", "aciertos": 8, "total": 10, "semilla": 12345 }] },
-  "etapas": { "e0": { "pruebaDeEtapa": "aprobada", "fecha": "2026-12-18" } }
+  "etapas": { "e0": { "pruebaDeEtapa": "aprobada", "fecha": "2026-12-18" } },
+  "diapositivas": { "e0-terminal-shell-basico": 7 }
 }
 ```
+
+### Última diapositiva vista (M3)
+
+- `diapositivas` guarda, por id de subtema, la última diapositiva vista (desde 1). La primera no se guarda: sin registro, se abre en la primera.
+- Si el número ya no existe porque la presentación cambió, se abre en la primera. El registro viejo queda hasta que se navegue.
+- Se guarda al cambiar de diapositiva, no al abrir la página. Ver diapositivas **no** cambia el estado del subtema.
+- Si lo guardado está dañado (entero o en parte), navegar **no** lo pisa: solo un cambio hecho a propósito (estado o prueba) lo reemplaza, previa copia.
+- **Migración:** el campo se agregó sin cambiar `version` ni la clave. Un documento anterior se lee completo y sin aviso, con `diapositivas` vacío; se agrega en el siguiente guardado. Una versión anterior de la app leería el documento nuevo como "parcial" (haría una copia antes de escribir).
+- La elección de ver la explicación ampliada **no** es progreso: se recuerda en `sessionStorage` (`formacion.visor.explicacion`) mientras dure la pestaña.
 
 - Se exporta e importa como `.json` (M4). Importar valida versión y forma, informa cuántos registros entraron y cuántos se descartaron por id inexistente, y pide confirmación antes de reemplazar.
 - Si `localStorage` falla, la app avisa y sigue sin guardar.
