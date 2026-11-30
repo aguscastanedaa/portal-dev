@@ -1,6 +1,6 @@
 # Esquema del subtema `e0-terminal-shell-basico` (paso 1)
 
-- Estado: **borrador para revisar**. Fecha: 2026-11-30.
+- Estado: **aprobado por el usuario, con las correcciones del paso 1.1 aplicadas**. Fecha: 2026-11-30.
 - No es contenido del portal: no hay nada nuevo en `content/`. El texto final (diapositivas, `Note:`, glosario, consignas y preguntas) es el paso 2, después de M3.
 - Unidad `e0-terminal`, nivel F, 75 minutos, sin requisitos.
 
@@ -64,7 +64,7 @@ Qué entra en las diapositivas: el separador (diapositiva 8), las mayúsculas (2
 | 14 | El prompt: el cartel antes del cursor | Concepto | prompt | 110 |
 | 15 | Opciones: cambiar cómo responde un comando | Concepto | opción, archivo oculto | 140 |
 | 16 | Pedir ayuda: --help | Concepto | ayuda (--help) | 160 |
-| 17 | El manual: man | Concepto | manual (man) | 130 |
+| 17 | El manual: man | Concepto | manual (man) | 140 |
 | 18 | El recorrido completo | En el sistema completo | — | 110 |
 | 19 | Ejemplo guiado: ida y vuelta | Ejemplo guiado | — | 130 |
 | 20 | Lectura | Lectura | — | 100 |
@@ -82,11 +82,11 @@ Fórmula del validador (`estimarMinutos`): diapositivas × 0,5 + palabras (visib
 
 | Cálculo | Diapositivas | Palabras | Minutos |
 |---|---|---|---|
-| Lo escrito en este esquema | 25 | 2298 | 30,2 |
-| **Texto final previsto (presupuesto)** | 25 | 3040 | **35,9** |
+| Lo escrito en este esquema | 25 | 2340 | 30,5 |
+| **Texto final previsto (presupuesto)** | 25 | 3050 | **36,0** |
 | Tope: mitad de 75 minutos | 25 | hasta 3250 | 37,5 |
 
-Es una **estimación**: el texto final no está escrito. El presupuesto deja un margen de 210 palabras (1,6 min) antes del tope. Si el paso 2 lo supera, primero se recortan las `Note:` y, si no alcanza, se unen las diapositivas 22 y 23.
+Es una **estimación**: el texto final no está escrito. El presupuesto deja un margen de 200 palabras (1,5 min) antes del tope. Si el paso 2 lo supera, primero se recortan las `Note:` y, si no alcanza, se unen las diapositivas 22 y 23.
 
 ### Detalle
 
@@ -119,6 +119,7 @@ En el paso 2, cada comando llevará su traducción línea por línea como está 
 - **Conceptos nuevos:** terminal.
 - **Dice:** La ventana que se abre es una terminal: ahí escribís un comando, apretás Enter y leés la respuesta debajo.
 - **La `Note:` desarrolla:** El texto que ya aparece a la izquierda del cursor se explica más adelante; por ahora ignoralo. La flecha hacia arriba recupera el comando anterior. En la terminal, copiar y pegar suele usar otras teclas (Ctrl+Shift+C y Ctrl+Shift+V). El panel de terminal de tu editor es otra ventana del mismo tipo: según cómo esté configurado, puede no abrir Ubuntu.
+- **A confirmar por el usuario:** Ctrl+Shift+C y Ctrl+Shift+V para copiar y pegar; abrir Ubuntu desde el menú Inicio (diapositiva 3); `wsl ~` escrito en PowerShell (diapositiva 13); y el panel de terminal del editor. Ninguna de las cuatro se probó así en B7.
 
 **Comandos**
 
@@ -176,14 +177,14 @@ En el paso 2, cada comando llevará su traducción línea por línea como está 
 - **Bloque:** Concepto.
 - **Conceptos nuevos:** ruta y directorio raíz.
 - **Dice:** pwd muestra dónde estás como una ruta: la lista de directorios para llegar, separados por /. La primera / es el directorio raíz, del que cuelga todo.
-- **La `Note:` desarrolla:** /home/casta se lee de izquierda a derecha: raíz, adentro home, adentro casta. Modelo mental: un árbol con una sola raíz. En Windows las rutas suelen empezar con una letra, como C:, y usar \\; en Linux no hay letras de unidad y se usa /.
+- **La `Note:` desarrolla:** /home/estudiante se lee de izquierda a derecha: raíz, adentro home, adentro estudiante. Modelo mental: un árbol con una sola raíz. En Windows las rutas suelen empezar con una letra, como C:, y usar \\; en Linux no hay letras de unidad y se usa /.
 
 **Comandos**
 
-1. `pwd`. pwd: «mostrame el directorio de trabajo». El último nombre es tu usuario de Ubuntu: en tu equipo puede ser otro. Salida esperada:
+1. `pwd`. pwd: «mostrame el directorio de trabajo». El último nombre es tu usuario de Ubuntu: acá se muestra estudiante como ejemplo y el tuyo será otro. Salida esperada:
 
    ```text
-   /home/casta
+   /home/estudiante
    ```
 
 #### 9. Mirar qué hay: ls
@@ -291,13 +292,13 @@ En el paso 2, cada comando llevará su traducción línea por línea como está 
 2. `pwd`. Esa es tu casa. Salida esperada:
 
    ```text
-   /home/casta
+   /home/estudiante
    ```
 
 3. `echo ~`. El shell reemplaza \~ por la ruta antes de que echo la muestre. Salida esperada:
 
    ```text
-   /home/casta
+   /home/estudiante
    ```
 
 #### 14. El prompt: el cartel antes del cursor
@@ -315,9 +316,9 @@ En el paso 2, cada comando llevará su traducción línea por línea como está 
 Lo que se ve, con el prompt (cambia según usuario y equipo):
 
 ```text
-casta@agustin:~$ cd /usr
-casta@agustin:/usr$ cd
-casta@agustin:~$
+estudiante@equipo:~$ cd /usr
+estudiante@equipo:/usr$ cd
+estudiante@equipo:~$
 ```
 
 #### 15. Opciones: cambiar cómo responde un comando
@@ -341,7 +342,7 @@ casta@agustin:~$
 - **Bloque:** Concepto.
 - **Conceptos nuevos:** ayuda (--help).
 - **Dice:** Muchos comandos explican su uso con --help. En la línea de uso, lo que está entre corchetes es optativo y los puntos suspensivos indican que se puede repetir.
-- **La `Note:` desarrolla:** No se lee entera: buscá la línea «Usage» y después la opción que te interesa. cd también la tiene (cd --help), con palabras que todavía no vimos: alcanza con las primeras líneas. No todo comando la ofrece: echo --help imprime --help. La redacción de tu sistema puede diferir de la de un libro.
+- **La `Note:` desarrolla:** No se lee entera: buscá la línea «Usage» y después la opción que te interesa. cd también la tiene (cd --help), con palabras que todavía no vimos: alcanza con las primeras líneas. No todo comando la ofrece: echo --help imprime --help. Mirá siempre la ayuda de tu propio sistema: en este Ubuntu ls es el de uutils, y su ayuda puede diferir de la de un libro o una guía.
 
 **Comandos**
 
@@ -360,7 +361,7 @@ casta@agustin:~$
 - **Bloque:** Concepto.
 - **Conceptos nuevos:** manual (man).
 - **Dice:** man abre la página del manual de un comando, más extensa que --help. Se avanza con la barra espaciadora y se sale con q.
-- **La `Note:` desarrolla:** cd viene incluido en el propio shell, por eso man no lo encuentra: para cd usás cd --help. Si parece que la terminal «se trabó», probablemente estés dentro de man: apretá q. Las páginas están en inglés en esta instalación; practicá leer solo el nombre, la sinopsis y la opción que buscás.
+- **La `Note:` desarrolla:** Según la instalación, man cd puede mostrar una página distinta o ninguna: en este Ubuntu no hay. Lo que importa es saber que cd es parte del shell y se consulta con cd --help. Si parece que la terminal «se trabó», probablemente estés dentro de man: apretá q. Las páginas están en inglés en esta instalación; practicá leer solo el nombre, la sinopsis y la opción que buscás.
 
 **Comandos**
 
@@ -373,7 +374,7 @@ casta@agustin:~$
    […]
    ```
 
-2. `man cd`. cd no tiene página propia. Salida esperada:
+2. `man cd`. En esta instalación no hay una página para cd. Salida esperada:
 
    ```text
    No manual entry for cd
@@ -415,7 +416,7 @@ casta@agustin:~$
 7. `pwd`. Control final. Salida esperada:
 
    ```text
-   /home/casta
+   /home/estudiante
    ```
 
 #### 20. Lectura
@@ -531,7 +532,7 @@ El orden de la tabla es el de aparición, y cada definición usa solo términos 
 |---|---|---|---|
 | **interfaz gráfica** | La parte de un programa que usás mirando y haciendo clic en botones, menús y ventanas. | 2, 21 | No (agregado) |
 | **comando** | Una orden escrita con palabras para que la computadora haga algo. | 2, 4, 5, 6, 7, 11, 14, 15, 16, 17, 18, 20, 23 | No (agregado) |
-| **Ubuntu (Linux)** | Una versión de Linux, un sistema operativo distinto de Windows. | 3, 4, 5, 8, 13, 14, 20, 22, 24 | No (agregado) |
+| **Ubuntu (Linux)** | Una versión de Linux, un sistema operativo distinto de Windows. | 3, 4, 5, 8, 13, 14, 16, 17, 20, 22, 24 | No (agregado) |
 | **WSL** | La parte de Windows que permite usar Ubuntu sin reiniciar la computadora. | 3, 13 | No (agregado) |
 | **terminal** | La ventana donde escribís un comando y leés la respuesta como texto. | 4, 5, 7, 17, 18, 20, 25 | Sí |
 | **shell** | El programa que lee cada comando que escribís y lo hace cumplir; en Ubuntu se llama bash. | 5, 6, 7, 11, 13, 14, 17, 18, 20, 22, 23, 24, 25 | Sí |
@@ -608,11 +609,56 @@ Todas se hacen en Ubuntu desde cero, solo mirando directorios que ya existen.
 
 **Enunciado.** Diseñá un recorrido de al menos 5 movimientos que salga de tu directorio personal, pase por la raíz y termine en un directorio que esté dentro de `/usr/share`, elegido por vos mirando con `ls`. Tiene que usar al menos una ruta absoluta, una relativa y `..`. Predecí y comprobá la posición después de cada movimiento.
 
-**Evidencia razonable de resolución.** Tabla de movimiento, tipo de ruta, posición prevista y salida de `pwd`, más la línea de `ls` donde se eligió el destino. Ejemplo comprobado: `cd`, `cd /`, `cd usr`, `cd share`, `cd doc`, `cd ..`.
+**Evidencia razonable de resolución.** Tabla de movimiento, tipo de ruta, posición prevista y salida de `pwd`, más la línea de `ls` donde se eligió el destino.
+
+**Ejemplo comprobado** (salida real; sesión 2 de B7). Punto de partida: el directorio personal (`cd`, y `pwd` muestra `/home/estudiante`).
+
+| Movimiento | Tipo de ruta | Posición prevista | Salida de `pwd` |
+|---|---|---|---|
+| `cd /` | absoluta | `/` | `/` |
+| `cd usr` | relativa | `/usr` | `/usr` |
+| `cd share` | relativa | `/usr/share` | `/usr/share` |
+| `cd man` | relativa | `/usr/share/man` | `/usr/share/man` |
+| `cd ../doc` | relativa, con `..` | `/usr/share/doc` | `/usr/share/doc` |
+
+El destino se eligió con `ls` en `/usr/share`. Las líneas donde aparecen `man` y `doc` (la salida completa, de 31 líneas, está en B7):
+
+```text
+base-passwd      fonts                man              sudo-common
+doc              java                 publicsuffix
+```
+
+Recorrido tal como se ejecutó (la salida de `ls` está recortada a esas líneas):
+
+```text
+estudiante@equipo:/tmp/verif-portal.AcQh99$ cd
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ cd /
+estudiante@equipo:/$ pwd
+/
+estudiante@equipo:/$ cd usr
+estudiante@equipo:/usr$ pwd
+/usr
+estudiante@equipo:/usr$ cd share
+estudiante@equipo:/usr/share$ pwd
+/usr/share
+estudiante@equipo:/usr/share$ ls
+[…]
+base-passwd      fonts                man              sudo-common
+doc              java                 publicsuffix
+[…]
+estudiante@equipo:/usr/share$ cd man
+estudiante@equipo:/usr/share/man$ pwd
+/usr/share/man
+estudiante@equipo:/usr/share/man$ cd ../doc
+estudiante@equipo:/usr/share/doc$ pwd
+/usr/share/doc
+```
 
 ### Consigna 5 (explicar): Averiguar una opción
 
-**Enunciado.** Usando solo `ls --help` o `man ls`, encontrá una opción que cambie el orden o la forma en que `ls` muestra los nombres (que no sea `-a`). Anticipá qué va a cambiar, probala en `/usr` y explicá dónde la encontraste y qué hizo.
+**Enunciado.** Usando solo la ayuda de tu propio sistema (`ls --help` o `man ls`), encontrá una opción que cambie el orden o la forma en que `ls` muestra los nombres (que no sea `-a`). Anticipá qué va a cambiar, probala en `/usr` y explicá dónde la encontraste y qué hizo.
 
 **Evidencia razonable de resolución.** La línea de la ayuda copiada, la predicción, las salidas con y sin la opción y una explicación. Ejemplos comprobados: `-r` (orden inverso) y `-1` (un nombre por línea).
 
@@ -663,10 +709,14 @@ Comprobación automática de las 3 preguntas con las funciones del validador: 4 
 
 ## B7. Verificación de comandos
 
+> **Nota:** el usuario y el equipo reales fueron reemplazados por `estudiante` y `equipo`; la longitud del prompt puede cambiar, pero las salidas son las reales. En tu máquina los nombres serán otros.
+
 ### Cómo se hizo
 
 - Sesión interactiva real (pseudo-terminal) en Ubuntu 26.04.1 LTS sobre WSL2, lanzada con `wsl.exe -d Ubuntu`, desde la carpeta temporal `~/verif-portal`, creada y eliminada en la misma ejecución.
 - Solo comandos de solo lectura. No se instaló nada, no se leyó ni escribió ningún archivo de Windows y no se creó nada fuera de la carpeta temporal. El historial de bash se desactivó y `.bash_history` quedó igual (mismo tamaño y fecha).
+- Esa primera sesión es anterior a la regla de la especificación v1.1.3: su carpeta temporal estaba dentro del directorio personal y se consultaron el tamaño y la fecha de `.bash_history`.
+- Segunda sesión (paso 1.1, consigna 4), ya con la regla nueva: carpeta temporal en `/tmp`, creada y eliminada en la misma ejecución; el shell no leyó archivos de inicio ni historial del directorio personal; solo `cd`, `pwd` y `ls` (en `/usr/share`). Se entra al directorio personal con `cd` y se muestra su ruta, sin listar ni leer su contenido.
 - La transcripción se limpió de códigos de color; las salidas largas están recortadas y lo dicen. `man` se capturó con `MANPAGER=cat` para que no quedara esperando teclas.
 
 ### Comandos
@@ -680,11 +730,11 @@ Comprobación automática de las 3 preguntas con las funciones del validador: 4 
 | `pwd` | D8, D10, D11, D12, D13, D19, C1, C4, P1 | Ejecutado |
 | `ls /` | D9 | Ejecutado |
 | `cd /usr` | D10, D14 | Ejecutado |
-| `ls` | D10 | Ejecutado |
+| `ls` | D10, C4 | Ejecutado |
 | `cd share` | D11, C2, C4 | Ejecutado |
 | `cd /` | D11, C1, C4 | Ejecutado |
 | `cd /usr/share` | D12, D19, C1, C3, P1 | Ejecutado |
-| `cd ..` | D12, C1, C4, P1 | Ejecutado |
+| `cd ..` | D12, C1, P1 | Ejecutado |
 | `cd ./share` | D12 | Ejecutado |
 | `cd ../lib` | D12, D19 | Ejecutado |
 | `cd` | D13, D14, D19, C3, C4 | Ejecutado |
@@ -706,8 +756,8 @@ Comprobación automática de las 3 preguntas con las funciones del validador: 4 
 | `Pwd` | D22 (Note) | Ejecutado |
 | `cd ./lib` | C1 | Ejecutado |
 | `cd usr` | C4 | Ejecutado |
-| `ls -d doc` | C4 | Ejecutado |
-| `cd doc` | C4 | Ejecutado |
+| `cd man` | C4 | Ejecutado |
+| `cd ../doc` | C4 | Ejecutado |
 | `ls -r /usr` | C5 | Ejecutado |
 | `ls -1 /usr` | C5 | Ejecutado |
 | `cd lib` | P1 | Ejecutado |
@@ -725,15 +775,16 @@ Comprobación automática de las 3 preguntas con las funciones del validador: 4 
 | Tab completa `cd /usr/sha` en `cd /usr/share/` | Probado en sesión interactiva |
 | Flecha hacia arriba recupera el comando anterior | Probado en sesión interactiva |
 | En `man ls`, la barra espaciadora avanza y `q` sale | Probado en sesión interactiva |
-| `wsl ~` deja en `/home/casta` | Probado desde Git Bash, enviándole `pwd` sin sesión interactiva; no probado escrito en una ventana de PowerShell |
-| Abrir Ubuntu desde el menú Inicio | **No probado** (es una acción gráfica; fuente: Microsoft Learn) |
-| Ctrl+Shift+C y Ctrl+Shift+V para copiar y pegar | **No probado** |
+| `wsl ~` deja en `/home/estudiante` | Probado desde Git Bash, enviándole `pwd` sin sesión interactiva |
+| `wsl ~` escrito en una ventana de PowerShell | **No probado** · a confirmar por el usuario |
+| Abrir Ubuntu desde el menú Inicio | **No probado** (es una acción gráfica; fuente: Microsoft Learn) · a confirmar por el usuario |
+| Ctrl+Shift+C y Ctrl+Shift+V para copiar y pegar | **No probado** · a confirmar por el usuario |
 | `ls /mnt/c` | **No probado** a propósito: habría leído archivos de Windows |
-| El panel de terminal del editor del usuario | **No probado** |
+| El panel de terminal del editor del usuario | **No probado** · a confirmar por el usuario |
 
 ### Qué cambia según el entorno
 
-- El usuario y el equipo (`casta`, `agustin`) y, por lo tanto, `/home/casta` y el prompt.
+- El usuario y el equipo (acá `estudiante` y `equipo`) y, por lo tanto, `/home/estudiante` y el prompt.
 - La lista de `ls /` y de `ls /usr`, y la cantidad de columnas según el ancho de la ventana.
 - El contenido de `/etc/skel`.
 - La redacción y el largo de `ls --help` y `man ls`: este Ubuntu usa `ls` de **uutils** 0.8.0, no de GNU, así que difiere de TLCL y de la mayoría de las guías.
@@ -741,81 +792,85 @@ Comprobación automática de las 3 preguntas con las funciones del validador: 4 
 
 ### Transcripción real
 
+#### Sesión 1 (paso 1)
+
+El bloque `# CONSIGNA-4` de esta sesión corresponde al ejemplo anterior, que terminaba en `/usr/share` y no cumplía el enunciado. El ejemplo vigente es el de la sesión 2.
+
 ```text
 SISTEMA: Ubuntu 26.04.1 LTS | 6.18.58.1-microsoft-standard-WSL2
 BASH: GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
 LS: ls (uutils coreutils) 0.8.0
 MAN: man 2.13.1
-casta@agustin:~/verif-portal$ # DIAPOSITIVA-4
-casta@agustin:~/verif-portal$ echo Hola
+estudiante@equipo:~/verif-portal$ # DIAPOSITIVA-4
+estudiante@equipo:~/verif-portal$ echo Hola
 Hola
-casta@agustin:~/verif-portal$ # DIAPOSITIVA-5
-casta@agustin:~/verif-portal$ asdfg
+estudiante@equipo:~/verif-portal$ # DIAPOSITIVA-5
+estudiante@equipo:~/verif-portal$ asdfg
 asdfg: command not found
-casta@agustin:~/verif-portal$ # DIAPOSITIVA-6
-casta@agustin:~/verif-portal$ echo Hola mundo
+estudiante@equipo:~/verif-portal$ # DIAPOSITIVA-6
+estudiante@equipo:~/verif-portal$ echo Hola mundo
 Hola mundo
-casta@agustin:~/verif-portal$ echo Hola      mundo
+estudiante@equipo:~/verif-portal$ echo Hola      mundo
 Hola mundo
-casta@agustin:~/verif-portal$ echo "Hola      mundo"
+estudiante@equipo:~/verif-portal$ echo "Hola      mundo"
 Hola      mundo
-casta@agustin:~/verif-portal$ # DIAPOSITIVA-8
-casta@agustin:~/verif-portal$ cd
-casta@agustin:~$ pwd
-/home/casta
-casta@agustin:~$ # DIAPOSITIVA-9
-casta@agustin:~$ ls /
+estudiante@equipo:~/verif-portal$ # DIAPOSITIVA-8
+estudiante@equipo:~/verif-portal$ cd
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ # DIAPOSITIVA-9
+estudiante@equipo:~$ ls /
 bin   dev  home  lib    lost+found  mnt  proc  run   snap  sys  usr
 boot  etc  init  lib64  media       opt  root  sbin  srv   tmp  var
-casta@agustin:~$ # DIAPOSITIVA-10
-casta@agustin:~$ cd /usr
-casta@agustin:/usr$ pwd
+estudiante@equipo:~$ # DIAPOSITIVA-10
+estudiante@equipo:~$ cd /usr
+estudiante@equipo:/usr$ pwd
 /usr
-casta@agustin:/usr$ ls
+estudiante@equipo:/usr$ ls
 bin  games  include  lib  lib64  libexec  local  sbin  share  src
-casta@agustin:/usr$ # DIAPOSITIVA-11
-casta@agustin:/usr$ cd share
-casta@agustin:/usr/share$ pwd
+estudiante@equipo:/usr$ # DIAPOSITIVA-11
+estudiante@equipo:/usr$ cd share
+estudiante@equipo:/usr/share$ pwd
 /usr/share
-casta@agustin:/usr/share$ cd /
-casta@agustin:/$ cd share
+estudiante@equipo:/usr/share$ cd /
+estudiante@equipo:/$ cd share
 bash: cd: share: No such file or directory
-casta@agustin:/$ # DIAPOSITIVA-12
-casta@agustin:/$ cd /usr/share
-casta@agustin:/usr/share$ cd ..
-casta@agustin:/usr$ pwd
+estudiante@equipo:/$ # DIAPOSITIVA-12
+estudiante@equipo:/$ cd /usr/share
+estudiante@equipo:/usr/share$ cd ..
+estudiante@equipo:/usr$ pwd
 /usr
-casta@agustin:/usr$ cd ./share
-casta@agustin:/usr/share$ pwd
+estudiante@equipo:/usr$ cd ./share
+estudiante@equipo:/usr/share$ pwd
 /usr/share
-casta@agustin:/usr/share$ cd ../lib
-casta@agustin:/usr/lib$ pwd
+estudiante@equipo:/usr/share$ cd ../lib
+estudiante@equipo:/usr/lib$ pwd
 /usr/lib
-casta@agustin:/usr/lib$ cd /
-casta@agustin:/$ cd ..
-casta@agustin:/$ pwd
+estudiante@equipo:/usr/lib$ cd /
+estudiante@equipo:/$ cd ..
+estudiante@equipo:/$ pwd
 /
-casta@agustin:/$ # DIAPOSITIVA-13
-casta@agustin:/$ cd
-casta@agustin:~$ pwd
-/home/casta
-casta@agustin:~$ echo ~
-/home/casta
-casta@agustin:~$ cd /usr
-casta@agustin:/usr$ cd ~
-casta@agustin:~$ pwd
-/home/casta
-casta@agustin:~$ # DIAPOSITIVA-14
-casta@agustin:~$ cd /usr
-casta@agustin:/usr$ cd
-casta@agustin:~$ # DIAPOSITIVA-15
-casta@agustin:~$ ls /etc/skel
-casta@agustin:~$ ls -a /etc/skel
+estudiante@equipo:/$ # DIAPOSITIVA-13
+estudiante@equipo:/$ cd
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ echo ~
+/home/estudiante
+estudiante@equipo:~$ cd /usr
+estudiante@equipo:/usr$ cd ~
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ # DIAPOSITIVA-14
+estudiante@equipo:~$ cd /usr
+estudiante@equipo:/usr$ cd
+estudiante@equipo:~$ # DIAPOSITIVA-15
+estudiante@equipo:~$ ls /etc/skel
+estudiante@equipo:~$ ls -a /etc/skel
 .  ..  .bash_logout  .bashrc  .profile
-casta@agustin:~$ ls --all /etc/skel
+estudiante@equipo:~$ ls --all /etc/skel
 .  ..  .bash_logout  .bashrc  .profile
-casta@agustin:~$ # DIAPOSITIVA-16
-casta@agustin:~$ ls --help
+estudiante@equipo:~$ # DIAPOSITIVA-16
+estudiante@equipo:~$ ls --help
 List directory contents.
 Ignore files and directories starting with a '.' by default
 
@@ -841,7 +896,7 @@ Options:
           List entries separated by commas.
       --zero
 [... recortado: la salida completa tiene 171 líneas]
-casta@agustin:~$ pwd --help
+estudiante@equipo:~$ pwd --help
 pwd: pwd [-LP]
     Print the name of the current working directory.
 
@@ -855,7 +910,7 @@ pwd: pwd [-LP]
     Exit Status:
     Returns 0 unless an invalid option is given or the current directory
     cannot be read.
-casta@agustin:~$ cd --help
+estudiante@equipo:~$ cd --help
 cd: cd [-L|[-P [-e]]] [-@] [dir]
     Change the shell working directory.
 
@@ -871,10 +926,10 @@ cd: cd [-L|[-P [-e]]] [-@] [dir]
     the word is assumed to be  a variable name.  If that variable has a value,
     its value is used for DIR.
 [... recortado: la salida completa tiene 34 líneas]
-casta@agustin:~$ echo --help
+estudiante@equipo:~$ echo --help
 --help
-casta@agustin:~$ # DIAPOSITIVA-17
-casta@agustin:~$ MANPAGER=cat man ls
+estudiante@equipo:~$ # DIAPOSITIVA-17
+estudiante@equipo:~$ MANPAGER=cat man ls
 LS(1)                       General Commands Manual                       LS(1)
 
 NAME
@@ -898,70 +953,70 @@ SYNOPSIS
 
 DESCRIPTION
 [... recortado: la salida completa tiene 314 líneas]
-casta@agustin:~$ MANPAGER=cat man cd
+estudiante@equipo:~$ MANPAGER=cat man cd
 No manual entry for cd
-casta@agustin:~$ # DIAPOSITIVA-19
-casta@agustin:~$ cd
-casta@agustin:~$ cd /usr/share
-casta@agustin:/usr/share$ pwd
+estudiante@equipo:~$ # DIAPOSITIVA-19
+estudiante@equipo:~$ cd
+estudiante@equipo:~$ cd /usr/share
+estudiante@equipo:/usr/share$ pwd
 /usr/share
-casta@agustin:/usr/share$ cd ../lib
-casta@agustin:/usr/lib$ pwd
+estudiante@equipo:/usr/share$ cd ../lib
+estudiante@equipo:/usr/lib$ pwd
 /usr/lib
-casta@agustin:/usr/lib$ cd
-casta@agustin:~$ pwd
-/home/casta
-casta@agustin:~$ # DIAPOSITIVA-22
-casta@agustin:~$ cd /Usr
+estudiante@equipo:/usr/lib$ cd
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ # DIAPOSITIVA-22
+estudiante@equipo:~$ cd /Usr
 bash: cd: /Usr: No such file or directory
-casta@agustin:~$ Ls
+estudiante@equipo:~$ Ls
 Ls: command not found
-casta@agustin:~$ ls /ETC
+estudiante@equipo:~$ ls /ETC
 ls: cannot access '/ETC': No such file or directory
-casta@agustin:~$ Pwd
+estudiante@equipo:~$ Pwd
 Command 'Pwd' not found, did you mean:
   command 'pwd' from deb coreutils-from-gnu (0.0.0~ubuntu25)
   command 'pwd' from deb coreutils-from-uutils (0.0.0~ubuntu25)
 Try: sudo apt install <deb name>
-casta@agustin:~$ # DIAPOSITIVA-23
-casta@agustin:~$ cd..
+estudiante@equipo:~$ # DIAPOSITIVA-23
+estudiante@equipo:~$ cd..
 cd..: command not found
-casta@agustin:~$ cd /usr/ share
+estudiante@equipo:~$ cd /usr/ share
 bash: cd: too many arguments
-casta@agustin:~$ echo~
+estudiante@equipo:~$ echo~
 Command 'echo~' not found, did you mean:
   command 'echo' from deb coreutils-from-gnu (0.0.0~ubuntu25)
   command 'echo' from deb coreutils-from-uutils (0.0.0~ubuntu25)
 Try: sudo apt install <deb name>
-casta@agustin:~$ # CONSIGNA-1
-casta@agustin:~$ cd /usr/share
-casta@agustin:/usr/share$ cd ..
-casta@agustin:/usr$ pwd
+estudiante@equipo:~$ # CONSIGNA-1
+estudiante@equipo:~$ cd /usr/share
+estudiante@equipo:/usr/share$ cd ..
+estudiante@equipo:/usr$ pwd
 /usr
-casta@agustin:/usr$ cd ./lib
-casta@agustin:/usr/lib$ pwd
+estudiante@equipo:/usr$ cd ./lib
+estudiante@equipo:/usr/lib$ pwd
 /usr/lib
-casta@agustin:/usr/lib$ cd /
-casta@agustin:/$ cd ..
-casta@agustin:/$ pwd
+estudiante@equipo:/usr/lib$ cd /
+estudiante@equipo:/$ cd ..
+estudiante@equipo:/$ pwd
 /
-casta@agustin:/$ # CONSIGNA-4
-casta@agustin:/$ cd
-casta@agustin:~$ cd /
-casta@agustin:/$ cd usr
-casta@agustin:/usr$ cd share
-casta@agustin:/usr/share$ ls -d doc
+estudiante@equipo:/$ # CONSIGNA-4
+estudiante@equipo:/$ cd
+estudiante@equipo:~$ cd /
+estudiante@equipo:/$ cd usr
+estudiante@equipo:/usr$ cd share
+estudiante@equipo:/usr/share$ ls -d doc
 doc
-casta@agustin:/usr/share$ cd doc
-casta@agustin:/usr/share/doc$ pwd
+estudiante@equipo:/usr/share$ cd doc
+estudiante@equipo:/usr/share/doc$ pwd
 /usr/share/doc
-casta@agustin:/usr/share/doc$ cd ..
-casta@agustin:/usr/share$ pwd
+estudiante@equipo:/usr/share/doc$ cd ..
+estudiante@equipo:/usr/share$ pwd
 /usr/share
-casta@agustin:/usr/share$ # CONSIGNA-5
-casta@agustin:/usr/share$ ls -r /usr
+estudiante@equipo:/usr/share$ # CONSIGNA-5
+estudiante@equipo:/usr/share$ ls -r /usr
 src  share  sbin  local  libexec  lib64  lib  include  games  bin
-casta@agustin:/usr/share$ ls -1 /usr
+estudiante@equipo:/usr/share$ ls -1 /usr
 bin
 games
 include
@@ -972,32 +1027,93 @@ local
 sbin
 share
 src
-casta@agustin:/usr/share$ # PREGUNTA-1
-casta@agustin:/usr/share$ cd /usr/share
-casta@agustin:/usr/share$ cd ..
-casta@agustin:/usr$ cd lib
-casta@agustin:/usr/lib$ pwd
+estudiante@equipo:/usr/share$ # PREGUNTA-1
+estudiante@equipo:/usr/share$ cd /usr/share
+estudiante@equipo:/usr/share$ cd ..
+estudiante@equipo:/usr$ cd lib
+estudiante@equipo:/usr/lib$ pwd
 /usr/lib
-casta@agustin:/usr/lib$ # PREGUNTA-2
-casta@agustin:/usr/lib$ cd /Usr/share
+estudiante@equipo:/usr/lib$ # PREGUNTA-2
+estudiante@equipo:/usr/lib$ cd /Usr/share
 bash: cd: /Usr/share: No such file or directory
-casta@agustin:/usr/lib$ # PREGUNTA-3
-casta@agustin:/usr/lib$ cd /etc
-casta@agustin:/etc$ cd /usr/share/doc
-casta@agustin:/usr/share/doc$ pwd
+estudiante@equipo:/usr/lib$ # PREGUNTA-3
+estudiante@equipo:/usr/lib$ cd /etc
+estudiante@equipo:/etc$ cd /usr/share/doc
+estudiante@equipo:/usr/share/doc$ pwd
 /usr/share/doc
-casta@agustin:/usr/share/doc$ cd /etc
-casta@agustin:/etc$ cd usr/share/doc
+estudiante@equipo:/usr/share/doc$ cd /etc
+estudiante@equipo:/etc$ cd usr/share/doc
 bash: cd: usr/share/doc: No such file or directory
-casta@agustin:/etc$ cd ../share/doc
+estudiante@equipo:/etc$ cd ../share/doc
 bash: cd: ../share/doc: No such file or directory
-casta@agustin:/etc$ cd ~/usr/share/doc
-bash: cd: /home/casta/usr/share/doc: No such file or directory
-casta@agustin:/etc$ pwd
+estudiante@equipo:/etc$ cd ~/usr/share/doc
+bash: cd: /home/estudiante/usr/share/doc: No such file or directory
+estudiante@equipo:/etc$ pwd
 /etc
-casta@agustin:/etc$ exit
+estudiante@equipo:/etc$ exit
 exit
 HISTORIAL: antes 517 1794528184 | despues 517 1794528184
+RESTOS EN LA CARPETA: 0
+carpeta temporal eliminada
+```
+
+#### Sesión 2 (paso 1.1): consigna 4
+
+```text
+CARPETA TEMPORAL: /tmp/verif-portal.AcQh99
+estudiante@equipo:/tmp/verif-portal.AcQh99$ # CONSIGNA-4
+estudiante@equipo:/tmp/verif-portal.AcQh99$ cd
+estudiante@equipo:~$ pwd
+/home/estudiante
+estudiante@equipo:~$ cd /
+estudiante@equipo:/$ pwd
+/
+estudiante@equipo:/$ cd usr
+estudiante@equipo:/usr$ pwd
+/usr
+estudiante@equipo:/usr$ cd share
+estudiante@equipo:/usr/share$ pwd
+/usr/share
+estudiante@equipo:/usr/share$ ls
+GConf            dot.bashrc           keyrings         python-babel-localedata
+PackageKit       dot.profile          landscape        python3
+X11              dot.profile.md5sums  libc-bin         readline
+applications     dpkg                 libdrm           rsync
+apport           drirc.d              libgcrypt20      rsyslog
+appstream        factory              libthai          screen
+apt              file                 lintian          sgml
+awk              fish                 locale           sgml-base
+base-files       fontconfig           locales          snapd
+base-passwd      fonts                man              sudo-common
+bash-completion  gcc                  maven-repo       systemd
+binfmts          gdb                  menu             tabset
+bug              gettext              metainfo         terminfo
+byobu            git-core             mime             themes
+ca-certificates  gitweb               misc             thumbnailers
+chrony           glib-2.0             motd             ubuntu-release-upgrader
+cmake            glvnd                nano             ucf
+common-licenses  glycin-loaders       netplan          unattended-upgrades
+console-setup    gnupg                networks         user-session-migration
+consolefonts     groff                pam              util-linux
+consoletrans     gtk-3.0              pam-configs      vim
+coreutils        i18n                 pastebin.d       vulkan
+dbus-1           icons                perl             wsl
+debconf          info                 perl5            xkeyboard-config-2
+debhelper        info.dir             pixmaps          xml
+debianutils      initramfs-tools      pkgconfig        xml-core
+defaults         installed-tests      polkit-1         zoneinfo
+dict             iproute2             profile          zsh
+distro-info      iso-codes            profile.md5sums
+doc              java                 publicsuffix
+doc-base         javascript           python-apt
+estudiante@equipo:/usr/share$ cd man
+estudiante@equipo:/usr/share/man$ pwd
+/usr/share/man
+estudiante@equipo:/usr/share/man$ cd ../doc
+estudiante@equipo:/usr/share/doc$ pwd
+/usr/share/doc
+estudiante@equipo:/usr/share/doc$ exit
+exit
 RESTOS EN LA CARPETA: 0
 carpeta temporal eliminada
 ```
@@ -1021,6 +1137,19 @@ carpeta temporal eliminada
 1. **Carpeta temporal y navegación.** La sección 8 de la especificación dice que los comandos se ejecutan en una carpeta temporal, «nunca sobre archivos de Windows ni fuera de esa carpeta», pero un subtema de navegación necesita mirar `/`, `/usr` y `/etc`. Lo leí como: parto de la carpeta temporal y fuera de ella solo leo; no creo ni modifico nada. ¿Confirmás esa lectura?
 2. **Tiempo de las consignas.** Los 75 minutos dejan unos 15 para 5 consignas (3 por consigna), y me parece poco; la lectura en inglés también puede pasar de 25. Recomiendo dejarlas así, medir tu primera pasada y ajustar entonces. La alternativa es bajar a 4 ahora (sacaría la 3).
 3. **Consigna de dibujar.** No incluí ninguna. Si la querés, reemplazaría la 3 por «dibujá el árbol desde `/` hasta `/usr/share` y tu directorio personal, y marcá una ruta absoluta y una relativa».
-4. **Tu usuario en las salidas.** La transcripción y las diapositivas muestran `casta` y `agustin`, que quedan en el repositorio. ¿Dejo las salidas reales o, en el texto final, las reemplazo por un usuario genérico avisando que son un ejemplo?
+4. **Tu usuario en las salidas.** La transcripción y las diapositivas mostraban el usuario y el equipo reales, que quedaban en el repositorio. ¿Dejar las salidas reales o reemplazarlos por nombres genéricos avisando que son un ejemplo?
 5. **Ficha de TLCL.** ¿Actualizo su licencia a «CC BY-NC-ND 3.0» en el paso 2?
 6. **`cd --help`** habla de variables, que están fuera de alcance. Lo mantuve solo en una `Note:` con la indicación de leer las primeras líneas.
+
+### Respuestas del usuario a las dudas
+
+Recibidas el 2026-11-30, con la aprobación del esquema.
+
+1. **Lectura confirmada:** se puede leer fuera de la carpeta temporal solo directorios del sistema (`/`, `/usr`, `/etc`), nunca el directorio personal ni `/mnt/c`, y nunca se escribe fuera de la carpeta temporal.
+2. **Tiempo:** se mantienen las 5 consignas y se mide tu primera pasada.
+3. **Dibujar:** no se agrega una consigna de dibujar.
+4. **Usuario genérico:** `estudiante` y `equipo` en todo el documento. Hecho en el paso 1.1.
+5. **Ficha de TLCL:** se actualiza a CC BY-NC-ND en el paso 2, verificando antes la licencia en el PDF.
+6. **TLCL y `--help`:** no se repite la afirmación de TLCL sobre escribir solo en el directorio personal, y las instrucciones sobre `--help` dicen que se mire la ayuda del sistema propio, porque `ls` es de uutils (aplicado en la diapositiva 16 y en la consigna 5).
+
+La duda 6 de la lista anterior (`cd --help` habla de variables) no tiene una respuesta específica: se mantiene como está, solo en una `Note:`.
