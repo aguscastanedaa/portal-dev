@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Borrador from '../../../components/Borrador.astro';
+import Definiciones from '../../../components/Definiciones.astro';
 import Migas from '../../../components/Migas.astro';
 import SelectorDeEstado from '../../../components/SelectorDeEstado.astro';
 import Base from '../../../layouts/Base.astro';
@@ -8,7 +9,7 @@ import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../../../lib/progreso/textos.ts';
 import { NOMBRE_DE_VERIFICACION } from '../../../lib/sitio/bibliografia.ts';
 import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
 import {
-  crearNombrador,
+  buscarCita,
   NOMBRE_DE_CONSIGNA,
   ordenarReferencias,
   rutaDeSubtema,
@@ -16,7 +17,7 @@ import {
   subtemaEsBorrador,
   textoDeParte,
 } from '../../../lib/sitio/lectura.ts';
-import { fragmentoAHtml, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
+import { fragmentoConMarcas, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
 
 export async function getStaticPaths() {
   const { unidades, subtemas } = await leerContenido();
@@ -53,14 +54,26 @@ const requisitos = subtema.requiere.map((id) => {
   };
 });
 
-const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos, subtema.referencias);
-const diapositivas = await prepararDiapositivas(material.presentaciones.get(subtema.id) ?? '', nombrar);
+const resolutor = {
+  origen: `Subtema "${subtema.id}"`,
+  termino: (id: string) => material.terminos.get(id),
+  referencia: (clave: string) => buscarCita(clave, material.titulosDeRecursos, subtema.referencias),
+};
+const { diapositivas, terminos: enDiapositivas } = await prepararDiapositivas(
+  material.presentaciones.get(subtema.id) ?? '',
+  resolutor,
+);
 const consignas = await Promise.all(
   subtema.consignas.map(async (c, indice) => ({
     tipo: NOMBRE_DE_CONSIGNA[c.tipo],
-    html: await fragmentoAHtml(c.enunciado, nombrar, { prefijo: `c${indice + 1}-`, bajar: 2, minimo: 3 }),
+    ...(await fragmentoConMarcas(
+      c.enunciado,
+      { ...resolutor, origen: `${resolutor.origen}, consigna ${indice + 1}` },
+      { prefijo: `c${indice + 1}-`, bajar: 2, minimo: 3 },
+    )),
   })),
 );
+const terminosDeLaPagina = [...new Set([...enDiapositivas, ...consignas.flatMap((c) => c.terminos)])];
 const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
   ...r,
   datos: material.recursos.get(r.recurso)!,
@@ -121,17 +134,17 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
         <h2 id="presentacion">Presentación</h2>
         <p class="provisoria"><strong>Vista provisoria:</strong> el visor interactivo llega en M3.</p>
         <ol class="diapositivas">
-          {diapositivas.map((d) => (
+          {diapositivas.map((d, indice) => (
             <li>
-              <article aria-label={`Diapositiva ${d.numero} de ${diapositivas.length}`}>
+              <article aria-label={`Diapositiva ${indice + 1} de ${diapositivas.length}`}>
                 <div class="diapositiva tarjeta">
                   <div class="markdown" set:html={d.html} />
-                  <p class="posicion" aria-hidden="true">Diapositiva {d.numero} de {diapositivas.length}</p>
+                  <p class="posicion" aria-hidden="true">Diapositiva {indice + 1} de {diapositivas.length}</p>
                 </div>
-                {d.notaHtml !== null && (
+                {d.nota !== null && (
                   <div class="explicacion">
                     <p class="rotulo">Explicación ampliada</p>
-                    <div class="markdown" set:html={d.notaHtml} />
+                    <div class="markdown" set:html={d.nota} />
                   </div>
                 )}
               </article>
@@ -178,6 +191,8 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       <SelectorDeEstado subtema={subtema.id} copia="columna" titulo="Estado" />
     </div>
   </div>
+
+  <Definiciones terminos={terminosDeLaPagina} />
 </Base>
 
 <style>

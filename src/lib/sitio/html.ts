@@ -11,9 +11,42 @@ export interface Ajustes {
   minimo: number;
 }
 
+/*
+ * Bloques de código según el idioma que declaran (```bash, ```salida...): cada
+ * clase lleva un rótulo escrito, así la diferencia no depende del color.
+ */
+const CLASES_DE_BLOQUE: [string, string, string[]][] = [
+  ['comando', 'Comandos', ['bash', 'sh', 'shell']],
+  ['comando', 'Comandos de PowerShell', ['powershell', 'pwsh', 'ps1']],
+  ['salida', 'Salida', ['salida', 'output']],
+  ['consola', 'Terminal: comandos y salida', ['consola', 'console']],
+];
+
+/** Una línea de una sesión de terminal que empieza con el aviso del shell. El texto ya está escapado. */
+const LINEA_CON_PROMPT = /^(?:\$ |[\w.-]+@[\w.-]+:[^$#\n]*[$#](?: |$)|PS [^\n]*?&gt;(?: |$))/;
+
+const marcarComandos = (codigo: string) =>
+  codigo
+    .split('\n')
+    .map((linea) => (LINEA_CON_PROMPT.test(linea) ? `<span class="linea-comando">${linea}</span>` : linea))
+    .join('\n');
+
+export function rotularBloques(html: string): string {
+  return html.replace(
+    /<pre([^>]*)><code class="language-([^"\s]+)">([\s\S]*?)<\/code><\/pre>/g,
+    (bloque, atributos: string, idioma: string, codigo: string) => {
+      const clase = CLASES_DE_BLOQUE.find(([, , idiomas]) => idiomas.includes(idioma.toLowerCase()));
+      if (!clase) return bloque;
+      const [nombre, rotulo] = clase;
+      const contenido = nombre === 'consola' ? marcarComandos(codigo) : codigo;
+      return `<figure class="bloque bloque-${nombre}"><figcaption>${rotulo}</figcaption><pre${atributos}><code class="language-${idioma}">${contenido}</code></pre></figure>`;
+    },
+  );
+}
+
 export function ajustarHtml(html: string, { prefijo, bajar, minimo }: Ajustes): string {
   const nivel = (original: string) => Math.min(6, Math.max(minimo, Number(original) + bajar));
-  return (
+  return rotularBloques(
     html
       // Solo dentro de las etiquetas: en el código "<" ya está escapado.
       .replace(/<[a-z][^<>]*>/gi, (etiqueta) =>
@@ -30,6 +63,6 @@ export function ajustarHtml(html: string, { prefijo, bajar, minimo }: Ajustes): 
       // Lo que se desplaza en horizontal tiene que poder recorrerse con teclado.
       .replace(/<pre(?![^>]*\btabindex=)/g, '<pre tabindex="0"')
       .replace(/<table>/g, '<div class="desplazable" tabindex="0" role="region" aria-label="Tabla"><table>')
-      .replace(/<\/table>/g, '</table></div>')
+      .replace(/<\/table>/g, '</table></div>'),
   );
 }

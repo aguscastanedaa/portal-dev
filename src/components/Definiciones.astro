@@ -1,0 +1,55 @@
+---
+/**
+ * Las ventanas emergentes con la definición de cada término usado en la página.
+ * Son `popover` del navegador: se abren con su botón (clic, Enter o Espacio) y
+ * se cierran con Esc, con "Cerrar" o tocando afuera; el foco vuelve al botón.
+ * Funcionan sin JavaScript.
+ */
+import { leerMaterial } from '../lib/sitio/contenido.ts';
+import { crearNombrador } from '../lib/sitio/lectura.ts';
+import { idDeDefinicion } from '../lib/sitio/marcas.ts';
+import { fragmentoAHtml } from '../lib/sitio/markdown.ts';
+
+interface Props {
+  terminos: string[];
+}
+
+const material = await leerMaterial();
+const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
+const definiciones = await Promise.all(
+  Astro.props.terminos.map(async (id) => ({
+    id,
+    nombre: material.terminos.get(id)!,
+    html: await fragmentoAHtml(material.definiciones.get(id)!, nombrar, {
+      prefijo: `${idDeDefinicion(id)}-`,
+      bajar: 3,
+      minimo: 4,
+    }),
+  })),
+);
+---
+
+{definiciones.map((d) => (
+  <div
+    class="definicion"
+    id={idDeDefinicion(d.id)}
+    popover="auto"
+    role="dialog"
+    aria-labelledby={`${idDeDefinicion(d.id)}-titulo`}
+  >
+    <p class="definicion-titulo" id={`${idDeDefinicion(d.id)}-titulo`}>{d.nombre}</p>
+    <div class="markdown" set:html={d.html} />
+    <div class="definicion-acciones">
+      <a href={`/glosario#${d.id}`}>Ver en el glosario</a>
+      <button
+        type="button"
+        class="secundario"
+        popovertarget={idDeDefinicion(d.id)}
+        popovertargetaction="hide"
+        autofocus
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+))}

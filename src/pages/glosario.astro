@@ -1,8 +1,59 @@
 ---
+/**
+ * Provisoria: la pantalla completa (buscador, ejemplos, "véase también" y dónde
+ * aparece) es de M5. Ya lista los términos para que funcione el enlace desde la
+ * definición emergente (`/glosario#id`).
+ */
 import EnConstruccion from '../components/EnConstruccion.astro';
 import Base from '../layouts/Base.astro';
+import { leerMaterial } from '../lib/sitio/contenido.ts';
+import { crearNombrador } from '../lib/sitio/lectura.ts';
+import { fragmentoAHtml } from '../lib/sitio/markdown.ts';
+
+const material = await leerMaterial();
+const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
+const terminos = await Promise.all(
+  [...material.terminos]
+    .sort(([, a], [, b]) => a.localeCompare(b, 'es'))
+    .map(async ([id, nombre]) => ({
+      id,
+      nombre,
+      html: await fragmentoAHtml(material.definiciones.get(id)!, nombrar, { prefijo: `g-${id}-`, bajar: 2, minimo: 3 }),
+    })),
+);
 ---
 
 <Base titulo="Glosario" seccion="glosario">
   <EnConstruccion titulo="Glosario" hito="M5" />
+  {terminos.length > 0 && (
+    <dl class="terminos">
+      {terminos.map((t) => (
+        <div class="tarjeta" id={t.id} tabindex="-1">
+          <dt>{t.nombre}</dt>
+          <dd class="markdown" set:html={t.html} />
+        </div>
+      ))}
+    </dl>
+  )}
 </Base>
+
+<style>
+  .terminos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 48rem;
+  }
+
+  .tarjeta:target {
+    border: 2px solid var(--acento);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+  }
+</style>

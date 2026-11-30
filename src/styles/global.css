@@ -436,3 +436,113 @@ button:disabled {
 .aviso p {
   margin: 0;
 }
+
+/* ---------- Términos, referencias y bloques de código ---------- */
+
+/* Un término se ve como texto subrayado; es un botón que abre su definición. */
+.termino {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--acento);
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.termino:hover {
+  text-decoration-style: solid;
+}
+
+/* La zona que responde al toque mide 44 px sin separar las líneas del texto. */
+.termino::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--alto-control));
+  height: var(--alto-control);
+  transform: translate(-50%, -50%);
+}
+
+.definicion {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--acento);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo-tarjeta);
+  color: var(--texto);
+  font-size: 0.9375rem;
+}
+
+.definicion-titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.definicion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.definicion-acciones a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+}
+
+/* Bloques de código: nunca se cortan las líneas; si no entran, se desplazan. */
+.markdown pre {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: pre;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+}
+
+.markdown pre code {
+  font-family: inherit;
+}
+
+.bloque {
+  margin: 0 0 0.75rem;
+}
+
+.bloque figcaption {
+  margin-bottom: 0.25rem;
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.bloque pre {
+  margin: 0;
+}
+
+/* Comandos y salida se distinguen por el rótulo, el borde y, en una sesión, el peso. */
+.bloque-comando pre {
+  border-left: 4px solid var(--acento);
+}
+
+.bloque-salida pre {
+  border: 1px dashed var(--texto-secundario);
+  background: var(--fondo-tarjeta);
+}
+
+.linea-comando {
+  color: var(--acento);
+  font-weight: 700;
+}

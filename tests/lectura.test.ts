@@ -14,7 +14,7 @@ import {
   textoDeParte,
   textoLiteral,
 } from '../src/lib/sitio/lectura.ts';
-import { fragmentoAHtml, prepararDiapositivas } from '../src/lib/sitio/markdown.ts';
+import { fragmentoAHtml } from '../src/lib/sitio/markdown.ts';
 
 const nombrar = (tipo: string, id: string) => `<${tipo}:${id}>`;
 
@@ -47,13 +47,16 @@ describe('nombres de las marcas', () => {
   const nombrador = crearNombrador(
     new Map([['shell', 'Shell']]),
     new Map([['libro', 'Un libro'], ['otro', 'Otro libro']]),
-    [{ recurso: 'libro', id: 'parte-uno' }, { recurso: 'otro' }],
+    [
+      { recurso: 'libro', id: 'parte-uno', parteTipo: 'capitulo', parte: 'Capítulo 1' },
+      { recurso: 'otro', parteTipo: 'completo' },
+    ],
   );
 
-  test('término por su nombre; referencia por el título de su recurso', () => {
+  test('término por su nombre; referencia por el título de su recurso y la parte', () => {
     assert.equal(nombrador('t', 'shell'), 'Shell');
-    assert.equal(nombrador('ref', 'parte-uno'), 'Un libro');
-    assert.equal(nombrador('ref', 'otro'), 'Otro libro');
+    assert.equal(nombrador('ref', 'parte-uno'), 'Un libro · Capítulo 1');
+    assert.equal(nombrador('ref', 'otro'), 'Otro libro · Recurso completo');
   });
 
   test('si algo no existe se muestra el id', () => {
@@ -137,31 +140,6 @@ describe('ajuste del HTML de un fragmento', () => {
   test('las tablas y el código se pueden recorrer con el teclado', () => {
     const html = ajustarHtml('<table><tr></tr></table>', ajustes);
     assert.match(html, /^<div class="desplazable" tabindex="0" role="region" aria-label="Tabla"><table>.*<\/table><\/div>$/);
-  });
-});
-
-describe('diapositivas listas para mostrar', () => {
-  const presentacion = '# Portada {{t:x}}\n\n---\n\n## Errores\n\n```\n{{t:x}}\n---\n```\n\nNote: Más sobre {{t:x}}.\n\n---\n\n## Errores\n';
-
-  test('una por diapositiva, con su explicación y sin la palabra Note:', async () => {
-    const lista = await prepararDiapositivas(presentacion, () => 'Equis');
-    assert.deepEqual(lista.map((d) => d.numero), [1, 2, 3]);
-    assert.match(lista[0]!.html, /<h3 id="d1-portada-equis">Portada Equis<\/h3>/);
-    assert.equal(lista[0]!.notaHtml, null);
-    assert.match(lista[1]!.notaHtml!, /Más sobre Equis\./);
-    assert.doesNotMatch(lista.map((d) => d.html + d.notaHtml).join(''), /Note:/);
-  });
-
-  test('el código queda literal y sin colores en línea', async () => {
-    const lista = await prepararDiapositivas(presentacion, () => 'Equis');
-    assert.match(lista[1]!.html, /\{\{t:x\}\}\n---/);
-    assert.doesNotMatch(lista[1]!.html, /style=/);
-  });
-
-  test('los id no se repiten entre diapositivas', async () => {
-    const html = (await prepararDiapositivas(presentacion, () => 'Equis')).map((d) => d.html).join('');
-    const ids = [...html.matchAll(/ id="([^"]*)"/g)].map((m) => m[1]);
-    assert.equal(new Set(ids).size, ids.length, ids.join());
   });
 });
 

@@ -42,5 +42,6 @@ export async function leerMaterial() {
     recursos: new Map(recursos.map((r) => [r.data.id, r.data])),
     titulosDeRecursos: new Map(recursos.map((r) => [r.data.id, r.data.titulo])),
     terminos: new Map(glosario.map((t) => [t.data.id, t.data.termino])),
+    definiciones: new Map(glosario.map((t) => [t.data.id, t.data.definicion])),
   };
 }

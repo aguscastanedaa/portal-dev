@@ -200,10 +200,30 @@ describe('página de subtema', () => {
     assert.doesNotMatch(texto(html), /Note:/);
   });
 
-  test('las marcas se muestran como texto; dentro del código quedan literales', async () => {
+  test('cada término con botón tiene su definición, con enlace a un ancla del glosario', async () => {
     const html = await pagina(ruta);
-    assert.match(texto(html), /Aparece un Término ficticio y también PATH_de_prueba \*literal\* <así>\./);
-    assert.match(texto(html), /Leé Libro ficticio y después Libro ficticio\. Como complemento, Curso ficticio\./);
+    const botones = new Set([...html.matchAll(/class="termino" popovertarget="definicion-([^"]+)"/g)].map((m) => m[1]!));
+    const ventanas = [...html.matchAll(/<div class="definicion" id="definicion-([^"]+)" popover="auto" role="dialog"/g)].map((m) => m[1]!);
+    assert.equal(ventanas.length, 2);
+    assert.deepEqual([...ventanas].sort(), [...botones].sort());
+    const glosario = await pagina('glosario');
+    for (const id of ventanas) {
+      assert.match(html, new RegExp(`<a href="/glosario#${id}">Ver en el glosario</a>`));
+      assert.match(glosario, new RegExp(`id="${id}"`));
+    }
+  });
+
+  test('los términos son botones y las referencias dicen título y parte; en el código quedan literales', async () => {
+    const html = await pagina(ruta);
+    assert.match(html, /<button type="button" class="termino" popovertarget="definicion-termino-ficticio">Término ficticio<\/button>/);
+    assert.deepEqual(
+      [...html.matchAll(/<a class="referencia" href="([^"]*)">([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]),
+      [
+        ['/bibliografia?recurso=libro-ficticio', 'Libro ficticio · Capítulo ficticio 1'],
+        ['/bibliografia?recurso=libro-ficticio', 'Libro ficticio · Recurso completo'],
+        ['/bibliografia?recurso=curso-ficticio', 'Curso ficticio · Clase ficticia 3'],
+      ],
+    );
     const fuera = html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '');
     assert.doesNotMatch(fuera, /\{\{/);
     assert.match(html, /\{\{t:no-es-marca\}\} y \{\{ref:tampoco\}\}/);

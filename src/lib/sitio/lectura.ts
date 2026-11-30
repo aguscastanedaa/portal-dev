@@ -28,20 +28,40 @@ export function textoLiteral(texto: string): string {
     .replace(/[!-/:-@[-`{-~]/g, (caracter) => `&#${caracter.charCodeAt(0)};`);
 }
 
+/** Cómo se muestra una referencia citada desde un texto. */
+export interface Cita {
+  recurso: string;
+  /** Título del recurso y parte citada. */
+  texto: string;
+}
+
+type ReferenciaCitable = Pick<Referencia, 'id' | 'recurso' | 'parteTipo' | 'parte'>;
+
+/** La referencia del subtema que se cita con esa clave (C14), con título y parte. */
+export function buscarCita(
+  clave: string,
+  recursos: ReadonlyMap<string, string>,
+  referencias: ReferenciaCitable[],
+): Cita | undefined {
+  const referencia = referencias.find((r) => claveDeReferencia(r) === clave);
+  const titulo = referencia && recursos.get(referencia.recurso);
+  if (!referencia || titulo === undefined) return undefined;
+  return { recurso: referencia.recurso, texto: `${titulo} · ${textoDeParte(referencia)}` };
+}
+
 /**
- * Nombre con que se muestra cada marca de un subtema: el término del glosario o
- * el título del recurso referenciado. Si algo no existiera (el validador lo
- * impide), se muestra el id.
+ * Nombre con que se muestra cada marca como texto simple: el término del
+ * glosario o el título y la parte de la referencia. Si algo no existiera (el
+ * validador lo impide), se muestra el id.
  */
 export function crearNombrador(
   terminos: ReadonlyMap<string, string>,
   recursos: ReadonlyMap<string, string>,
-  referencias: { id?: string | undefined; recurso: string }[] = [],
+  referencias: ReferenciaCitable[] = [],
 ): (tipo: TipoDeMarca, id: string) => string {
   return (tipo, id) => {
     if (tipo === 't') return terminos.get(id) ?? id;
-    const referencia = referencias.find((r) => claveDeReferencia(r) === id);
-    return (referencia && recursos.get(referencia.recurso)) ?? id;
+    return buscarCita(id, recursos, referencias)?.texto ?? id;
   };
 }
 
