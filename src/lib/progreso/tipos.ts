@@ -1,0 +1,45 @@
+/**
+ * Documento de progreso (C10 y esquema de contenido, sección 8).
+ * Es lo único que guarda la app; el contenido nunca guarda progreso.
+ */
+export const CLAVE_DE_PROGRESO = 'formacion.progreso.v1';
+export const VERSION_DE_PROGRESO = 1;
+
+export const ESTADOS_DE_SUBTEMA = ['no-iniciado', 'en-estudio', 'completado'] as const;
+export type EstadoDeSubtema = (typeof ESTADOS_DE_SUBTEMA)[number];
+
+export const ESTADOS_DE_PRUEBA = ['pendiente', 'aprobada'] as const;
+export type EstadoDePrueba = (typeof ESTADOS_DE_PRUEBA)[number];
+
+export interface RegistroDeSubtema {
+  estado: EstadoDeSubtema;
+  /** AAAA-MM-DD */
+  fecha: string;
+}
+
+export interface IntentoDeCuestionario {
+  fecha: string;
+  aciertos: number;
+  total: number;
+  /** Reproduce el orden mezclado de las opciones. */
+  semilla: number;
+}
+
+export interface RegistroDeEtapa {
+  pruebaDeEtapa: EstadoDePrueba;
+  fecha: string;
+}
+
+export interface DocumentoDeProgreso {
+  version: typeof VERSION_DE_PROGRESO;
+  /** Por id de subtema. */
+  subtemas: Record<string, RegistroDeSubtema>;
+  /** Por id de unidad. */
+  cuestionarios: Record<string, IntentoDeCuestionario[]>;
+  /** Por id de etapa. */
+  etapas: Record<string, RegistroDeEtapa>;
+}
+
+export function documentoVacio(): DocumentoDeProgreso {
+  return { version: VERSION_DE_PROGRESO, subtemas: {}, cuestionarios: {}, etapas: {} };
+}

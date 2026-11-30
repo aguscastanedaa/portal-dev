@@ -1,0 +1,99 @@
+/**
+ * Estados y avance derivados del progreso (especificación 5.1, 5.2, 5.4 y 5.10).
+ * Funciones puras.
+ */
+import type { EtapaDeCatalogo, SubtemaDeCatalogo, UnidadDeCatalogo } from './catalogo.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
+
+export type EstadoDeUnidad = 'no-iniciada' | 'en-estudio' | 'completada';
+export type EstadoDeEtapa = 'no-iniciada' | 'en-practica' | 'aprobada';
+
+export interface AvanceDeEtapa {
+  /** Falso: se muestra "Sin contenido aún". */
+  tieneContenido: boolean;
+  /** Subtemas obligatorios completados (la N de "N de M"). */
+  completados: number;
+  /** max(obligatorios escritos, planificados): la M. */
+  total: number;
+  /** Entre 0 y 1. */
+  fraccion: number;
+  /** Hay contenido pero no se definió cuántos subtemas tendrá la etapa. */
+  contenidoParcial: boolean;
+}
+
+export interface AvanceGlobal {
+  fraccion: number;
+  /** Horas que entran en el cálculo. */
+  horas: number;
+  incluidas: string[];
+  /** Etapas sin horas estimadas. */
+  excluidas: string[];
+}
+
+const propio = <T>(grupo: Record<string, T>, id: string): T | undefined =>
+  Object.hasOwn(grupo, id) ? grupo[id] : undefined;
+
+export const estadoDeSubtema = (documento: DocumentoDeProgreso, id: string): EstadoDeSubtema =>
+  propio(documento.subtemas, id)?.estado ?? 'no-iniciado';
+
+export const subtemasDeEtapa = (etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
+  etapa.unidades.filter((u) => u.contenido !== 'planificada').flatMap((u) => u.subtemas);
+
+export function estadoDeUnidad(unidad: UnidadDeCatalogo, documento: DocumentoDeProgreso): EstadoDeUnidad {
+  const estados = unidad.subtemas.map((s) => estadoDeSubtema(documento, s.id));
+  if (estados.every((e) => e === 'no-iniciado')) return 'no-iniciada';
+  return estados.every((e) => e === 'completado') ? 'completada' : 'en-estudio';
+}
+
+/** Fecha de aprobación de la prueba, o `null` si está pendiente. */
+export function fechaDeAprobacion(documento: DocumentoDeProgreso, etapa: string): string | null {
+  const registro = propio(documento.etapas, etapa);
+  return registro?.pruebaDeEtapa === 'aprobada' ? registro.fecha : null;
+}
+
+export function estadoDeEtapa(etapa: EtapaDeCatalogo, documento: DocumentoDeProgreso): EstadoDeEtapa {
+  if (fechaDeAprobacion(documento, etapa.id) !== null) return 'aprobada';
+  const empezada = subtemasDeEtapa(etapa).some((s) => estadoDeSubtema(documento, s.id) !== 'no-iniciado');
+  return empezada ? 'en-practica' : 'no-iniciada';
+}
+
+export function avanceDeEtapa(etapa: EtapaDeCatalogo, documento: DocumentoDeProgreso): AvanceDeEtapa {
+  const escritos = subtemasDeEtapa(etapa);
+  const obligatorios = escritos.filter((s) => !s.opcional);
+  const completados = obligatorios.filter((s) => estadoDeSubtema(documento, s.id) === 'completado').length;
+  const total = Math.max(obligatorios.length, etapa.subtemasPlanificados ?? 0);
+  const tieneContenido = escritos.length > 0 && total > 0;
+  return {
+    tieneContenido,
+    completados,
+    total,
+    fraccion: tieneContenido ? completados / total : 0,
+    contenidoParcial: tieneContenido && etapa.subtemasPlanificados === null,
+  };
+}
+
+/** Todos los subtemas obligatorios completados y la prueba sin aprobar (5.2). */
+export function listaParaLaPrueba(etapa: EtapaDeCatalogo, documento: DocumentoDeProgreso): boolean {
+  const { tieneContenido, completados, total } = avanceDeEtapa(etapa, documento);
+  return tieneContenido && completados === total && fechaDeAprobacion(documento, etapa.id) === null;
+}
+
+export function requisitosPendientes(etapa: EtapaDeCatalogo, documento: DocumentoDeProgreso): string[] {
+  return etapa.requiere.filter((id) => fechaDeAprobacion(documento, id) === null);
+}
+
+/** Σ(horas × avance) / Σ(horas), sin las etapas que no tienen horas estimadas. */
+export function avanceGlobal(etapas: EtapaDeCatalogo[], documento: DocumentoDeProgreso): AvanceGlobal {
+  const conHoras = etapas.filter((e) => e.horasEstimadas !== null);
+  const horas = conHoras.reduce((total, e) => total + e.horasEstimadas!, 0);
+  const hechas = conHoras.reduce(
+    (total, e) => total + e.horasEstimadas! * avanceDeEtapa(e, documento).fraccion,
+    0,
+  );
+  return {
+    fraccion: horas > 0 ? hechas / horas : 0,
+    horas,
+    incluidas: conHoras.map((e) => e.id),
+    excluidas: etapas.filter((e) => e.horasEstimadas === null).map((e) => e.id),
+  };
+}
