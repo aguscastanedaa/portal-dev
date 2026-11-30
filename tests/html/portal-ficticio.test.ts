@@ -64,7 +64,7 @@ const veces = (html: string, patron: RegExp) => [...html.matchAll(patron)].lengt
 test('el sitio de la copia pasa check:site', () => {
   const r = ejecutar('scripts/comprobar-sitio.ts', '--proyecto', sitio);
   assert.equal(r.status, 0, r.stdout);
-  assert.match(r.stdout, /de unidad: 3 de 3; de subtema: 6 de 6/);
+  assert.match(r.stdout, /de unidad: 3 de 3; de subtema: 7 de 7/);
 });
 
 describe('/unidades', () => {
@@ -110,7 +110,7 @@ describe('detalle de unidad', () => {
     const html = await pagina('unidades/e0-alfa');
     assert.deepEqual(
       [...html.matchAll(/data-subtema="([^"]+)"/g)].map((m) => m[1]),
-      ['e0-alfa-primero', 'e0-alfa-segundo'],
+      ['e0-alfa-primero', 'e0-alfa-segundo', 'e0-alfa-visor'],
     );
     const primera = tarjeta(html, 'e0-alfa-primero');
     assert.match(texto(primera), /resumen del subtema primero/);
@@ -167,7 +167,7 @@ describe('página de subtema', () => {
     const html = await pagina(ruta);
     assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › Unidad alfa \(parcial\) › Subtema ficticio completo/);
     const pestanas = trozo(html, 'aria-label="Subtemas de la unidad"', '</nav>');
-    assert.equal(veces(pestanas, /<a href=/g), 2);
+    assert.equal(veces(pestanas, /<a href=/g), 3);
     assert.equal(veces(pestanas, /aria-current="page"/g), 1);
     assert.match(pestanas, /e0-alfa-primero" aria-current="page"/);
   });
@@ -309,6 +309,30 @@ describe('página de subtema', () => {
   });
 });
 
+describe('subtema de muestra del visor (M3)', () => {
+  const ruta = 'unidades/e0-alfa/e0-alfa-visor';
+  const diapositivas = (html: string) =>
+    [...html.matchAll(/<section data-diapositiva="(\d+)"[^>]*>([\s\S]*?)<\/section>/g)].map((m) => m[2]!);
+
+  test('tiene al menos 12 diapositivas, con y sin explicación', async () => {
+    const lista = diapositivas(await pagina(ruta));
+    assert.equal(lista.length, 14);
+    const conNota = lista.filter((d) => d.includes('class="visor-nota"')).length;
+    assert.ok(conNota > 0 && conNota < lista.length, `${conNota} de ${lista.length}`);
+  });
+
+  test('tiene código largo, comandos y salida, tabla, términos, referencias y nota al pie', async () => {
+    const lista = diapositivas(await pagina(ruta));
+    const alguna = (patron: RegExp) => lista.some((d) => patron.test(d));
+    assert.ok(lista.some((d) => /<pre[^>]*><code class="language-bash">(?:[^<\n]*\n){16}/.test(d)), 'bloque largo');
+    for (const clase of ['comando', 'salida', 'consola']) assert.ok(alguna(new RegExp(`class="bloque bloque-${clase}"`)), clase);
+    assert.ok(alguna(/<div class="desplazable"[^>]*><table>/), 'tabla');
+    assert.ok(alguna(/class="termino" popovertarget="definicion-termino-con-definicion-larga"/), 'término');
+    assert.ok(alguna(/class="referencia" href="\/bibliografia\?recurso=libro-ficticio">Libro ficticio · Capítulo ficticio 2/), 'referencia');
+    assert.ok(alguna(/<div data-footnotes class="footnotes">/), 'nota al pie sin <section>');
+  });
+});
+
 describe('enlaces que M1 dejó sin destino', () => {
   test('la etapa enlaza sus unidades parciales y escritas, no las planificadas', async () => {
     const unidades = trozo(await pagina('etapas/e1'), 'aria-labelledby="unidades"', '</section>');
@@ -319,7 +343,7 @@ describe('enlaces que M1 dejó sin destino', () => {
 
   test('"Usado en" enlaza a cada subtema', async () => {
     const ficha = trozo(await pagina('bibliografia'), 'data-ficha="libro-ficticio"', '</article>');
-    for (const id of ['e0-alfa/e0-alfa-primero', 'e0-alfa/e0-alfa-segundo', 'e0-beta/e0-beta-uno', 'e1-delta/e1-delta-extra']) {
+    for (const id of ['e0-alfa/e0-alfa-primero', 'e0-alfa/e0-alfa-segundo', 'e0-alfa/e0-alfa-visor', 'e0-beta/e0-beta-uno', 'e1-delta/e1-delta-extra']) {
       assert.match(ficha, new RegExp(`href="/unidades/${id}"`));
     }
   });

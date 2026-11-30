@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (M2.1).
+Última actualización: 2026-11-30 (M3).
 
 ## Qué es
 
@@ -8,7 +8,7 @@ Portal personal de estudio de ingeniería de software: roadmap por etapas con de
 
 Fuera de alcance: laboratorios o ejecución de código en la app, multiusuario, backend o base de datos, pantalla de progreso aparte, repaso espaciado, notas dentro de la app y corrección de consignas.
 
-**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md) (versión 1.1.2; el nombre del archivo no cambió). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
+**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md) (versión 1.1.3; el nombre del archivo no cambió). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
 
 ## Decisiones vigentes (ESPECIFICACION, sección 2)
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura) y [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1 y M2 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema) y [ADR 005](docs/adr/005-visor.md) (visor). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2 y la parte A de M2.1 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -50,6 +50,12 @@ Aprobadas tras M2:
 - **`{{ref:id}}` mostrará título y parte en M3.**
 - **Lectura confirmada de C4:** en una unidad `parcial` solo la regla del 40 % es aviso; las demás (4 opciones, una sola correcta, explicación, `error` en cada incorrecta, ninguna opción de más del doble y al menos 1 pregunta por subtema) siguen siendo error.
 - Orden: ajustes y esquema del primer subtema (paso 1), después M3 y después el texto completo del subtema (paso 2), que se revisa en el visor.
+
+Aprobadas tras el paso 1 (v1.1.3 y paso 1.1):
+
+- En Ubuntu se puede **leer** fuera de la carpeta temporal solo directorios del sistema (`/`, `/usr`, `/etc`), nunca el directorio personal ni `/mnt/c`; solo se escribe dentro de la carpeta temporal.
+- Las salidas publicadas usan `estudiante` y `equipo`, avisando que los nombres reales serán otros.
+- Del esquema: 5 consignas (se mide la primera pasada), sin consigna de dibujar, la licencia de TLCL se actualiza en el paso 2 tras verificarla en el PDF, y las instrucciones sobre `--help` mandan a mirar la ayuda del sistema propio.
 
 ## Estructura de carpetas
 
@@ -100,7 +106,8 @@ Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), seg
 
 - **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**
 - **Referencias entre archivos:** por id.
-- **Presentaciones:** sin metadatos; `---` separa diapositivas, `Note:` (al comienzo de línea) abre la explicación ampliada, `{{t:id}}` es un término y `{{ref:id}}` una referencia: su `id` o, si no tiene, el del recurso. Dentro de bloques o fragmentos de código todo es literal. La primera diapositiva es la portada y la última el cierre.
+- **Presentaciones:** sin metadatos; `---` separa diapositivas, `Note:` (al comienzo de línea) abre la explicación ampliada, `{{t:id}}` es un término (abre su definición) y `{{ref:id}}` una referencia: su `id` o, si no tiene, el del recurso (se ve el título y la parte). Dentro de bloques o fragmentos de código todo es literal. La primera diapositiva es la portada y la última el cierre.
+- **Bloques de código:** `bash` para comandos, `salida` para lo que responden y `consola` para una sesión con ambas cosas (tabla completa en el ADR 005).
 - **Tiempo estimado de una presentación (hipótesis):** 0,5 min por diapositiva más 1 min cada 130 palabras, contando las `Note:`.
 
 Agregados a los documentos de referencia:
@@ -134,7 +141,7 @@ npm run demo:borrar    # borra esa copia
 
 ## Revisar las pantallas con datos ficticios
 
-El contenido real todavía no tiene subtemas. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
+El contenido real todavía no tiene subtemas. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. La muestra del visor está en <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
 
 Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, usá un archivo (`git commit -F mensaje.txt`).
 
@@ -144,9 +151,9 @@ Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, u
 |---|---|
 | `/` | Redirige a `/roadmap` |
 | `/roadmap`, `/etapas/<id>`, `/bibliografia` | Funcionan (M1) |
-| `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Presentación en vista provisoria |
+| `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Visor de presentaciones (M3) |
 | `/unidades/<unidad>/cuestionario` | M4 |
-| `/glosario` | Provisoria ("En construcción") |
+| `/glosario` | Provisoria: lista los términos y sus definiciones (completa en M5) |
 
 El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Exportar e importar llegan en M4.
 
@@ -161,17 +168,16 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M1 | Roadmap, Etapa y Bibliografía | Aprobado |
 | M1.1 | Ajustes de la especificación v1.1.2 | Hecho |
 | M2 | Unidades, detalle de unidad y subtema | Aprobado |
-| M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Hecho |
-| C1, paso 1 | [Esquema del subtema `e0-terminal-shell-basico`](docs/contenido/e0-terminal-shell-basico-esquema.md) | Hecho; falta la revisión del usuario |
-| M3 | Visor, maximizar, términos en el texto | Sin empezar |
+| M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Aprobado |
+| C1, paso 1 | [Esquema del subtema `e0-terminal-shell-basico`](docs/contenido/e0-terminal-shell-basico-esquema.md) | Aprobado, con las correcciones del paso 1.1 hechas |
+| M3 | Visor, maximizar, términos en el texto | Hecho; falta la revisión del usuario |
 | M4 | Cuestionario y progreso | Sin empezar |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
 
 ## Qué sigue
 
-1. Primer subtema real, `e0-terminal-shell-basico`, paso 1: revisión del esquema como documento.
-2. M3: visor de presentaciones.
-3. Paso 2: texto completo del subtema, que se revisa en el visor. La unidad `e0-terminal` pasa a `parcial` (especificación, sección 8).
+1. Revisión de M3.
+2. Paso 2: texto completo del subtema `e0-terminal-shell-basico`, que se revisa en el visor. La unidad `e0-terminal` pasa a `parcial` (especificación, sección 8). Quedan por confirmar en la máquina del usuario: Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor.
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 

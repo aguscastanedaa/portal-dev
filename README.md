@@ -32,3 +32,9 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 | `npm run check:contrast` | Contraste de los colores |
 | `npm run demo` | Copia temporal con datos ficticios, en el puerto 4330 |
 | `npm run demo:borrar` | Borra esa copia (no la borres a mano) |
+
+## Presentaciones
+
+En la página de un subtema, **←** y **→** cambian de diapositiva, **N** abre y cierra la explicación ampliada y **Esc** sale de pantalla completa. Los términos subrayados abren su definición. El portal recuerda la última diapositiva vista de cada subtema.
+
+Para probar el visor con datos ficticios: `npm run demo` y abrir <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>.

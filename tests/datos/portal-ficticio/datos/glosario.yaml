@@ -7,3 +7,12 @@
   termino: "PATH_de_prueba *literal* <así>"
   definicion: Nombre con símbolos para comprobar que se ve como texto simple.
   ejemplo: Ejemplo inventado.
+- id: termino-con-definicion-larga
+  termino: Término con definición larga
+  definicion: >-
+    DATO FICTICIO. Definición inventada y deliberadamente larga para comprobar que la ventana
+    emergente se puede recorrer cuando no entra en la pantalla. Menciona otro término,
+    {{t:termino-ficticio}}, que se muestra como texto. Sigue con relleno: una oración más, otra
+    oración más, otra oración más, otra oración más, otra oración más, otra oración más, otra
+    oración más, otra oración más, otra oración más y una última oración para terminar.
+  ejemplo: Ejemplo inventado.

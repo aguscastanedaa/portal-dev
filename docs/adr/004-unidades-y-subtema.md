@@ -1,6 +1,6 @@
 # ADR 004: Unidades y subtema (M2)
 
-- Estado: aceptada (M2 aprobado), con los ajustes de M2.1
+- Estado: aceptada (M2 aprobado), con los ajustes de M2.1. La vista provisoria se reemplazó en M3 (ADR 005)
 - Fecha: 2026-11-30
 
 ## Contexto
@@ -40,16 +40,18 @@ En el listado, en la página de etapa y en el detalle se muestra "En construcci�
 - (M2.1) El selector está dos veces: debajo de las consignas ("Estado del subtema") y en la columna lateral ("Estado"). Es el mismo componente (`SelectorDeEstado.astro`); cada copia tiene su propio grupo de opciones y ambas leen y escriben el mismo registro del progreso. Sin script, las dos se ocultan.
 - El texto debajo de los metadatos de `subtema.md` no se muestra.
 
-## Vista provisoria de la presentación
+## Presentación
 
-- Todas las diapositivas, una debajo de otra, cada una con su explicación ampliada. Usa el analizador del validador, así que lo que se ve coincide con lo que se valida.
-- `{{t:id}}` y `{{ref:id}}` se reemplazan por el nombre del término o el título del recurso, como texto simple (sus símbolos no se interpretan como formato). Dentro de código quedan literales. Lo mismo vale para las consignas y la descripción de la unidad.
+M2 la mostraba entera, en una vista provisoria. Desde M3 hay un visor: ver el [ADR 005](005-visor.md). Sigue valiendo:
+
+- Usa el analizador del validador, así que lo que se ve coincide con lo que se valida.
+- En el detalle de unidad, `{{t:id}}` y `{{ref:id}}` se ven como texto simple (sus símbolos no se interpretan como formato). Dentro de código quedan literales.
 - Los títulos se bajan de nivel para que la página tenga un solo `h1`; los `id` llevan el número de diapositiva para no repetirse.
 - Bloques de código y tablas se desplazan en horizontal y reciben el foco del teclado.
 
 ## Sin coloreado de código
 
-El procesador colorea el código por defecto con un tema oscuro cuyo color de comentarios no llega a contraste AA. Se desactivó (`markdown.syntaxHighlight: false` y la misma opción al convertir fragmentos). M3 puede volver a activarlo con un tema que cumpla.
+El procesador colorea el código por defecto con un tema oscuro cuyo color de comentarios no llega a contraste AA. Se desactivó (`markdown.syntaxHighlight: false` y la misma opción al convertir fragmentos). M3 no lo volvió a activar.
 
 ## Datos ficticios
 
@@ -57,10 +59,8 @@ El procesador colorea el código por defecto con un tema oscuro cuyo color de co
 
 Las pruebas de `tests/html/` compilan esa copia y revisan el HTML.
 
-## Pendiente para M3
+## Limitaciones que siguen
 
-- Definición del término al tocarlo y enlace al glosario.
-- `{{ref:id}}` mostrará el título del recurso **y la parte citada** (decidido). Hoy muestra solo el título, así que dos partes del mismo recurso se ven igual.
 - Las definiciones de enlaces de Markdown (`[texto][nombre]`) solo valen dentro de su diapositiva.
 - Imágenes dentro de presentaciones: sin soporte (las rutas relativas no se procesan).
 - En el cuerpo de las etapas las marcas todavía se muestran tal cual.

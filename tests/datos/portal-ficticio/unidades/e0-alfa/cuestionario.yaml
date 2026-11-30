@@ -37,3 +37,21 @@ preguntas:
       - id: d
         texto: Respuesta ficticia cuatro
         error: Confunde el caso cuatro.
+  - id: q3
+    subtema: e0-alfa-visor
+    enunciado: Pregunta ficticia número 3
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación ficticia 3.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
