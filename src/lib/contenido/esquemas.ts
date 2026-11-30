@@ -12,6 +12,8 @@ import { problemasDePregunta } from './preguntas.ts';
 export const PROFUNDIDADES = ['P', 'F', 'C'] as const;
 export const ESTADOS_REVISION_UNIDAD = ['borrador', 'revisada'] as const;
 export const ESTADOS_REVISION_SUBTEMA = ['borrador', 'revisado'] as const;
+/** C1. `parcial`: se está escribiendo; se exige completo cada subtema que ya exista. */
+export const CONTENIDOS_DE_UNIDAD = ['planificada', 'parcial', 'escrita'] as const;
 export const TIPOS_DE_PARTE = ['capitulo', 'seccion', 'paginas', 'minutos', 'clase', 'completo'] as const;
 export const TIPOS_DE_CONSIGNA = ['explicar', 'dibujar', 'predecir', 'romper', 'implementar'] as const;
 export const TIPOS_DE_RECURSO = ['libro', 'curso', 'documentacion', 'video', 'rfc', 'repositorio'] as const;
@@ -42,6 +44,8 @@ export const esquemaEtapa = z.strictObject({
   requiere: listaDeIds,
   /** `null` significa "aún sin estimar". El campo es obligatorio. */
   horasEstimadas: z.number().positive().nullable(),
+  /** C12: cantidad de subtemas obligatorios previstos, o `null` si no se definió. */
+  subtemasPlanificados: z.number().int().positive().nullable(),
   /** Texto de la columna "Contenido" del Roadmap. */
   contenidoBreve: texto,
   pruebaDeEtapa: z.union([z.literal(PRUEBA_PENDIENTE), texto]),
@@ -59,6 +63,13 @@ export const esquemaUnidad = z.discriminatedUnion('contenido', [
   }),
   z.strictObject({
     ...camposBaseDeUnidad,
+    contenido: z.literal('parcial'),
+    /** Los términos de la unidad recién se exigen cuando pasa a `escrita`. */
+    terminos: listaDeIds.optional(),
+    estadoRevision: z.enum(ESTADOS_REVISION_UNIDAD),
+  }),
+  z.strictObject({
+    ...camposBaseDeUnidad,
     contenido: z.literal('escrita'),
     terminos: listaDeIds,
     estadoRevision: z.enum(ESTADOS_REVISION_UNIDAD),
@@ -66,6 +77,8 @@ export const esquemaUnidad = z.discriminatedUnion('contenido', [
 ]);
 
 export const esquemaReferencia = z.strictObject({
+  /** C14: obligatorio si el subtema cita el mismo recurso más de una vez. */
+  id: texto.optional(),
   recurso: texto,
   parteTipo: z.enum(TIPOS_DE_PARTE),
   /** Obligatoria salvo con `parteTipo: completo` (lo comprueba el validador). */
@@ -88,6 +101,8 @@ export const esquemaSubtema = z.strictObject({
   resumen: texto,
   orden,
   nivel: z.enum(PROFUNDIDADES),
+  /** C12: los subtemas de profundización no cuentan para el avance. */
+  opcional: z.boolean().default(false),
   requiere: listaDeIds,
   terminos: listaDeIds,
   minutosEstimados: z.number().int().positive(),

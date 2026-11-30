@@ -59,7 +59,7 @@ function mensajeDe(incidencia: Incidencia, datos: unknown): string {
       return `El campo "${campo}" vale ${recibido}; los valores admitidos son: ${incidencia.values.join(', ')}.`;
     case 'invalid_union':
       if (campo === 'contenido') {
-        return `El campo "contenido" vale ${recibido}; los valores admitidos son: planificada, escrita.`;
+        return `El campo "contenido" vale ${recibido}; los valores admitidos son: planificada, parcial, escrita.`;
       }
       return `El campo "${campo}" tiene un valor no admitido: ${recibido}.`;
     case 'too_small':

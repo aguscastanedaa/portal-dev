@@ -51,7 +51,7 @@ describe('errores de forma y de formato', () => {
   test('valor de "contenido" desconocido', () => {
     const d = datosValidos();
     editarMetadatos(d, RUTA.futura, (m) => (m.contenido = 'pronto'));
-    esperarError(validar(d), 'esquema', /planificada, escrita/, 'e1-futura');
+    esperarError(validar(d), 'esquema', /planificada, parcial, escrita/, 'e1-futura');
   });
 
   test('unidad escrita sin estadoRevision', () => {

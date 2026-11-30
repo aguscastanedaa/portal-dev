@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (hito M0).
+Última actualización: 2026-11-30 (ajustes M0.1).
 
 ## Qué es
 
@@ -8,7 +8,7 @@ Portal personal de estudio de ingeniería de software: roadmap por etapas con de
 
 Fuera de alcance: laboratorios o ejecución de código en la app, multiusuario, backend o base de datos, pantalla de progreso aparte, repaso espaciado, notas dentro de la app y corrección de consignas.
 
-**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
+**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md) (versión 1.1.1; el nombre del archivo no cambió). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
 
 ## Decisiones vigentes (ESPECIFICACION, sección 2)
 
@@ -17,7 +17,7 @@ Fuera de alcance: laboratorios o ejecución de código en la app, multiusuario, 
 | D1 | Repositorio nuevo, con Git desde el primer commit |
 | D2 | Se desarrolla en VS Code con la extensión de Claude Code; el chat de Claude asesora y revisa |
 | D3 | Astro, TypeScript, Markdown/YAML y reveal.js (solo para mostrar). CSS propio con variables |
-| D4 | El portal se desarrolla en Windows. Debian es el entorno de aprendizaje (en WSL, los archivos de práctica van dentro de Linux, no en `/mnt/c`) |
+| D4 | El portal se desarrolla en Windows. Ubuntu en WSL2 es el entorno de aprendizaje (los archivos de práctica van dentro de Linux, no en `/mnt/c`; el contenido se escribe para Debian y Ubuntu) |
 | D5 | Este repositorio no es el de práctica de Git. Los scripts funcionan en Windows y los archivos usan LF |
 | D6 | Ejemplos en TypeScript, Node y React (posible excepción en E5) |
 | D7 | Prueba final: gestor de ventas, al terminar E0 a E9. Requisitos congelados |
@@ -37,7 +37,9 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md) y [ADR 002](docs/adr/002-estados-y-progreso.md). Las que afectan el formato del contenido están abajo y **falta que el usuario las revise**.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md) y [ADR 002](docs/adr/002-estados-y-progreso.md). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades.
+
+Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
 ## Estructura de carpetas
 
@@ -68,11 +70,17 @@ public/                  archivos estáticos
 
 ## Formato del contenido
 
-Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), según el esquema v0.2 con C1 a C11. Un campo mal escrito es un error.
+Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), según el esquema v0.2 con C1 a C14. Un campo mal escrito es un error.
+
+- **Unidad:** `contenido` es `planificada`, `parcial` (cada subtema escrito completo) o `escrita` (además, las reglas del conjunto).
+- **Etapa:** `subtemasPlanificados` (número o `null`; obligatorio).
+- **Subtema:** `opcional` (`false` si se omite).
+- **Referencia:** `id` opcional; obligatorio si un subtema cita el mismo recurso más de una vez.
+- **Recursos:** un subtema no puede citar uno `no-verificado` (error); citar uno `parcial` genera aviso.
 
 - **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**
 - **Referencias entre archivos:** por id.
-- **Presentaciones:** sin metadatos; `---` separa diapositivas, `Note:` (al comienzo de línea) abre la explicación ampliada, `{{t:id}}` es un término y `{{ref:id}}` una referencia, donde `id` es el del recurso. Dentro de bloques o fragmentos de código todo es literal. La primera diapositiva es la portada y la última el cierre.
+- **Presentaciones:** sin metadatos; `---` separa diapositivas, `Note:` (al comienzo de línea) abre la explicación ampliada, `{{t:id}}` es un término y `{{ref:id}}` una referencia: su `id` o, si no tiene, el del recurso. Dentro de bloques o fragmentos de código todo es literal. La primera diapositiva es la portada y la última el cierre.
 - **Tiempo estimado de una presentación (hipótesis):** 0,5 min por diapositiva más 1 min cada 130 palabras, contando las `Note:`.
 
 Agregados a los documentos de referencia:
@@ -106,7 +114,8 @@ npm run check:links    # manual, usa internet, no falla por enlaces caídos
 
 | Hito | Entrega | Estado |
 |---|---|---|
-| M0 | Esqueleto, esquemas, validador con pruebas, datos semilla | Hecho; falta el visto bueno |
+| M0 | Esqueleto, esquemas, validador con pruebas, datos semilla | Aprobado |
+| M0.1 | Ajustes de la especificación v1.1.1 | Hecho |
 | M1 | Roadmap, Etapa y Bibliografía | Sin empezar |
 | M2 | Unidades, detalle de unidad y subtema | Sin empezar |
 | M3 | Visor, maximizar, términos en el texto | Sin empezar |
@@ -115,8 +124,10 @@ npm run check:links    # manual, usa internet, no falla por enlaces caídos
 
 ## Qué sigue
 
-1. Revisión de M0 por el usuario, en particular los ids de las unidades y los campos agregados.
-2. Decidir los puntos pendientes del [ADR 002](docs/adr/002-estados-y-progreso.md) y cómo encajan los tipos `rfc` y `repositorio` en los filtros de Bibliografía.
-3. M1.
+1. M1.
 
-Pendientes de contenido: ver ESPECIFICACION, sección 11. En esta máquina WSL tiene Ubuntu y no Debian (comprobado el 2026-11-30).
+Pendientes de contenido: ver ESPECIFICACION, sección 11.
+
+## Entorno de aprendizaje
+
+Comprobado el 2026-11-30: desde Windows se pueden ejecutar comandos en Ubuntu 26.04.1 LTS (WSL2, bash 5.3.9) con `wsl -d Ubuntu --cd '~' -- bash -c '...'`, trabajando en una carpeta temporal dentro de Linux que se elimina al terminar.

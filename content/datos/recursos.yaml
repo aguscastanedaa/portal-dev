@@ -30,9 +30,11 @@
   verificadoEn: 2026-11-28
   notas: >-
     Edición 2026, dictada en enero de 2026. Notas de cada clase y videos (lista de reproducción
-    2026 en YouTube, enlazada desde la web oficial). La edición 2026 integra el uso de
-    herramientas de IA dentro de cada clase; no tiene una clase de IA aparte. Nivel requerido
-    [no verificado] en la web oficial. Existe una traducción comunitaria al español, no revisada
+    2026 en YouTube, enlazada desde la web oficial). Sobre la IA, la web oficial dice dos cosas
+    compatibles: que no hay una clase de IA independiente porque las herramientas de IA se
+    integraron en cada clase, y la lista 2026 incluye una clase llamada "Agentic Coding"
+    (21 de enero). Lista de clases e integración de la IA comprobadas el 2026-11-30. Nivel
+    requerido [no verificado] en la web oficial. Existe una traducción comunitaria al español, no revisada
     por el equipo del curso según su propia web. Uso propuesto: E0, clases 1, 2, 3 y 5; después,
     4, 6 y 9 (E3/E6); E9, clase 7.
 
@@ -87,20 +89,22 @@
   costo: pago
   nivel: no-verificado
   cubre:
-    - Protocolos IP, TCP y UDP
-    - Por qué se lentifican peticiones y respuestas
-    - Elegir protocolo para el backend
-    - Inspección de tráfico con Wireshark y tcpdump
-    - Servidores TCP y UDP en JavaScript y C
-    - Redes con Docker
+    - "Protocolos IP, TCP y UDP [no verificado (fuente de terceros)]"
+    - "Por qué se lentifican peticiones y respuestas [no verificado (fuente de terceros)]"
+    - "Elegir protocolo para el backend [no verificado (fuente de terceros)]"
+    - "Inspección de tráfico con Wireshark y tcpdump [no verificado (fuente de terceros)]"
+    - "Servidores TCP y UDP en JavaScript y C [no verificado (fuente de terceros)]"
+    - "Redes con Docker [no verificado (fuente de terceros)]"
   etapas: [e1]
   estadoVerificacion: parcial
   verificadoEn: 2026-11-28
   notas: >-
-    Curso de Udemy; precio [no verificado]. DNS y TLS aparecen en resúmenes de terceros
-    (OpenCourser), [no verificado] en el temario oficial. Nivel [no verificado] con precisión.
-    Pendiente: el temario completo no se pudo ver porque la página de Udemy bloqueó el acceso;
-    revisalo antes de comprarlo. Uso propuesto: E1, como complemento práctico.
+    Curso de Udemy; precio [no verificado]. No se pudo ver la página oficial: bloqueó el acceso
+    en la verificación del 2026-11-28 y respondió con error 403 el 2026-11-30. Por eso los temas
+    de "Cubre" no están verificados en la fuente oficial. DNS y TLS aparecen en resúmenes de
+    terceros (OpenCourser), [no verificado] en el temario oficial. Nivel [no verificado] con
+    precisión. Revisá el temario completo antes de comprarlo. Uso propuesto: E1, como complemento
+    práctico.
 
 - id: the-linux-command-line
   titulo: The Linux Command Line
@@ -205,7 +209,7 @@
   titulo: "Computer Networking: Principles, Protocols and Practice"
   autor: Olivier Bonaventure (UCLouvain)
   tipo: libro
-  url: http://beta.computer-networking.info
+  url: https://beta.computer-networking.info/syllabus/default/index.html
   costo: gratis
   licencia: CC BY
   nivel: Texto universitario, de introducción a nivel intermedio
@@ -219,7 +223,10 @@
   estadoVerificacion: verificado
   verificadoEn: 2026-11-28
   notas: >-
-    El enlace principal es la 3.ª edición interactiva, marcada como beta. Repositorio:
+    El enlace principal es la 3.ª edición interactiva, marcada como beta. Comprobado el
+    2026-11-30: la dirección http redirige a https y muestra la misma página ("third edition",
+    copyright de Olivier Bonaventure); su índice incluye "Network security" y "Transport Layer
+    Security", así que lo que dice "No cubre" sobre seguridad no vale para ese índice. Repositorio:
     https://github.com/nrybowski/cnp3 . PDF libre de la edición anterior (282 páginas):
     https://www.textbookequity.org/bonaventure-computer-networking-principles-protocols-and-practice/
     Estructura de la edición anterior: capa de aplicación, de transporte, de red, de enlace y

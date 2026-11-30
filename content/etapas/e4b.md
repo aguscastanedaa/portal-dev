@@ -5,6 +5,7 @@ orden: 5
 profundidad: F
 requiere: [e4]
 horasEstimadas: 20
+subtemasPlanificados: null
 contenidoBreve: Estado, routing, CSR/SSR
 pruebaDeEtapa: Pendiente de definir
 ---

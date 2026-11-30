@@ -6,6 +6,7 @@
 > Marcas: **[Decidido]** cerrado · **[Hipótesis]** estimación a ajustar · **[Pendiente]** falta decidir o verificar.
 
 Fecha: 2026-11-30. Meta de la primera entrega: **2026-12-11**.
+**v1.1.1 (tras M0, 2026-11-30):** entorno de aprendizaje = Ubuntu en WSL2; estado `parcial` de unidad; avance con subtemas planificados; reglas de consulta de la prueba de E0; build falla ante recursos `no-verificado`. Ver sección 12.
 
 ---
 
@@ -26,8 +27,8 @@ Un portal personal de estudio de ingeniería de software: roadmap por etapas con
 | D1 | Repo **nuevo, desde cero**, con Git desde el primer commit | Decidido |
 | D2 | Se desarrolla en **VS Code con la extensión de Claude Code**. El chat de Claude actúa como asesor y revisor: define prompts por hito y evalúa los reportes | Decidido |
 | D3 | **Astro** + TypeScript + Markdown/YAML + reveal.js (solo para mostrar). CSS propio con variables, sin framework de estilos | Decidido |
-| D4 | **Dos entornos con roles distintos.** El **portal se desarrolla en Windows** (PowerShell, Node para Windows, VS Code con la extensión de Claude Code). **Debian** (WSL2, máquina virtual o nativo; da lo mismo) es el **entorno de aprendizaje**: ahí se ejecutan los comandos y ejercicios de E0 y de las etapas siguientes. Si es WSL, los archivos de práctica van dentro del sistema de archivos de Linux, no en `/mnt/c` | Decidido |
-| D5 | El repo del portal **no** es el repo de práctica de Git de E0: los ejercicios de Git se hacen en repos de práctica dentro de Debian. Todo script del portal debe funcionar en Windows (sin sintaxis exclusiva de bash), y el repo usa finales de línea LF | Decidido |
+| D4 | **Dos entornos con roles distintos.** El **portal se desarrolla en Windows** (PowerShell, Node para Windows, VS Code con la extensión de Claude Code). **Ubuntu en WSL2** (ya instalado; Debian o una VM darían lo mismo) es el **entorno de aprendizaje**: ahí se ejecutan los comandos y ejercicios de E0 y de las etapas siguientes. Los archivos de práctica van dentro del sistema de archivos de Linux, no en `/mnt/c`. El contenido se escribe para Debian/Ubuntu y señala cualquier diferencia entre distribuciones | Decidido |
+| D5 | El repo del portal **no** es el repo de práctica de Git de E0: los ejercicios de Git se hacen en repos de práctica dentro de Linux (Ubuntu en WSL2). Todo script del portal debe funcionar en Windows (sin sintaxis exclusiva de bash), y el repo usa finales de línea LF | Decidido |
 | D6 | Ejemplos de código en **TypeScript, Node y React**. Excepción posible en E5 (procesos, hilos, memoria) | Decidido |
 | D7 | Prueba final: **gestor de ventas**, al terminar E0–E9. Requisitos congelados | Decidido |
 | D8 | **Regla de paso:** no se avanza de etapa sin aprobar su prueba sin IA. La app **avisa** ("requiere E0 aprobada") pero no bloquea la lectura: la regla la cumplís vos | Decidido |
@@ -88,13 +89,13 @@ Estilo y estructura según la maqueta (`*.dc.html`). Lo marcado **NUEVO** o **CA
 - Cuando todos los subtemas están `completado`, se destaca "Lista para la prueba".
 
 ### 5.3 Bibliografía
-- Filtros: Todos, Libros, Cursos, Documentación, Videos. Lista con título, autor/origen, tipo y estado de verificación (`verificado`, `parcial`, `no-verificado`).
+- Filtros: Todos, Libros, Cursos, Documentación, Videos. Los tipos `rfc` y `repositorio` van en **Documentación**. Lista con título, autor/origen, tipo y estado de verificación (`verificado`, `parcial`, `no-verificado`).
 - Ficha lateral: enlace, costo, licencia, nivel, cubre, no cubre, etapas, verificado el, notas.
 - **NUEVO:** en la ficha, "Usado en" con los subtemas que lo referencian.
 
 ### 5.4 Unidades
 - Lista de todas las unidades (etapa, nombre, profundidad, estado).
-- Unidad **planificada** (sin contenido escrito): se muestra "Próximamente", sin enlace.
+- Unidad **planificada** (sin contenido escrito): se muestra "Próximamente", sin enlace. Unidad **parcial** (se está escribiendo): se abre normalmente y se rotula "En construcción".
 - Estado derivado de la unidad: **No iniciada** (todos los subtemas `no-iniciado`), **En estudio** (alguno distinto de `no-iniciado` y no todos `completado`), **Completada** (todos `completado`).
 
 ### 5.5 Detalle de unidad
@@ -127,7 +128,9 @@ Estilo y estructura según la maqueta (`*.dc.html`). Lo marcado **NUEVO** o **CA
 - Si `localStorage` falla (bloqueado o lleno), la app avisa y sigue funcionando sin guardar.
 
 ### 5.10 Avance global
-- Ponderado por horas: `Σ(horasEstimadas de la etapa × % de subtemas completados de la etapa) / Σ(horasEstimadas)`.
+- Ponderado por horas: `Σ(horasEstimadas de la etapa × avance de la etapa) / Σ(horasEstimadas)`.
+- **Avance de una etapa** = subtemas `completado` / `max(subtemas obligatorios escritos, subtemasPlanificados)`. Los borradores cuentan. Los subtemas con `opcional: true` no cuentan. Junto a la barra se muestra el texto "N de M subtemas".
+- `subtemasPlanificados` es un campo de la etapa (E0 = 9, según `e0-subtemas.md`; las demás, vacío hasta definirlo). Si está vacío, el denominador son los subtemas escritos y la pantalla indica "contenido parcial".
 - Las etapas sin subtemas escritos aportan 0. Es deliberado: el número es honesto aunque baje.
 - Una etapa con `horasEstimadas: null` (E5 a E9, aún sin estimar) **queda fuera** del cálculo y la pantalla lo indica. Hoy el cálculo cubre E0 a E4b: 15 + 30 + 35 + 35 + 50 + 20 = 185 h [Hipótesis, del plan de 3 meses].
 
@@ -158,7 +161,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 
 | # | Cambio |
 |---|---|
-| C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas |
+| C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `parcial` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas. Una `parcial` exige que **cada subtema escrito** esté completo (presentación, referencias, consignas y al menos 1 pregunta) pero **no** exige las 8 a 12 preguntas de la unidad ni los términos de conjunto; esas reglas se aplican cuando pasa a `escrita` |
 | C2 | **Regla 10 reemplazada:** el build **no falla** por `borrador`. Falla si una unidad `revisada` contiene subtemas en `borrador`. Los borradores se muestran con la marca BORRADOR |
 | C3 | **Cuestionario:** la posición de `correcta` en el archivo no importa (la app mezcla). Cada opción **incorrecta** lleva `error`: el error de razonamiento real que representa. Error de build si falta |
 | C4 | **Calidad de preguntas (error de build, por unidad):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
@@ -168,6 +171,9 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | C8 | **Estados de revisión:** unidad `borrador`/`revisada`, subtema `borrador`/`revisado` |
 | C9 | **Enlaces:** `npm run check:links` es manual y avisa; no forma parte del build |
 | C11 | **Diapositivas y explicación ampliada:** sin máximo de diapositivas, mínimo 8 por subtema. Máximo 2 conceptos nuevos por diapositiva. La presentación ocupa como mucho la mitad de `minutosEstimados`; si no entra, el subtema se parte. Toda diapositiva de contenido (no portada ni cierre) lleva `Note:`: **aviso de build** si falta |
+| C12 | **Etapa:** campo `subtemasPlanificados` (número o null). **Subtema:** campo `opcional` (booleano, por defecto `false`; los subtemas de profundización lo llevan en `true`). Error si una etapa tiene más subtemas obligatorios escritos que `subtemasPlanificados` |
+| C13 | **Recursos no verificados:** error de build si un subtema cita un recurso con `estadoVerificacion: no-verificado`. Los `parcial` generan aviso |
+| C14 | **Referencia:** campo opcional `id`, obligatorio si un subtema cita el mismo recurso más de una vez; `{{ref:id}}` usa ese `id` o, si no hay, el id del recurso (se implementa en M3) |
 | C10 | **Progreso:** clave `formacion.progreso.v1`; cuestionarios guardan una lista de intentos (`fecha`, `aciertos`, `total`, `semilla`); etapas guardan `pruebaDeEtapa` (`pendiente`/`aprobada`) y fecha. Los ids no cambian una vez usados |
 
 **Recursos semilla:** los 12 de `recursos-verificados.md`. Ese archivo repite las secciones 5 a 8; **vale el segundo bloque** de cada una. Se conserva `verificadoEn: 2026-11-28`.
@@ -187,7 +193,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 - Ninguna jerga ni sintaxis antes de definirla. Los ejemplos parten de lo que ya conocés (IDE, web, git desde el IDE).
 - Referencias a la bibliografía con **parte exacta verificada** o sin parte (`completo`).
 - Consignas que obligan a pensar: predecir antes de ejecutar, romper y diagnosticar, explicar con tus palabras, implementar. Prohibido "copiá este comando y pegalo" como consigna.
-- **Todo comando de ejemplo se ejecuta de verdad en Debian** (el entorno de aprendizaje) y la salida se guarda como evidencia en el reporte. Si Claude Code corre en Windows y no tiene acceso a Debian, esos comandos quedan marcados "no probado" y los probás vos, pegando la salida. Lo no probado se marca "no probado".
+- **Todo comando de ejemplo se ejecuta de verdad en Ubuntu (WSL2)**, el entorno de aprendizaje, y la salida se guarda como evidencia en el reporte. Claude Code lo hace con `wsl` en una carpeta temporal dentro de Linux (nunca sobre archivos de Windows ni fuera de esa carpeta). Si algo no se puede ejecutar así, queda marcado "no probado" y lo probás vos, pegando la salida. Lo no probado se marca "no probado".
 - Preguntas de razonamiento (predecir una salida, interpretar un error, justificar una decisión).
 
 **Orden de escritura de E0:**
@@ -198,6 +204,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 **Antes de escribir cada subtema:** verificar las partes exactas de las fuentes. Pendientes conocidos: clases 2, 3 y 5 de Missing Semester 2026 (solo se verificó el título), y el apartado de remotos de Pro Git cap. 2.
 
 **Prueba de etapa E0 [Decidido]:** se aprueba si las tres partes (script, permisos, Git con conflicto) funcionan y las explicás sin ayuda. En la defensa respondés 10 preguntas y justificás al menos 8. Si fallás, repetís solo la parte que falló. Si no tenés cuenta en un servicio de Git en línea, crearla es parte de E0.
+**Reglas de la prueba de E0 [Decidido]:** sin IA de ningún tipo. Podés consultar `--help` y `man`, Pro Git, tus apuntes y presentaciones, y buscadores y foros para entender errores. Límite de tiempo: ~2 h. La defensa es en el chat con el mentor.
 
 ---
 
@@ -236,7 +243,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 |---|---|
 | Versiones exactas de Node y Astro; dónde importa Zod la versión instalada | M0 |
 | Nombre exacto de las librerías de Markdown y reveal.js; confirmar el comportamiento actual de reveal.js | M0 y M3 |
-| Cómo ejecuta Claude Code los comandos de ejemplo de E0 en Debian (acceso a WSL desde Windows, o prueba manual tuya) | Antes de escribir el primer subtema |
+| Comprobar que Claude Code puede ejecutar comandos en Ubuntu (WSL2) con `wsl` en una carpeta temporal | Antes de escribir el primer subtema |
 | Horas estimadas de E5 a E9 y corte de contenido de IA con fecha | Antes de escribir esas etapas |
 | Criterios de las pruebas de etapa E1 a E9 | Antes de estudiar cada etapa |
 | Mermaid (diagramas) | Después de M5 |
@@ -254,3 +261,4 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | Diseño v0.2 | Pantallas nuevas: Etapa y Glosario; selector de estado; resultado del cuestionario; exportar/importar; estados de etapa definidos |
 | E0 v0.1 | Horas ajustadas (12 + 2 + 1); orden de escritura con pausa tras el primer subtema |
 | Recursos | Se resuelven los duplicados (vale el segundo bloque) |
+| v1.1.1 (tras M0) | Ubuntu en WSL2 como entorno de aprendizaje; `contenido: parcial` (C1); `subtemasPlanificados` y `opcional` (C12); recursos `no-verificado` fallan el build (C13); `id` de referencia (C14); avance de etapa con denominador planificado (5.10); reglas de consulta de la prueba de E0; filtro de Bibliografía para `rfc` y `repositorio`; 24 unidades en lugar de 23 |

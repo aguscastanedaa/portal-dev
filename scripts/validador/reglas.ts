@@ -15,6 +15,7 @@ import {
   extraerMarcas,
   MINIMO_DE_DIAPOSITIVAS,
 } from '../../src/lib/contenido/presentacion.ts';
+import { claveDeReferencia } from '../../src/lib/contenido/referencias.ts';
 import type {
   Contenido,
   EntradaPresentacion,
@@ -51,7 +52,12 @@ function problema(
 const unidadDeCarpeta = (c: Contenido, carpeta: string): EntradaUnidad | undefined =>
   c.unidades.find((u) => u.carpeta === carpeta);
 
+/** C1: las reglas sobre el conjunto de la unidad solo valen si está `escrita`. */
 const esEscrita = (unidad: EntradaUnidad | undefined) => unidad?.datos.contenido === 'escrita';
+
+/** C1: en unidades `parcial` y `escrita`, cada subtema que exista debe estar completo. */
+const exigeSubtemasCompletos = (unidad: EntradaUnidad | undefined) =>
+  unidad !== undefined && unidad.datos.contenido !== 'planificada';
 
 const presentacionDe = (c: Contenido, s: EntradaSubtema): EntradaPresentacion | undefined =>
   c.presentaciones.find((p) => p.carpetaUnidad === s.carpetaUnidad && p.carpeta === s.carpeta);
@@ -108,6 +114,11 @@ export function regla1Ids(c: Contenido): Problema[] {
       mal(archivo, datos.id, `El id del subtema debe ser "${datos.unidad}-<nombre>": minúsculas, sin tildes ni espacios.`);
     }
     if (carpeta !== datos.id) mal(archivo, datos.id, `La carpeta "${carpeta}" debe llamarse igual que el id.`);
+    for (const { id } of datos.referencias) {
+      if (id !== undefined && !esIdValido(id)) {
+        mal(archivo, datos.id, `El id de referencia "${id}" solo admite minúsculas sin tildes, números y guiones.`);
+      }
+    }
   }
   for (const { archivo, datos } of [...c.recursos, ...c.terminos]) {
     if (!esIdValido(datos.id)) {
@@ -198,15 +209,19 @@ export function regla2Referencias(c: Contenido): Problema[] {
     const marcas = extraerMarcas(presentacion.texto);
     exigir(hay.terminos, marcas.terminos, 'Usa el término', presentacion.archivo, presentacion.carpeta);
     if (!subtema) continue;
-    const propias = new Set(subtema.datos.referencias.map((r) => r.recurso));
+    const propias = new Set(subtema.datos.referencias.map(claveDeReferencia));
     for (const referencia of marcas.referencias) {
-      if (!propias.has(referencia)) {
-        mal(
-          presentacion.archivo,
-          subtema.datos.id,
-          `Usa {{ref:${referencia}}}, pero "${referencia}" no está en las referencias del subtema.`,
-        );
-      }
+      if (propias.has(referencia)) continue;
+      const conId = subtema.datos.referencias.filter((r) => r.recurso === referencia && r.id !== undefined);
+      const sugerencia =
+        conId.length > 0
+          ? ` Ese recurso se cita con id propio: usá ${conId.map((r) => `{{ref:${r.id}}}`).join(' o ')}.`
+          : '';
+      mal(
+        presentacion.archivo,
+        subtema.datos.id,
+        `Usa {{ref:${referencia}}}, pero "${referencia}" no está en las referencias del subtema.${sugerencia}`,
+      );
     }
   }
   return p;
@@ -260,13 +275,13 @@ export function buscarCiclos(grafo: ReadonlyMap<string, readonly string[]>): str
   return ciclos;
 }
 
-/* ---------- R4: subtemas de unidades escritas completos ---------- */
+/* ---------- R4 (C1): subtemas de unidades parciales y escritas completos ---------- */
 
 export function regla4SubtemasCompletos(c: Contenido): Problema[] {
   const p: Problema[] = [];
   for (const subtema of c.subtemas) {
     const unidad = unidadDeCarpeta(c, subtema.carpetaUnidad);
-    if (!esEscrita(unidad)) continue;
+    if (!exigeSubtemasCompletos(unidad)) continue;
     const { id } = subtema.datos;
     const falta = (mensaje: string) => p.push(problema(ERROR, 'R4', subtema.archivo, id, mensaje));
 
@@ -290,7 +305,7 @@ export function regla4SubtemasCompletos(c: Contenido): Problema[] {
           'R4',
           unidad.archivo,
           unidad.datos.id,
-          'La unidad figura como "planificada" pero ya tiene subtemas: no se les exigen las reglas de contenido. ¿Falta pasarla a "escrita"?',
+          'La unidad figura como "planificada" pero ya tiene subtemas: no se les exigen las reglas de contenido. ¿Falta pasarla a "parcial" o "escrita"?',
         ),
       );
     }
@@ -454,7 +469,7 @@ export function regla11Preguntas(c: Contenido): Problema[] {
       }
     }
 
-    // Las reglas sobre el conjunto solo valen para unidades escritas (C1).
+    // Las reglas sobre el conjunto solo valen para unidades `escrita` (C1).
     if (!esEscrita(unidadDeCarpeta(c, carpeta))) continue;
     const total = preguntas.length;
 
@@ -513,7 +528,7 @@ export function regla12Presentaciones(c: Contenido): Problema[] {
   const p: Problema[] = [];
   for (const subtema of c.subtemas) {
     const presentacion = presentacionDe(c, subtema);
-    if (!presentacion || !esEscrita(unidadDeCarpeta(c, subtema.carpetaUnidad))) continue;
+    if (!presentacion || !exigeSubtemasCompletos(unidadDeCarpeta(c, subtema.carpetaUnidad))) continue;
     const { id, minutosEstimados } = subtema.datos;
     const informar = (gravedad: Problema['gravedad'], mensaje: string) =>
       p.push(problema(gravedad, 'R12', presentacion.archivo, id, mensaje));
@@ -541,6 +556,90 @@ export function regla12Presentaciones(c: Contenido): Problema[] {
         AVISO,
         `La presentación se estima en ${estimado.toFixed(1)} min y supera la mitad de minutosEstimados (${minutosEstimados / 2} de ${minutosEstimados}). Conviene partir el subtema.`,
       );
+    }
+  }
+  return p;
+}
+
+/* ---------- C12: subtemas obligatorios y planificados ---------- */
+
+export function reglaC12Planificados(c: Contenido): Problema[] {
+  const p: Problema[] = [];
+  for (const { archivo, datos } of c.etapas) {
+    if (datos.subtemasPlanificados === null) continue;
+    const obligatorios = c.subtemas.filter(
+      (s) => !s.datos.opcional && unidadDeCarpeta(c, s.carpetaUnidad)?.datos.etapa === datos.id,
+    );
+    if (obligatorios.length > datos.subtemasPlanificados) {
+      const ids = obligatorios.map((s) => s.datos.id).join(', ');
+      p.push(
+        problema(
+          ERROR,
+          'C12',
+          archivo,
+          datos.id,
+          `La etapa tiene ${obligatorios.length} subtemas obligatorios escritos y "subtemasPlanificados" es ${datos.subtemasPlanificados} (${ids}). Corregí la cantidad o marcá alguno con "opcional: true".`,
+        ),
+      );
+    }
+  }
+  return p;
+}
+
+/* ---------- C13: recursos sin verificar ---------- */
+
+export function reglaC13Verificados(c: Contenido): Problema[] {
+  const p: Problema[] = [];
+  const estados = new Map(c.recursos.map((r) => [r.datos.id, r.datos.estadoVerificacion]));
+  for (const { archivo, datos } of c.subtemas) {
+    for (const recurso of new Set(datos.referencias.map((r) => r.recurso))) {
+      const estado = estados.get(recurso);
+      if (estado === 'no-verificado') {
+        p.push(
+          problema(ERROR, 'C13', archivo, datos.id, `Cita el recurso "${recurso}", que está "no-verificado": no se puede citar hasta verificarlo.`),
+        );
+      } else if (estado === 'parcial') {
+        p.push(
+          problema(AVISO, 'C13', archivo, datos.id, `Cita el recurso "${recurso}", verificado solo en parte ("parcial"). Comprobá que lo citado esté entre lo verificado.`),
+        );
+      }
+    }
+  }
+  return p;
+}
+
+/* ---------- C14: ids de las referencias ---------- */
+
+export function reglaC14IdsDeReferencia(c: Contenido): Problema[] {
+  const p: Problema[] = [];
+  const repetidos = (valores: string[]) => {
+    const cuenta = new Map<string, number>();
+    for (const valor of valores) cuenta.set(valor, (cuenta.get(valor) ?? 0) + 1);
+    return [...cuenta].filter(([, total]) => total > 1);
+  };
+
+  for (const { archivo, datos } of c.subtemas) {
+    const { referencias } = datos;
+    const mal = (mensaje: string) => p.push(problema(ERROR, 'C14', archivo, datos.id, mensaje));
+
+    for (const [recurso, total] of repetidos(referencias.map((r) => r.recurso))) {
+      const sinId = referencias.filter((r) => r.recurso === recurso && r.id === undefined).length;
+      if (sinId > 0) {
+        mal(`Cita "${recurso}" ${total} veces y ${sinId} de esas referencias no ${sinId === 1 ? 'tiene' : 'tienen'} "id": cada una necesita el suyo.`);
+      }
+    }
+    for (const [id, total] of repetidos(referencias.flatMap((r) => r.id ?? []))) {
+      mal(`El id de referencia "${id}" está repetido ${total} veces en el subtema.`);
+    }
+    // Un id igual al recurso de otra referencia sin id haría ambiguo {{ref:...}}.
+    for (const referencia of referencias) {
+      const { id } = referencia;
+      if (id === undefined) continue;
+      const choca = referencias.some((o) => o !== referencia && o.id === undefined && o.recurso === id);
+      // Si es el mismo recurso, ya lo informa la comprobación de citas repetidas.
+      if (choca && referencia.recurso !== id) {
+        mal(`El id de referencia "${id}" coincide con el recurso de otra referencia sin id: {{ref:${id}}} sería ambiguo.`);
+      }
     }
   }
   return p;
@@ -597,6 +696,9 @@ export function aplicarReglas(c: Contenido, opciones: OpcionesDeValidacion): Pro
     ...regla10Revision(c),
     ...regla11Preguntas(c),
     ...regla12Presentaciones(c),
+    ...reglaC12Planificados(c),
+    ...reglaC13Verificados(c),
+    ...reglaC14IdsDeReferencia(c),
     ...reglasDeFormato(c),
   ];
 }
