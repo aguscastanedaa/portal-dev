@@ -2,26 +2,34 @@
  * Completa en el navegador los valores que dependen del progreso. El HTML ya
  * trae los valores iniciales: si algo falla, la página se sigue leyendo.
  */
-import { aprobarPrueba, deshacerAprobacion, fechaLocal } from '../lib/progreso/acciones.ts';
+import {
+  aprobarPrueba,
+  cambiarEstadoDeSubtema,
+  deshacerAprobacion,
+  fechaLocal,
+} from '../lib/progreso/acciones.ts';
 import { almacenDelNavegador, crearProgreso, textoDeAviso, type Lectura } from '../lib/progreso/almacenamiento.ts';
 import type { EtapaDeCatalogo } from '../lib/progreso/catalogo.ts';
 import {
   avanceDeEtapa,
   avanceGlobal,
   estadoDeEtapa,
+  estadoDeSubtema,
   estadoDeUnidad,
   fechaDeAprobacion,
+  fechaDeEstadoDeSubtema,
   listaParaLaPrueba,
   requisitosPendientes,
 } from '../lib/progreso/derivar.ts';
 import {
   fechaLegible,
   NOMBRE_DE_ESTADO_DE_ETAPA,
+  NOMBRE_DE_ESTADO_DE_SUBTEMA,
   porcentaje,
   rotuloDeUnidad,
   textoDeAvance,
 } from '../lib/progreso/textos.ts';
-import { CLAVE_DE_PROGRESO } from '../lib/progreso/tipos.ts';
+import { CLAVE_DE_PROGRESO, ESTADOS_DE_SUBTEMA, type DocumentoDeProgreso } from '../lib/progreso/tipos.ts';
 
 const todos = (selector: string, raiz: ParentNode = document) => [...raiz.querySelectorAll<HTMLElement>(selector)];
 
@@ -45,8 +53,28 @@ function mostrarAviso(texto: string) {
   escribir('[data-aviso-progreso] p', texto);
 }
 
+/** Estado de cada subtema en tarjetas y requisitos, y el selector de su página. */
+function mostrarSubtemas(documento: DocumentoDeProgreso) {
+  for (const elemento of todos('[data-estado-subtema]')) {
+    const texto = NOMBRE_DE_ESTADO_DE_SUBTEMA[estadoDeSubtema(documento, elemento.dataset.estadoSubtema!)];
+    if (elemento.textContent !== texto) elemento.textContent = texto;
+  }
+  for (const caja of todos('[data-selector-subtema]')) {
+    const id = caja.dataset.selectorSubtema!;
+    const estado = estadoDeSubtema(documento, id);
+    for (const opcion of caja.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+      opcion.checked = opcion.value === estado;
+    }
+    mostrarSi('fieldset', true, caja);
+    const fecha = fechaDeEstadoDeSubtema(documento, id);
+    mostrarSi('[data-fecha-subtema]', fecha !== null, caja);
+    escribir('[data-fecha-subtema]', fecha ? `Marcado el ${fechaLegible(fecha)}.` : '', caja);
+  }
+}
+
 function mostrar(catalogo: EtapaDeCatalogo[], { documento, aviso }: Lectura) {
   mostrarAviso(aviso ? textoDeAviso(aviso) : '');
+  mostrarSubtemas(documento);
 
   const global = avanceGlobal(catalogo, documento);
   escribir('[data-global="porcentaje"]', porcentaje(global.fraccion));
@@ -96,6 +124,19 @@ function iniciar() {
   window.addEventListener('pageshow', actualizar);
   window.addEventListener('storage', (evento) => {
     if (evento.key === null || evento.key === CLAVE_DE_PROGRESO) actualizar();
+  });
+
+  // Selector de estado de un subtema: se guarda al elegir.
+  document.addEventListener('change', (evento) => {
+    const opcion = evento.target as HTMLInputElement;
+    const caja = opcion.closest<HTMLElement>('[data-selector-subtema]');
+    const estado = ESTADOS_DE_SUBTEMA.find((e) => e === opcion.value);
+    if (!caja || !estado) return;
+    const id = caja.dataset.selectorSubtema!;
+    mostrar(
+      catalogo,
+      progreso.cambiar((documento) => cambiarEstadoDeSubtema(documento, id, estado, fechaLocal(new Date()))),
+    );
   });
 
   document.addEventListener('click', (evento) => {

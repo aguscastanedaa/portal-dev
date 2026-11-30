@@ -1,0 +1,485 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Borrador from '../../../components/Borrador.astro';
+import Migas from '../../../components/Migas.astro';
+import Base from '../../../layouts/Base.astro';
+import { ESTADOS_DE_SUBTEMA } from '../../../lib/progreso/tipos.ts';
+import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../../../lib/progreso/textos.ts';
+import { NOMBRE_DE_VERIFICACION } from '../../../lib/sitio/bibliografia.ts';
+import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import {
+  crearNombrador,
+  NOMBRE_DE_CONSIGNA,
+  ordenarReferencias,
+  rutaDeSubtema,
+  rutaDeUnidad,
+  subtemaEsBorrador,
+  textoDeParte,
+} from '../../../lib/sitio/lectura.ts';
+import { fragmentoAHtml, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
+
+export async function getStaticPaths() {
+  const { unidades, subtemas } = await leerContenido();
+  const abiertas = new Set(unidades.filter((u) => u.data.contenido !== 'planificada').map((u) => u.data.id));
+  return subtemas
+    .filter((s) => abiertas.has(s.data.unidad))
+    .map((entrada) => ({
+      params: { unidad: entrada.data.unidad, subtema: entrada.data.id },
+      props: { entrada },
+    }));
+}
+
+interface Props {
+  entrada: CollectionEntry<'subtemas'>;
+}
+
+const { entrada } = Astro.props;
+const subtema = entrada.data;
+const { unidades, subtemas } = await leerContenido();
+const material = await leerMaterial();
+
+const unidad = unidades.find((u) => u.data.id === subtema.unidad)!.data;
+const hermanos = subtemas.filter((s) => s.data.unidad === unidad.id).map((s) => s.data);
+
+/** Los subtemas previos; sin enlace si su unidad todavía no tiene páginas. */
+const requisitos = subtema.requiere.map((id) => {
+  const previo = subtemas.find((s) => s.data.id === id)!.data;
+  const suUnidad = unidades.find((u) => u.data.id === previo.unidad)!.data;
+  return {
+    id,
+    titulo: previo.titulo,
+    otraUnidad: suUnidad.id === unidad.id ? null : suUnidad.titulo,
+    ruta: suUnidad.contenido === 'planificada' ? null : rutaDeSubtema(suUnidad.id, id),
+  };
+});
+
+const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos, subtema.referencias);
+const diapositivas = await prepararDiapositivas(material.presentaciones.get(subtema.id) ?? '', nombrar);
+const consignas = await Promise.all(
+  subtema.consignas.map(async (c, indice) => ({
+    tipo: NOMBRE_DE_CONSIGNA[c.tipo],
+    html: await fragmentoAHtml(c.enunciado, nombrar, { prefijo: `c${indice + 1}-`, bajar: 2, minimo: 3 }),
+  })),
+);
+const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
+  ...r,
+  datos: material.recursos.get(r.recurso)!,
+}));
+---
+
+<Base titulo={subtema.titulo} seccion="unidades">
+  <Migas
+    pasos={[
+      { texto: 'Unidades', ruta: '/unidades' },
+      { texto: unidad.titulo, ruta: rutaDeUnidad(unidad.id) },
+      { texto: subtema.titulo },
+    ]}
+  />
+  <div class="encabezado">
+    <h1>{subtema.titulo}</h1>
+    {subtemaEsBorrador(unidad.estadoRevision, subtema.estadoRevision) && <Borrador />}
+    {subtema.opcional && <span class="marca-opcional">Opcional</span>}
+  </div>
+  <p class="bajada">
+    {diapositivas.length} {diapositivas.length === 1 ? 'diapositiva' : 'diapositivas'} · {subtema.minutosEstimados} min estimados
+  </p>
+
+  <nav class="pestanas" aria-label="Subtemas de la unidad">
+    <ol>
+      {hermanos.map((s, indice) => (
+        <li>
+          <a href={rutaDeSubtema(unidad.id, s.id)} aria-current={s.id === subtema.id ? 'page' : undefined}>
+            <span class="numero">{indice + 1}</span> {s.titulo}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="requiere">
+    <strong>Requiere:</strong>
+    {requisitos.length === 0 ? (
+      <span>ningún subtema previo.</span>
+    ) : (
+      <ul>
+        {requisitos.map((r) => (
+          <li>
+            {r.ruta ? <a href={r.ruta}>{r.titulo}</a> : <span>{r.titulo}</span>}
+            {r.otraUnidad && <span class="secundario-texto">(unidad {r.otraUnidad})</span>}
+            <span class="estado-previo">
+              <span class="solo-lectores">Estado: </span><span data-estado-subtema={r.id}>{NOMBRE_DE_ESTADO_DE_SUBTEMA['no-iniciado']}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  <div class="columnas">
+    <div class="principal">
+      <section aria-labelledby="presentacion">
+        <h2 id="presentacion">Presentación</h2>
+        <p class="provisoria"><strong>Vista provisoria:</strong> el visor interactivo llega en M3.</p>
+        <ol class="diapositivas">
+          {diapositivas.map((d) => (
+            <li>
+              <article aria-label={`Diapositiva ${d.numero} de ${diapositivas.length}`}>
+                <div class="diapositiva tarjeta">
+                  <div class="markdown" set:html={d.html} />
+                  <p class="posicion" aria-hidden="true">Diapositiva {d.numero} de {diapositivas.length}</p>
+                </div>
+                {d.notaHtml !== null && (
+                  <div class="explicacion">
+                    <p class="rotulo">Explicación ampliada</p>
+                    <div class="markdown" set:html={d.notaHtml} />
+                  </div>
+                )}
+              </article>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="tarjeta" id="consignas" aria-labelledby="titulo-consignas">
+        <h2 id="titulo-consignas">Consignas</h2>
+        <p class="secundario-texto ayuda">Las resolvés por tu cuenta, fuera de la app.</p>
+        <ol class="consignas">
+          {consignas.map((c) => (
+            <li>
+              <p class="tipo">{c.tipo}</p>
+              <div class="markdown" set:html={c.html} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <div class="lado">
+      <section aria-labelledby="bibliografia">
+        <h2 id="bibliografia">Bibliografía</h2>
+        <ul class="referencias">
+          {referencias.map((r) => (
+            <li class="tarjeta">
+              <p class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'}</p>
+              <p class="recurso"><a href={`/bibliografia?recurso=${r.recurso}`}>{r.datos.titulo}</a></p>
+              <p>{textoDeParte(r)}</p>
+              <p class="secundario-texto"><strong>Por qué leerla acá:</strong> {r.motivo}</p>
+              <p class={`verificacion ${r.datos.estadoVerificacion}`}>
+                Verificación del recurso: {NOMBRE_DE_VERIFICACION[r.datos.estadoVerificacion]}.
+                {r.parteVerificada ? ' Parte verificada.' : ' Parte sin verificar.'}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="estado" data-selector-subtema={subtema.id}>
+        <h2 id="estado">Estado</h2>
+        <p class="destacado">
+          <span data-estado-subtema={subtema.id}>{NOMBRE_DE_ESTADO_DE_SUBTEMA['no-iniciado']}</span>
+        </p>
+        <p class="secundario-texto ayuda" data-fecha-subtema={subtema.id} hidden></p>
+        <fieldset hidden>
+          <legend>Cambiar el estado</legend>
+          {ESTADOS_DE_SUBTEMA.map((estado) => (
+            <label>
+              <input type="radio" name="estado-del-subtema" value={estado} autocomplete="off" />
+              {NOMBRE_DE_ESTADO_DE_SUBTEMA[estado]}
+            </label>
+          ))}
+        </fieldset>
+        <p class="secundario-texto ayuda">Lo marcás siempre vos.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .bajada {
+    margin-bottom: 1rem;
+  }
+
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pestanas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pestanas a {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: var(--alto-control);
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-boton);
+    background: var(--fondo-tarjeta);
+    color: var(--texto);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+
+  .pestanas a:hover {
+    text-decoration: underline;
+  }
+
+  /* La pestaña actual: relleno y peso, además del color. */
+  .pestanas a[aria-current] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--fondo-tarjeta);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .requiere {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin: 0.75rem 0 1rem;
+    font-size: 0.875rem;
+  }
+
+  .requiere ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .requiere li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .estado-previo::before {
+    content: '— ' / '';
+  }
+
+  .estado-previo {
+    font-weight: 600;
+  }
+
+  .columnas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .principal,
+  .lado {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .principal {
+    flex: 999 1 28rem;
+  }
+
+  .lado {
+    flex: 1 1 18.75rem;
+  }
+
+  h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .provisoria {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px dashed var(--texto-secundario);
+    border-radius: var(--radio-boton);
+    font-size: 0.875rem;
+  }
+
+  .diapositivas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .diapositiva {
+    display: flex;
+    flex-direction: column;
+    min-height: 12rem;
+    padding: 1.5rem 2rem 1rem;
+    font-size: 1rem;
+  }
+
+  .posicion {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+  }
+
+  /* El primer título de cada diapositiva es el grande. */
+  .diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .explicacion {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--acento);
+    background: var(--acento-suave);
+    border-radius: 0 var(--radio-boton) var(--radio-boton) 0;
+    font-size: 0.9375rem;
+  }
+
+  .explicacion .rotulo {
+    margin: 0 0 0.25rem;
+    color: var(--acento);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .tarjeta h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .ayuda {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .consignas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+
+  .tipo {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .referencias {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .referencias li {
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+  }
+
+  .referencias p {
+    margin: 0 0 0.25rem;
+  }
+
+  .referencias p:last-child {
+    margin-bottom: 0;
+  }
+
+  .obligatoriedad {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .recurso {
+    font-weight: 700;
+  }
+
+  .verificacion {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .verificado {
+    color: var(--acento);
+  }
+
+  .parcial,
+  .no-verificado {
+    color: var(--advertencia);
+  }
+
+  .destacado {
+    margin: 0 0 0.25rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.25rem;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: var(--alto-control);
+    padding: 0 0.75rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-boton);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  label:has(input:checked) {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    font-weight: 700;
+  }
+
+  label:has(input:focus-visible) {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--acento);
+  }
+
+  @media (max-width: 40rem) {
+    .diapositiva {
+      padding: 1rem;
+    }
+  }
+</style>
