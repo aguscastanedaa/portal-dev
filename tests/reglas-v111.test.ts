@@ -1,4 +1,4 @@
-/** Reglas nuevas o modificadas por la especificación v1.1.1: C1 (parcial), C12, C13 y C14. */
+/** Reglas de las especificaciones v1.1.1 y v1.1.2: C1 (parcial), C4, C12, C13 y C14. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
@@ -17,17 +17,42 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Unidad `parcial` mínima: sin términos, sin descripción y con una pregunta por subtema. */
+/** Unidad `parcial` mínima: con descripción, sin términos y con una pregunta por subtema. */
 function unidadParcial() {
   const d = datosValidos();
-  d.set(RUTA.unidad, '---\nid: e0-demo\netapa: e0\ntitulo: Unidad en construcción\norden: 1\ncontenido: parcial\nestadoRevision: borrador\n---\n');
+  d.set(
+    RUTA.unidad,
+    '---\nid: e0-demo\netapa: e0\ntitulo: Unidad en construcción\norden: 1\ncontenido: parcial\nestadoRevision: borrador\n---\n\nDATO DE PRUEBA: descripción.\n',
+  );
   editarYaml(d, RUTA.cuestionario, (q) => (q.preguntas = [q.preguntas[0], q.preguntas[4]]));
   return d;
 }
 
+/** Hace que la respuesta correcta sea la más larga en las primeras `cuantas` preguntas. */
+function alargarCorrectas(d: Map<string, string>, cuantas: number) {
+  editarYaml(d, RUTA.cuestionario, (q) => {
+    for (const p of q.preguntas.slice(0, cuantas)) {
+      p.opciones.find((o: any) => o.id === p.correcta).texto += ' y extensa';
+    }
+  });
+}
+
 describe('C1: unidad parcial', () => {
-  test('no exige 8 a 12 preguntas, ni términos, ni descripción', () => {
+  test('no exige 8 a 12 preguntas ni términos', () => {
     sinProblemas(validar(unidadParcial()));
+  });
+
+  test('exige descripción', () => {
+    const d = unidadParcial();
+    reemplazar(d, RUTA.unidad, 'DATO DE PRUEBA: descripción.', '');
+    const r = validar(d);
+    esperarError(r, 'R5', /Una unidad parcial necesita descripción/, 'e0-demo');
+    soloErroresDe(r, 'R5');
+    assert.equal(r.errores.length, 1);
+  });
+
+  test('una unidad planificada sigue sin necesitar descripción', () => {
+    sinProblemas(validar(datosValidos()));
   });
 
   test('la misma unidad como "escrita" sí los exige', () => {
@@ -37,12 +62,11 @@ describe('C1: unidad parcial', () => {
       m.terminos = [];
     });
     const r = validar(d);
-    esperarError(r, 'R5', /necesita descripción/);
     esperarError(r, 'R5', /al menos un término/);
     esperarError(r, 'R11', /tiene 2 preguntas/);
   });
 
-  test('no aplica la regla del 40 % ni la cantidad máxima', () => {
+  test('no aplica la cantidad máxima de preguntas', () => {
     const d = unidadParcial();
     editarYaml(d, RUTA.cuestionario, (q) => {
       const [uno, dos] = q.preguntas;
@@ -50,10 +74,35 @@ describe('C1: unidad parcial', () => {
         ...structuredClone(i % 2 ? dos : uno),
         id: `q${i + 1}`,
       }));
-      for (const p of q.preguntas) {
-        p.opciones.find((o: any) => o.id === p.correcta).texto += ' y extensa';
-      }
     });
+    sinProblemas(validar(d));
+  });
+
+  test('regla del 40 % como aviso, no como error (C4)', () => {
+    const d = unidadParcial();
+    alargarCorrectas(d, 1); // 1 de 2 preguntas: 50 %
+    const r = validar(d);
+    sinErrores(r);
+    esperarAviso(r, 'R11', /más larga en 1 de 2 preguntas \(50 %\)/, 'e0-demo');
+    assert.equal(r.avisos.length, 1);
+  });
+
+  test('la misma proporción en una unidad escrita es error', () => {
+    const d = datosValidos();
+    // En los datos de prueba, q4 y q8 ya tienen la correcta más larga.
+    alargarCorrectas(d, 2); // q1, q2, q4 y q8: 4 de 8, 50 %
+    const r = validar(d);
+    esperarError(r, 'R11', /más larga en 4 de 8 preguntas \(50 %\)/, 'e0-demo');
+    soloErroresDe(r, 'R11');
+  });
+
+  test('en una parcial, hasta el 40 % no avisa', () => {
+    const d = unidadParcial();
+    editarYaml(d, RUTA.cuestionario, (q) => {
+      const [uno, dos] = q.preguntas;
+      q.preguntas = Array.from({ length: 5 }, (_, i) => ({ ...structuredClone(i % 2 ? dos : uno), id: `q${i + 1}` }));
+    });
+    alargarCorrectas(d, 2); // 2 de 5: 40 %
     sinProblemas(validar(d));
   });
 
@@ -175,11 +224,44 @@ describe('C13: recursos sin verificar', () => {
     soloErroresDe(r, 'C13');
   });
 
-  test('citar un recurso "parcial": aviso, no error', () => {
-    const r = validar(conEstado('parcial'));
+  test('recurso "parcial" con la parte citada verificada: no avisa', () => {
+    sinProblemas(validar(conEstado('parcial')));
+  });
+
+  const sinParte: [string, (referencia: any) => void][] = [
+    ['parteVerificada: false (y completo)', (r) => Object.assign(r, { parteVerificada: false, parteTipo: 'completo' })],
+    ['parteTipo: completo, aunque diga verificada', (r) => (r.parteTipo = 'completo')],
+  ];
+  for (const [nombre, cambiar] of sinParte) {
+    test(`recurso "parcial" con ${nombre}: aviso, no error`, () => {
+      const d = conEstado('parcial');
+      editarMetadatos(d, RUTA.subtemaUno, (m) => cambiar(m.referencias[0]));
+      const r = validar(d);
+      sinErrores(r);
+      esperarAviso(r, 'C13', /sin una parte verificada/, 'e0-demo-uno');
+      assert.equal(r.avisos.length, 1, 'el otro subtema cita una parte verificada');
+    });
+  }
+
+  test('basta una cita sin parte verificada para avisar, una sola vez', () => {
+    const d = conEstado('parcial');
+    editarMetadatos(d, RUTA.subtemaUno, (m) => {
+      const base = m.referencias[0];
+      m.referencias = [
+        { ...base, id: 'con-parte' },
+        { ...base, id: 'sin-parte', parteTipo: 'completo' },
+      ];
+    });
+    reemplazar(d, RUTA.presentacionUno, '{{ref:recurso-de-prueba}}', '{{ref:con-parte}}');
+    const r = validar(d);
     sinErrores(r);
-    esperarAviso(r, 'C13', /verificado solo en parte/, 'e0-demo-uno');
-    assert.equal(r.avisos.length, 2);
+    assert.equal(r.avisos.filter((a) => a.regla === 'C13').length, 1);
+  });
+
+  test('recurso "verificado" sin parte: no avisa', () => {
+    const d = datosValidos();
+    editarMetadatos(d, RUTA.subtemaUno, (m) => (m.referencias[0].parteTipo = 'completo'));
+    sinProblemas(validar(d));
   });
 
   test('citar un recurso "verificado": nada', () => {

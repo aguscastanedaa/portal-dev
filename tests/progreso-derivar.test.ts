@@ -154,6 +154,26 @@ describe('estado de unidad (5.4)', () => {
     assert.equal(estadoDeUnidad(unidad('v', []), documentoVacio()), 'no-iniciada');
   });
 
+  const conOpcional = unidad('o', ['a', ['x', 'opcional']], 'escrita');
+  const conOpcionales: [string, Record<string, EstadoDeSubtema>, string][] = [
+    ['obligatorios completos y opcional sin empezar', { a: 'completado' }, 'completada'],
+    ['obligatorios completos y opcional en estudio', { a: 'completado', x: 'en-estudio' }, 'completada'],
+    ['solo el opcional completado', { x: 'completado' }, 'en-estudio'],
+    ['falta un obligatorio', { a: 'en-estudio', x: 'completado' }, 'en-estudio'],
+    ['nada empezado', {}, 'no-iniciada'],
+  ];
+  for (const [nombre, estados, esperado] of conOpcionales) {
+    test(`opcionales: ${nombre} -> ${esperado}`, () => {
+      assert.equal(estadoDeUnidad(conOpcional, con(estados)), esperado);
+    });
+  }
+
+  test('una unidad sin subtemas obligatorios nunca figura "Completada"', () => {
+    const soloOpcionales = unidad('p', [['x', 'opcional'], ['y', 'opcional']], 'escrita');
+    assert.equal(estadoDeUnidad(soloOpcionales, documentoVacio()), 'no-iniciada');
+    assert.equal(estadoDeUnidad(soloOpcionales, con({ x: 'completado', y: 'completado' })), 'en-estudio');
+  });
+
   test('rótulo: planificada y parcial no dependen del progreso', () => {
     assert.equal(rotuloDeUnidad('planificada', 'completada'), 'Próximamente');
     assert.equal(rotuloDeUnidad('parcial', 'completada'), 'En construcción');

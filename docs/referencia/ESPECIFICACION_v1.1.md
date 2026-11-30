@@ -6,6 +6,7 @@
 > Marcas: **[Decidido]** cerrado · **[Hipótesis]** estimación a ajustar · **[Pendiente]** falta decidir o verificar.
 
 Fecha: 2026-11-30. Meta de la primera entrega: **2026-12-11**.
+**v1.1.2 (tras M1, 2026-11-30):** el estado de unidad ignora los subtemas opcionales; `parcial` exige descripción y aplica la regla del 40 % como aviso; el aviso C13 solo salta si la parte citada no está verificada; el subtema muestra sus requisitos. Ver sección 12.
 **v1.1.1 (tras M0, 2026-11-30):** entorno de aprendizaje = Ubuntu en WSL2; estado `parcial` de unidad; avance con subtemas planificados; reglas de consulta de la prueba de E0; build falla ante recursos `no-verificado`. Ver sección 12.
 
 ---
@@ -96,7 +97,7 @@ Estilo y estructura según la maqueta (`*.dc.html`). Lo marcado **NUEVO** o **CA
 ### 5.4 Unidades
 - Lista de todas las unidades (etapa, nombre, profundidad, estado).
 - Unidad **planificada** (sin contenido escrito): se muestra "Próximamente", sin enlace. Unidad **parcial** (se está escribiendo): se abre normalmente y se rotula "En construcción".
-- Estado derivado de la unidad: **No iniciada** (todos los subtemas `no-iniciado`), **En estudio** (alguno distinto de `no-iniciado` y no todos `completado`), **Completada** (todos `completado`).
+- Estado derivado de la unidad: **No iniciada** (todos los subtemas `no-iniciado`), **En estudio** (alguno distinto de `no-iniciado` y no todos `completado`), **Completada** (todos los subtemas **obligatorios** `completado`; los `opcional: true` no cuentan, igual que en el avance). Una unidad sin subtemas obligatorios nunca figura como completada.
 
 ### 5.5 Detalle de unidad
 - Descripción de la unidad.
@@ -105,6 +106,7 @@ Estilo y estructura según la maqueta (`*.dc.html`). Lo marcado **NUEVO** o **CA
 
 ### 5.6 Subtema
 - Pestañas con los subtemas de la unidad.
+- Línea **Requiere**: los subtemas previos (`requiere`) con su estado, como información; no bloquea.
 - Visor: diapositiva N de M, Anterior, barra, Maximizar, Siguiente. Teclado: ← → y `Esc`.
 - **NUEVO — Explicación ampliada:** debajo del visor, un panel con el desarrollo de la diapositiva actual (funcionamiento interno, errores frecuentes, trade-offs). Sale del bloque `Note:` de esa diapositiva y cambia al avanzar. La diapositiva dice lo esencial; este panel lo desarrolla.
 - Consignas (todas, numeradas, con su tipo).
@@ -161,10 +163,10 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 
 | # | Cambio |
 |---|---|
-| C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `parcial` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas. Una `parcial` exige que **cada subtema escrito** esté completo (presentación, referencias, consignas y al menos 1 pregunta) pero **no** exige las 8 a 12 preguntas de la unidad ni los términos de conjunto; esas reglas se aplican cuando pasa a `escrita` |
+| C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `parcial` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas. Una `parcial` exige descripción de la unidad y que **cada subtema escrito** esté completo (presentación, referencias, consignas y al menos 1 pregunta) pero **no** exige las 8 a 12 preguntas de la unidad ni los términos de conjunto; esas reglas se aplican cuando pasa a `escrita` |
 | C2 | **Regla 10 reemplazada:** el build **no falla** por `borrador`. Falla si una unidad `revisada` contiene subtemas en `borrador`. Los borradores se muestran con la marca BORRADOR |
 | C3 | **Cuestionario:** la posición de `correcta` en el archivo no importa (la app mezcla). Cada opción **incorrecta** lleva `error`: el error de razonamiento real que representa. Error de build si falta |
-| C4 | **Calidad de preguntas (error de build, por unidad):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
+| C4 | **Calidad de preguntas (error de build, por unidad escrita; aviso en unidad `parcial`):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
 | C5 | **Sintaxis de presentación (propia, mínima):** `---` separa diapositivas; `Note:` abre la **explicación ampliada** de esa diapositiva (se muestra debajo del visor, no dentro de la diapositiva); `{{t:id}}` término del glosario; `{{ref:id}}` referencia del subtema. No se usan atributos de reveal.js ni separadores verticales. El Markdown se convierte a HTML al compilar y reveal.js solo muestra el resultado |
 | C6 | **Regla 8 precisada:** todo `{{t:id}}` usado en una presentación debe estar en `terminos` del subtema (error). Un término declarado y no usado es aviso |
 | C7 | **Regla 9 precisada:** las definiciones del glosario referencian otros términos con `{{t:id}}`, y el build verifica que existan. El texto libre no se verifica |
@@ -172,7 +174,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | C9 | **Enlaces:** `npm run check:links` es manual y avisa; no forma parte del build |
 | C11 | **Diapositivas y explicación ampliada:** sin máximo de diapositivas, mínimo 8 por subtema. Máximo 2 conceptos nuevos por diapositiva. La presentación ocupa como mucho la mitad de `minutosEstimados`; si no entra, el subtema se parte. Toda diapositiva de contenido (no portada ni cierre) lleva `Note:`: **aviso de build** si falta |
 | C12 | **Etapa:** campo `subtemasPlanificados` (número o null). **Subtema:** campo `opcional` (booleano, por defecto `false`; los subtemas de profundización lo llevan en `true`). Error si una etapa tiene más subtemas obligatorios escritos que `subtemasPlanificados` |
-| C13 | **Recursos no verificados:** error de build si un subtema cita un recurso con `estadoVerificacion: no-verificado`. Los `parcial` generan aviso |
+| C13 | **Recursos no verificados:** error de build si un subtema cita un recurso con `estadoVerificacion: no-verificado`. Un recurso `parcial` genera aviso **solo** si la referencia no tiene la parte verificada (`parteVerificada: false` o `completo`); si la parte citada está verificada, no avisa |
 | C14 | **Referencia:** campo opcional `id`, obligatorio si un subtema cita el mismo recurso más de una vez; `{{ref:id}}` usa ese `id` o, si no hay, el id del recurso (se implementa en M3) |
 | C10 | **Progreso:** clave `formacion.progreso.v1`; cuestionarios guardan una lista de intentos (`fecha`, `aciertos`, `total`, `semilla`); etapas guardan `pruebaDeEtapa` (`pendiente`/`aprobada`) y fecha. Los ids no cambian una vez usados |
 
@@ -262,3 +264,4 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | E0 v0.1 | Horas ajustadas (12 + 2 + 1); orden de escritura con pausa tras el primer subtema |
 | Recursos | Se resuelven los duplicados (vale el segundo bloque) |
 | v1.1.1 (tras M0) | Ubuntu en WSL2 como entorno de aprendizaje; `contenido: parcial` (C1); `subtemasPlanificados` y `opcional` (C12); recursos `no-verificado` fallan el build (C13); `id` de referencia (C14); avance de etapa con denominador planificado (5.10); reglas de consulta de la prueba de E0; filtro de Bibliografía para `rfc` y `repositorio`; 24 unidades en lugar de 23 |
+| v1.1.2 (tras M1) | Estado de unidad sin opcionales (5.4); `parcial` exige descripción (C1); regla del 40 % como aviso en `parcial` (C4); aviso C13 solo con parte sin verificar; línea Requiere en el subtema (5.6) |

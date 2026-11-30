@@ -8,7 +8,7 @@ Portal personal de estudio de ingeniería de software: roadmap por etapas con de
 
 Fuera de alcance: laboratorios o ejecución de código en la app, multiusuario, backend o base de datos, pantalla de progreso aparte, repaso espaciado, notas dentro de la app y corrección de consignas.
 
-**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md) (versión 1.1.1; el nombre del archivo no cambió). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
+**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md) (versión 1.1.2; el nombre del archivo no cambió). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
 
 ## Decisiones vigentes (ESPECIFICACION, sección 2)
 
@@ -40,6 +40,8 @@ Respondidas por el usuario:
 Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md) y [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura de la interfaz, a revisar con M1). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
+
+Aprobadas tras M1 (v1.1.2): aprobar una prueba no cambia el avance global; el estado de unidad ignora los opcionales; `parcial` exige descripción y avisa con la regla del 40 %; C13 avisa solo sin parte verificada; la seguridad sale de "No cubre" en el libro de redes; el curso de Nasser queda `no-verificado`; el primer subtema real se escribe después de M2.
 
 ## Estructura de carpetas
 
@@ -81,11 +83,11 @@ capturas/                capturas de verificación (git la ignora)
 
 Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), según el esquema v0.2 con C1 a C14. Un campo mal escrito es un error.
 
-- **Unidad:** `contenido` es `planificada`, `parcial` (cada subtema escrito completo) o `escrita` (además, las reglas del conjunto).
+- **Unidad:** `contenido` es `planificada`, `parcial` (descripción y cada subtema escrito completo; la regla del 40 % solo avisa) o `escrita` (además, las reglas del conjunto).
 - **Etapa:** `subtemasPlanificados` (número o `null`; obligatorio).
 - **Subtema:** `opcional` (`false` si se omite).
 - **Referencia:** `id` opcional; obligatorio si un subtema cita el mismo recurso más de una vez.
-- **Recursos:** un subtema no puede citar uno `no-verificado` (error); citar uno `parcial` genera aviso.
+- **Recursos:** un subtema no puede citar uno `no-verificado` (error). Citar uno `parcial` avisa solo si la referencia no tiene la parte verificada (`parteVerificada: false` o `completo`).
 
 - **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**
 - **Referencias entre archivos:** por id.

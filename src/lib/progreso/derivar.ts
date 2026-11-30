@@ -39,10 +39,16 @@ export const estadoDeSubtema = (documento: DocumentoDeProgreso, id: string): Est
 export const subtemasDeEtapa = (etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
   etapa.unidades.filter((u) => u.contenido !== 'planificada').flatMap((u) => u.subtemas);
 
+/**
+ * 5.4: "Completada" mira solo los subtemas obligatorios; sin ninguno obligatorio
+ * no se completa nunca. "No iniciada" mira todos.
+ */
 export function estadoDeUnidad(unidad: UnidadDeCatalogo, documento: DocumentoDeProgreso): EstadoDeUnidad {
-  const estados = unidad.subtemas.map((s) => estadoDeSubtema(documento, s.id));
-  if (estados.every((e) => e === 'no-iniciado')) return 'no-iniciada';
-  return estados.every((e) => e === 'completado') ? 'completada' : 'en-estudio';
+  const estado = (s: SubtemaDeCatalogo) => estadoDeSubtema(documento, s.id);
+  if (unidad.subtemas.every((s) => estado(s) === 'no-iniciado')) return 'no-iniciada';
+  const obligatorios = unidad.subtemas.filter((s) => !s.opcional);
+  const completa = obligatorios.length > 0 && obligatorios.every((s) => estado(s) === 'completado');
+  return completa ? 'completada' : 'en-estudio';
 }
 
 /** Fecha de aprobación de la prueba, o `null` si está pendiente. */

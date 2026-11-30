@@ -52,7 +52,7 @@ function problema(
 const unidadDeCarpeta = (c: Contenido, carpeta: string): EntradaUnidad | undefined =>
   c.unidades.find((u) => u.carpeta === carpeta);
 
-/** C1: las reglas sobre el conjunto de la unidad solo valen si está `escrita`. */
+/** C1: casi todas las reglas sobre el conjunto de la unidad valen solo si está `escrita`. */
 const esEscrita = (unidad: EntradaUnidad | undefined) => unidad?.datos.contenido === 'escrita';
 
 /** C1: en unidades `parcial` y `escrita`, cada subtema que exista debe estar completo. */
@@ -313,14 +313,18 @@ export function regla4SubtemasCompletos(c: Contenido): Problema[] {
   return p;
 }
 
-/* ---------- R5: unidades escritas completas ---------- */
+/* ---------- R5 (C1): lo que necesita cada unidad según su contenido ---------- */
 
-export function regla5UnidadesEscritas(c: Contenido): Problema[] {
+export function regla5Unidades(c: Contenido): Problema[] {
   const p: Problema[] = [];
   for (const { archivo, carpeta, datos, cuerpo } of c.unidades) {
-    if (datos.contenido !== 'escrita') continue;
+    if (datos.contenido === 'planificada') continue;
     const falta = (mensaje: string) => p.push(problema(ERROR, 'R5', archivo, datos.id, mensaje));
-    if (!cuerpo.trim()) falta('Una unidad escrita necesita descripción (el texto debajo de los metadatos).');
+    if (!cuerpo.trim()) {
+      falta(`Una unidad ${datos.contenido} necesita descripción (el texto debajo de los metadatos).`);
+    }
+    // Los términos y el cuestionario del conjunto recién se exigen a las escritas.
+    if (datos.contenido !== 'escrita') continue;
     if (datos.terminos.length === 0) falta('Una unidad escrita necesita al menos un término en "terminos".');
     if (!c.carpetasConCuestionario.has(carpeta)) falta('Una unidad escrita necesita cuestionario.yaml.');
   }
@@ -469,9 +473,29 @@ export function regla11Preguntas(c: Contenido): Problema[] {
       }
     }
 
-    // Las reglas sobre el conjunto solo valen para unidades `escrita` (C1).
-    if (!esEscrita(unidadDeCarpeta(c, carpeta))) continue;
+    const unidad = unidadDeCarpeta(c, carpeta);
+    if (!exigeSubtemasCompletos(unidad)) continue;
+    const escrita = esEscrita(unidad);
     const total = preguntas.length;
+
+    // C4: la regla del 40 % es error en una unidad escrita y aviso en una parcial.
+    const largas = preguntas.filter(correctaEsLaMasLarga);
+    // Más del 40 %  <=>  largas / total > 2 / 5, sin decimales.
+    if (largas.length * 5 > total * 2) {
+      const porcentaje = Math.round((largas.length / total) * 100);
+      p.push(
+        problema(
+          escrita ? ERROR : AVISO,
+          'R11',
+          archivo,
+          datos.unidad,
+          `La respuesta correcta es la opción más larga en ${largas.length} de ${total} preguntas (${porcentaje} %); el máximo es 40 %. Preguntas: ${largas.map((q) => q.id).join(', ')}.`,
+        ),
+      );
+    }
+
+    // Las demás reglas sobre el conjunto solo valen para unidades `escrita` (C1).
+    if (!escrita) continue;
 
     if (total < MINIMO_DE_PREGUNTAS || total > MAXIMO_DE_PREGUNTAS) {
       p.push(
@@ -481,21 +505,6 @@ export function regla11Preguntas(c: Contenido): Problema[] {
           archivo,
           datos.unidad,
           `El cuestionario tiene ${total} preguntas; deben ser entre ${MINIMO_DE_PREGUNTAS} y ${MAXIMO_DE_PREGUNTAS}.`,
-        ),
-      );
-    }
-
-    const largas = preguntas.filter(correctaEsLaMasLarga);
-    // Más del 40 %  <=>  largas / total > 2 / 5, sin decimales.
-    if (largas.length * 5 > total * 2) {
-      const porcentaje = Math.round((largas.length / total) * 100);
-      p.push(
-        problema(
-          ERROR,
-          'R11',
-          archivo,
-          datos.unidad,
-          `La respuesta correcta es la opción más larga en ${largas.length} de ${total} preguntas (${porcentaje} %); el máximo es 40 %. Preguntas: ${largas.map((q) => q.id).join(', ')}.`,
         ),
       );
     }
@@ -594,13 +603,22 @@ export function reglaC13Verificados(c: Contenido): Problema[] {
   for (const { archivo, datos } of c.subtemas) {
     for (const recurso of new Set(datos.referencias.map((r) => r.recurso))) {
       const estado = estados.get(recurso);
+      const sinParteVerificada = datos.referencias.some(
+        (r) => r.recurso === recurso && (!r.parteVerificada || r.parteTipo === 'completo'),
+      );
       if (estado === 'no-verificado') {
         p.push(
           problema(ERROR, 'C13', archivo, datos.id, `Cita el recurso "${recurso}", que está "no-verificado": no se puede citar hasta verificarlo.`),
         );
-      } else if (estado === 'parcial') {
+      } else if (estado === 'parcial' && sinParteVerificada) {
         p.push(
-          problema(AVISO, 'C13', archivo, datos.id, `Cita el recurso "${recurso}", verificado solo en parte ("parcial"). Comprobá que lo citado esté entre lo verificado.`),
+          problema(
+            AVISO,
+            'C13',
+            archivo,
+            datos.id,
+            `Cita el recurso "${recurso}", verificado solo en parte ("parcial"), sin una parte verificada (parteVerificada: false o parteTipo: completo). Comprobá que lo que se lee esté entre lo verificado.`,
+          ),
         );
       }
     }
@@ -688,7 +706,7 @@ export function aplicarReglas(c: Contenido, opciones: OpcionesDeValidacion): Pro
     ...regla2Referencias(c),
     ...regla3Ciclos(c),
     ...regla4SubtemasCompletos(c),
-    ...regla5UnidadesEscritas(c),
+    ...regla5Unidades(c),
     ...regla6PartesVerificadas(c),
     ...regla7Verificacion(c, opciones),
     ...regla8TerminosDeclarados(c),

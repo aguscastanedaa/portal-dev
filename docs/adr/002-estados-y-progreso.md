@@ -1,7 +1,7 @@
 # ADR 002: Estados y progreso
 
-- Estado: aceptada (resume la ESPECIFICACION_v1.1.1, secciones 5 y 7). Se implementa en M1 a M4.
-- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados).
+- Estado: aceptada (resume la ESPECIFICACION_v1.1.2, secciones 5 y 7). Se implementa en M1 a M4.
+- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados) y tras M1 (estado de unidad sin opcionales; `parcial` exige descripción).
 
 ## Contexto
 
@@ -12,8 +12,8 @@ El contenido no guarda progreso: el estado del estudiante vive aparte, en el nav
 | `contenido` | Qué se exige (build) | Cómo se muestra |
 |---|---|---|
 | `planificada` | Solo id, etapa, título y orden | "Próximamente", sin enlace |
-| `parcial` | Cada subtema escrito completo: presentación, referencias, consignas y al menos 1 pregunta | Se abre normalmente, rotulada "En construcción" |
-| `escrita` | Además: descripción, términos, cuestionario de 8 a 12 preguntas y las reglas de conjunto | Con su estado derivado |
+| `parcial` | Descripción, y cada subtema escrito completo: presentación, referencias, consignas y al menos 1 pregunta. La regla del 40 % solo avisa | Se abre normalmente, rotulada "En construcción" (sin estado derivado) |
+| `escrita` | Además: términos, cuestionario de 8 a 12 preguntas y las reglas de conjunto (la del 40 % es error) | Con su estado derivado |
 
 Los subtemas de una unidad `planificada` no cuentan para el progreso.
 
@@ -25,9 +25,11 @@ Los subtemas de una unidad `planificada` no cuentan para el progreso.
 
 | Estado | Condición |
 |---|---|
-| No iniciada | Todos sus subtemas están `no-iniciado` (o no tiene ninguno) |
-| En estudio | Alguno es distinto de `no-iniciado` y no todos están `completado` |
-| Completada | Todos están `completado` |
+| No iniciada | Todos sus subtemas, incluidos los opcionales, están `no-iniciado` (o no tiene ninguno) |
+| En estudio | Alguno es distinto de `no-iniciado` y no cumple "Completada" |
+| Completada | Tiene subtemas obligatorios y todos están `completado` |
+
+Los subtemas `opcional: true` no cuentan para "Completada", igual que en el avance. Una unidad sin subtemas obligatorios nunca figura como completada.
 
 ## Estado de etapa (derivado)
 

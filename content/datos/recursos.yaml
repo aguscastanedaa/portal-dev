@@ -2,8 +2,9 @@
 # (verificación del 2026-11-28, alcance E0 y E1). Donde ese documento repite una
 # sección (5 a 8) se usan los datos del segundo bloque.
 #
-# estadoVerificacion: "parcial" si la ficha de origen tiene algo marcado
-# [no verificado]; "verificado" en caso contrario.
+# estadoVerificacion: "no-verificado" si no se pudo ver la página oficial (no se
+# puede citar); "parcial" si la ficha tiene algo marcado [no verificado];
+# "verificado" en caso contrario.
 
 - id: missing-semester
   titulo: The Missing Semester of Your CS Education
@@ -96,15 +97,16 @@
     - "Servidores TCP y UDP en JavaScript y C [no verificado (fuente de terceros)]"
     - "Redes con Docker [no verificado (fuente de terceros)]"
   etapas: [e1]
-  estadoVerificacion: parcial
+  estadoVerificacion: no-verificado
   verificadoEn: 2026-11-28
   notas: >-
     Curso de Udemy; precio [no verificado]. No se pudo ver la página oficial: bloqueó el acceso
-    en la verificación del 2026-11-28 y respondió con error 403 el 2026-11-30. Por eso los temas
-    de "Cubre" no están verificados en la fuente oficial. DNS y TLS aparecen en resúmenes de
-    terceros (OpenCourser), [no verificado] en el temario oficial. Nivel [no verificado] con
-    precisión. Revisá el temario completo antes de comprarlo. Uso propuesto: E1, como complemento
-    práctico.
+    en la verificación del 2026-11-28 y respondió con error 403 el 2026-11-30. Por eso figura como
+    no verificado y ningún subtema puede citarlo. DNS y TLS aparecen en resúmenes de terceros
+    (OpenCourser), [no verificado] en el temario oficial. Nivel [no verificado] con precisión.
+    Cómo verificarlo: abrí el enlace en tu navegador y aportá el temario completo (secciones y
+    clases), el nivel que indica, quién lo dicta y la fecha en que lo viste; con eso se actualiza
+    la ficha. Revisá el temario antes de comprarlo. Uso propuesto: E1, como complemento práctico.
 
 - id: the-linux-command-line
   titulo: The Linux Command Line
@@ -218,15 +220,16 @@
     - Direccionamiento y enrutamiento IP
     - Ejercicios y preguntas de opción múltiple
   noCubre:
-    - "Seguridad, gestión de redes y protocolos de tiempo real (según una reseña académica)"
+    - "Gestión de redes y protocolos de tiempo real (según una reseña académica)"
   etapas: [e1]
   estadoVerificacion: verificado
   verificadoEn: 2026-11-28
   notas: >-
     El enlace principal es la 3.ª edición interactiva, marcada como beta. Comprobado el
     2026-11-30: la dirección http redirige a https y muestra la misma página ("third edition",
-    copyright de Olivier Bonaventure); su índice incluye "Network security" y "Transport Layer
-    Security", así que lo que dice "No cubre" sobre seguridad no vale para ese índice. Repositorio:
+    copyright de Olivier Bonaventure). Su índice incluye "Network security" y "Transport Layer
+    Security"; por eso se quitó la seguridad de "No cubre", donde figuraba por una reseña de
+    terceros. El resto de "No cubre" sigue saliendo de esa reseña. Repositorio:
     https://github.com/nrybowski/cnp3 . PDF libre de la edición anterior (282 páginas):
     https://www.textbookequity.org/bonaventure-computer-networking-principles-protocols-and-practice/
     Estructura de la edición anterior: capa de aplicación, de transporte, de red, de enlace y
