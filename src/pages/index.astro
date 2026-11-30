@@ -1,16 +1,42 @@
 ---
+// Página provisoria del hito M0: solo confirma que las colecciones cargan.
+// En M1 se reemplaza por la redirección a /roadmap.
+import { getCollection } from 'astro:content';
+
+const totales = [
+  ['Etapas', (await getCollection('etapas')).length],
+  ['Unidades', (await getCollection('unidades')).length],
+  ['Recursos', (await getCollection('recursos')).length],
+  ['Términos del glosario', (await getCollection('glosario')).length],
+] as const;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>Formación en ingeniería de software</title>
+  </head>
+  <body>
+    <main>
+      <h1>Formación en ingeniería de software</h1>
+      <p>Portal en construcción (hito M0). Contenido cargado:</p>
+      <ul>
+        {totales.map(([nombre, total]) => <li>{nombre}: {total}</li>)}
+      </ul>
+    </main>
+  </body>
 </html>
+
+<style>
+  body {
+    margin: 0;
+    padding: 32px 16px;
+    background: #f7f6f3;
+    color: #1b1b1a;
+    font-family: Inter, system-ui, sans-serif;
+  }
+</style>

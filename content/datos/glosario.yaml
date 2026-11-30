@@ -1,0 +1,23 @@
+# Glosario central. Cada término:
+#   id, termino, definicion, ejemplo y, opcionales, vease, alias y fuentes.
+# En definicion y ejemplo, otro término del glosario se escribe {{t:id}}.
+# Una definición no puede depender de un término que no esté acá.
+
+# EJEMPLO: los tres términos que siguen solo muestran el formato.
+# No son el glosario de E0, que se escribe junto con cada subtema.
+- id: archivo
+  termino: Archivo
+  definicion: Un conjunto de información guardado con un nombre en la computadora.
+  ejemplo: Un documento llamado "tareas.txt" donde anotás lo pendiente.
+
+- id: programa
+  termino: Programa
+  definicion: Una lista de instrucciones que la computadora puede ejecutar para hacer una tarea.
+  ejemplo: La calculadora de tu computadora.
+  vease: [archivo]
+
+- id: editor-de-texto
+  termino: Editor de texto
+  definicion: Un {{t:programa}} para escribir y modificar el texto guardado en un {{t:archivo}}.
+  ejemplo: El Bloc de notas de Windows.
+  vease: [archivo, programa]

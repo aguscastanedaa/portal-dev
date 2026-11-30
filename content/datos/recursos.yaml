@@ -1,0 +1,290 @@
+# Catálogo único de recursos. Fuente: docs/referencia/recursos-verificados.md
+# (verificación del 2026-11-28, alcance E0 y E1). Donde ese documento repite una
+# sección (5 a 8) se usan los datos del segundo bloque.
+#
+# estadoVerificacion: "parcial" si la ficha de origen tiene algo marcado
+# [no verificado]; "verificado" en caso contrario.
+
+- id: missing-semester
+  titulo: The Missing Semester of Your CS Education
+  autor: Anish, Jon y Jose (MIT)
+  tipo: curso
+  url: https://missing.csail.mit.edu/
+  costo: gratis
+  licencia: CC BY-NC-SA
+  nivel: no-verificado
+  cubre:
+    - Introducción al shell (clase 1)
+    - Entorno de línea de comandos (clase 2)
+    - Entorno de desarrollo y herramientas (clase 3)
+    - Depuración y profiling (clase 4)
+    - Control de versiones y Git (clase 5)
+    - Empaquetado y entrega de código (clase 6)
+    - Agentic Coding (clase 7)
+    - Más allá del código (clase 8)
+    - Calidad de código (clase 9)
+  noCubre:
+    - "Redes, HTTP, bases de datos, internals de Linux [no verificado en detalle]"
+  etapas: [e0, e3, e6, e9]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Edición 2026, dictada en enero de 2026. Notas de cada clase y videos (lista de reproducción
+    2026 en YouTube, enlazada desde la web oficial). La edición 2026 integra el uso de
+    herramientas de IA dentro de cada clase; no tiene una clase de IA aparte. Nivel requerido
+    [no verificado] en la web oficial. Existe una traducción comunitaria al español, no revisada
+    por el equipo del curso según su propia web. Uso propuesto: E0, clases 1, 2, 3 y 5; después,
+    4, 6 y 9 (E3/E6); E9, clase 7.
+
+- id: pro-git
+  titulo: Pro Git
+  autor: Scott Chacon y Ben Straub
+  tipo: libro
+  url: https://git-scm.com/book/en/v2
+  costo: gratis
+  licencia: CC BY-NC-SA 3.0
+  nivel: no-verificado
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Gratis en línea; la versión impresa se paga aparte. Estructura vista: 1 Primeros pasos,
+    2 Fundamentos de Git, 3 Ramas, 7 Herramientas (incluye "Reset Demystified" y "Advanced
+    Merging"), 8 Personalización, 9 Git y otros sistemas, 10 Git Internals (objetos,
+    referencias, packfiles, transferencia). El contenido de los capítulos 4 a 6 está
+    [no verificado]. La web lo rotula "2nd Edition (2014)", pero el contenido en línea tiene
+    correcciones de contribuyentes posteriores. Uso propuesto: E0, capítulos 1 a 3; opcional en
+    profundidad (P), capítulo 10.
+
+- id: mdn-guias-http
+  titulo: Guías de HTTP (MDN Web Docs)
+  autor: MDN Web Docs
+  tipo: documentacion
+  url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+  costo: gratis
+  nivel: no-verificado
+  cubre:
+    - Qué es HTTP
+    - Cliente-servidor
+    - Extensibilidad
+    - Estructura de mensajes (línea inicial, headers, cuerpo)
+    - Uso de herramientas como la pestaña Network y curl
+    - Diferencias con HTTP/2
+  noCubre:
+    - "TCP/IP, DNS ni TLS en profundidad [no verificado]; no se espera que lo haga"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Segunda guía: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages
+    Uso propuesto: E1, unidad "HTTP y HTTPS", subtemas de ciclo de petición, métodos y headers.
+
+- id: hussein-nasser-redes-backend
+  titulo: Fundamentals of Networking for Effective Backend Design
+  autor: Hussein Nasser
+  tipo: curso
+  url: https://www.udemy.com/course/fundamentals-of-networking-for-effective-backend-design
+  costo: pago
+  nivel: no-verificado
+  cubre:
+    - Protocolos IP, TCP y UDP
+    - Por qué se lentifican peticiones y respuestas
+    - Elegir protocolo para el backend
+    - Inspección de tráfico con Wireshark y tcpdump
+    - Servidores TCP y UDP en JavaScript y C
+    - Redes con Docker
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Curso de Udemy; precio [no verificado]. DNS y TLS aparecen en resúmenes de terceros
+    (OpenCourser), [no verificado] en el temario oficial. Nivel [no verificado] con precisión.
+    Pendiente: el temario completo no se pudo ver porque la página de Udemy bloqueó el acceso;
+    revisalo antes de comprarlo. Uso propuesto: E1, como complemento práctico.
+
+- id: the-linux-command-line
+  titulo: The Linux Command Line
+  autor: William Shotts
+  tipo: libro
+  url: https://linuxcommand.sourceforge.io/tlcl.php
+  costo: gratis
+  licencia: Creative Commons
+  nivel: Pensado para usuarios nuevos de la línea de comandos; O'Reilly lo clasifica como principiante
+  cubre:
+    - Comandos básicos
+    - Navegación del sistema de archivos
+    - Entorno y configuración
+    - Programas clásicos de línea de comandos
+    - Scripting en Bash
+  noCubre:
+    - Redes
+    - "Administración de servidores a fondo [no verificado]"
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Página de la edición libre ("Seventh Internet Edition", 596 páginas); el autor mantiene el
+    sitio LinuxCommand.org. La versión impresa de No Starch Press es paga. Estructura vista:
+    parte I, aprender el shell (cap. 1 "¿Qué es el shell?", cap. 2 "Navegación"…); parte II,
+    configuración y entorno; parte IV, scripts de shell. Uso propuesto: E0, unidad "Terminal y
+    Linux", como complemento de las clases 1 y 2 de Missing Semester.
+
+- id: high-performance-browser-networking
+  titulo: High Performance Browser Networking
+  autor: Ilya Grigorik
+  tipo: libro
+  url: https://hpbn.co
+  costo: gratis
+  licencia: CC BY-NC-ND 4.0
+  nivel: "O'Reilly lo clasifica como intermedio-avanzado: hay que leerlo con ayuda"
+  cubre:
+    - Cómo funcionan TCP y TLS (handshake, cadena de confianza, certificados) y cómo afectan el rendimiento
+    - HTTP/1.x y HTTP/2
+  noCubre:
+    - DNS (no aparece en su tabla de contenidos)
+    - Direccionamiento y enrutamiento IP (no aparecen en su tabla de contenidos)
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Estructura vista: Networking 101 (latencia y ancho de banda, TCP, UDP, TLS), redes
+    inalámbricas, HTTP (historia, HTTP/1.x, HTTP/2, optimización) y APIs del navegador (XHR,
+    SSE, WebSocket, WebRTC). Advertencia: publicado en 2013 (revisiones hasta 2015). HTTP/3 es
+    posterior (RFC 9110 lo menciona). Algunas recomendaciones, por ejemplo la fijación de claves
+    HPKP, pueden estar desactualizadas [no verificado]. Uso propuesto: E1, TCP, UDP, TLS y
+    HTTP/1.x y 2, con contraste con fuentes más recientes.
+
+- id: rfc-9110
+  titulo: "RFC 9110: HTTP Semantics"
+  autor: IETF
+  tipo: rfc
+  url: https://www.rfc-editor.org/rfc/rfc9110.html
+  costo: gratis
+  nivel: Documento normativo, no didáctico
+  cubre:
+    - Semántica común a HTTP/1.1, HTTP/2 y HTTP/3
+    - Métodos (sección 9)
+    - Negociación de contenido (sección 12)
+    - Códigos de estado (sección 15)
+    - Esquemas http y https
+  noCubre:
+    - La sintaxis de mensajes de HTTP/1.1 (RFC 9112)
+    - El caché (RFC 9111)
+    - HTTP/2 (RFC 9113) y HTTP/3 (RFC 9114)
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-11-28
+  notas: >-
+    Estándar de Internet (STD 97), junio de 2022; reemplaza a varios RFC anteriores de HTTP/1.1.
+    La numeración de los RFC relacionados se confirmó en la guía "Evolution of HTTP" de MDN.
+    Uso propuesto: E1, consulta de referencia para métodos y códigos de estado, no lectura
+    completa.
+
+- id: cloudflare-que-es-dns
+  titulo: What is DNS? (Cloudflare Learning Center)
+  autor: Cloudflare
+  tipo: documentacion
+  url: https://cloudflare.com/learning/dns
+  costo: gratis
+  nivel: Introductorio
+  cubre:
+    - Qué es DNS
+    - Resolutor recursivo frente a servidor autoritativo
+    - El recorrido de una consulta (unos 8 pasos)
+    - Caché y tipos de consulta
+  noCubre:
+    - "La especificación de DNS en profundidad [no verificado]"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: >-
+    Advertencia: lo escribe una empresa que vende servicios de DNS. Es introductorio y puede
+    tener sesgo comercial. Uso propuesto: E1, unidad "Redes: TCP/IP y DNS", como introducción.
+
+- id: bonaventure-redes
+  titulo: "Computer Networking: Principles, Protocols and Practice"
+  autor: Olivier Bonaventure (UCLouvain)
+  tipo: libro
+  url: http://beta.computer-networking.info
+  costo: gratis
+  licencia: CC BY
+  nivel: Texto universitario, de introducción a nivel intermedio
+  cubre:
+    - "HTTP, DNS, TCP, UDP, IPv6, BGP, RIP, OSPF, Ethernet y WiFi (según la descripción de la universidad)"
+    - Direccionamiento y enrutamiento IP
+    - Ejercicios y preguntas de opción múltiple
+  noCubre:
+    - "Seguridad, gestión de redes y protocolos de tiempo real (según una reseña académica)"
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-11-28
+  notas: >-
+    El enlace principal es la 3.ª edición interactiva, marcada como beta. Repositorio:
+    https://github.com/nrybowski/cnp3 . PDF libre de la edición anterior (282 páginas):
+    https://www.textbookequity.org/bonaventure-computer-networking-principles-protocols-and-practice/
+    Estructura de la edición anterior: capa de aplicación, de transporte, de red, de enlace y
+    redes locales, y glosario. Advertencia: el PDF libre es de 2011/2016; los fundamentos cambian
+    poco, pero los detalles de HTTP y TLS están desactualizados. Uso propuesto: E1, capas de
+    transporte y de red (TCP, IP, direccionamiento, enrutamiento); capa de aplicación solo para
+    DNS.
+
+- id: illustrated-tls13
+  titulo: The Illustrated TLS 1.3 Connection
+  # El documento de origen no nombra autor.
+  autor: no-verificado
+  tipo: documentacion
+  url: https://tls13.xargs.org/
+  costo: gratis
+  licencia: MIT (código fuente del proyecto)
+  nivel: Avanzado para empezar
+  cubre:
+    - "Un handshake TLS 1.3 completo explicado byte por byte: intercambio de claves, mensajes, extensiones y cifrado"
+    - El sitio tiene pestañas para TLS 1.2, DTLS y QUIC
+  noCubre:
+    - Teoría general de criptografía ni modelos de amenaza
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-11-28
+  notas: >-
+    Se recomienda leer antes el capítulo de TLS de High Performance Browser Networking. Uso
+    propuesto: E1, subtema "HTTPS y TLS", como profundización (P) después de la lectura
+    conceptual. Reemplaza lo desactualizado del libro de 2013.
+
+- id: rfc-9114
+  titulo: "RFC 9114: HTTP/3"
+  autor: IETF
+  tipo: rfc
+  url: https://www.rfc-editor.org/rfc/rfc9114.html
+  costo: gratis
+  nivel: Documento normativo, no didáctico
+  cubre:
+    - HTTP/3 como la misma semántica de HTTP sobre QUIC
+    - Reemplazo de HPACK por QPACK
+    - Conexión, cierre y seguridad
+  noCubre:
+    - "QUIC en sí: está en otro RFC, referenciado como [QUIC-TRANSPORT], cuyo número no se verificó"
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-11-28
+  notas: >-
+    Estándar propuesto, junio de 2022. Uso propuesto: E1, referencia, no lectura. La lectura
+    didáctica es la guía "Evolution of HTTP" de MDN.
+
+- id: mdn-evolucion-http
+  titulo: Evolution of HTTP (MDN)
+  autor: MDN Web Docs
+  tipo: documentacion
+  url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
+  costo: gratis
+  nivel: no-verificado
+  cubre:
+    - Historia de HTTP/0.9, 1.0 y 1.1
+    - Reutilización de conexiones TCP
+    - Llegada de TLS
+    - La revisión de 2022 y su división en RFC 9110 (semántica), 9111 (caché), 9112 (HTTP/1.1), 9113 (HTTP/2) y 9114 (HTTP/3)
+  noCubre:
+    - "Cuánto profundiza en HTTP/2 y HTTP/3 [no verificado]"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: "Uso propuesto: E1, primera lectura del subtema de evolución de HTTP."

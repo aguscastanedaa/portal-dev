@@ -1,0 +1,122 @@
+# Contexto del proyecto
+
+Última actualización: 2026-11-30 (hito M0).
+
+## Qué es
+
+Portal personal de estudio de ingeniería de software: roadmap por etapas con dependencias, unidades con subtemas, presentaciones, bibliografía verificada, glosario, consignas y cuestionarios de repaso. El valor está en el contenido; la app es el contenedor. Todo en español (Argentina).
+
+Fuera de alcance: laboratorios o ejecución de código en la app, multiusuario, backend o base de datos, pantalla de progreso aparte, repaso espaciado, notas dentro de la app y corrección de consignas.
+
+**Fuente de verdad:** [docs/referencia/ESPECIFICACION_v1.1.md](docs/referencia/ESPECIFICACION_v1.1.md). `docs/referencia/` y `docs/maqueta/` son de solo lectura. Meta de la primera entrega: 2026-12-11.
+
+## Decisiones vigentes (ESPECIFICACION, sección 2)
+
+| # | Decisión |
+|---|---|
+| D1 | Repositorio nuevo, con Git desde el primer commit |
+| D2 | Se desarrolla en VS Code con la extensión de Claude Code; el chat de Claude asesora y revisa |
+| D3 | Astro, TypeScript, Markdown/YAML y reveal.js (solo para mostrar). CSS propio con variables |
+| D4 | El portal se desarrolla en Windows. Debian es el entorno de aprendizaje (en WSL, los archivos de práctica van dentro de Linux, no en `/mnt/c`) |
+| D5 | Este repositorio no es el de práctica de Git. Los scripts funcionan en Windows y los archivos usan LF |
+| D6 | Ejemplos en TypeScript, Node y React (posible excepción en E5) |
+| D7 | Prueba final: gestor de ventas, al terminar E0 a E9. Requisitos congelados |
+| D8 | No se avanza de etapa sin aprobar su prueba sin IA. La app avisa, no bloquea |
+| D9 | Sin laboratorio: consignas fuera de la app y pruebas de etapa |
+| D10 | Solo local (`npm run dev`) en esta fase |
+| D11 | Primera entrega: E0 completa con la app funcionando. E1 se escribe después |
+| D12 | Todo el contenido nace `borrador`. Solo el usuario lo pasa a revisado |
+
+Reglas permanentes: nada se inventa; nada se declara hecho sin evidencia; la respuesta correcta no se delata por posición ni longitud; primero contexto y después sintaxis; un paso por vez; se pregunta antes de decidir lo que cambia el rumbo.
+
+## Decisiones tomadas en M0
+
+Respondidas por el usuario:
+
+- Se cargan las **24** unidades de la maqueta (el pedido decía 23).
+- La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
+- E5 tiene profundidad **P** (el documento de diseño dice "P/F").
+
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md) y [ADR 002](docs/adr/002-estados-y-progreso.md). Las que afectan el formato del contenido están abajo y **falta que el usuario las revise**.
+
+## Estructura de carpetas
+
+```
+content/                 contenido (lo único que se edita para estudiar)
+  etapas/e0.md ...
+  unidades/<id-unidad>/
+    unidad.md
+    cuestionario.yaml
+    subtemas/<id-subtema>/
+      subtema.md
+      presentacion.md
+  datos/recursos.yaml
+  datos/glosario.yaml
+src/
+  content.config.ts      colecciones de Astro
+  lib/contenido/         esquemas y lógica pura compartida
+  pages/                 pantallas (por ahora, una provisoria)
+scripts/
+  validar.ts             npm run validate
+  validador/             lectura, reglas e informe
+  comprobar-enlaces.ts   npm run check:links
+  enlaces/
+tests/                   pruebas; tests/datos/ son datos ficticios
+docs/                    referencia, maqueta y ADR
+public/                  archivos estáticos
+```
+
+## Formato del contenido
+
+Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), según el esquema v0.2 con C1 a C11. Un campo mal escrito es un error.
+
+- **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**
+- **Referencias entre archivos:** por id.
+- **Presentaciones:** sin metadatos; `---` separa diapositivas, `Note:` (al comienzo de línea) abre la explicación ampliada, `{{t:id}}` es un término y `{{ref:id}}` una referencia, donde `id` es el del recurso. Dentro de bloques o fragmentos de código todo es literal. La primera diapositiva es la portada y la última el cierre.
+- **Tiempo estimado de una presentación (hipótesis):** 0,5 min por diapositiva más 1 min cada 130 palabras, contando las `Note:`.
+
+Agregados a los documentos de referencia:
+
+| Campo | Dónde | Para qué |
+|---|---|---|
+| `contenidoBreve` (obligatorio) | etapa | Columna "Contenido" del roadmap |
+| `resumen` (obligatorio) | subtema | Tarjeta del subtema (especificación 5.5) |
+| `tipo: razonamiento` o `recuerdo` (opcional) | pregunta | Aviso de C4 por exceso de recuerdo |
+| `parte` opcional si `parteTipo: completo` | referencia | "Sin parte" (especificación 8) |
+
+La profundidad de una unidad no se guarda: es la de su etapa. El listado de unidades es **orientativo**.
+
+## Cómo correr los scripts (PowerShell)
+
+```powershell
+npm install
+npm run dev            # http://localhost:4321 ; se detiene con Ctrl+C
+npm run validate
+npm run validate -- --raiz tests/datos/contenido-valido   # validar otra carpeta
+npm test
+npm run typecheck
+npm run build          # valida primero (prebuild)
+npm run preview
+npm run check:links    # manual, usa internet, no falla por enlaces caídos
+```
+
+`npm run validate` termina con código 1 si hay errores y 0 si solo hay avisos (`$LASTEXITCODE`).
+
+## Estado de los hitos
+
+| Hito | Entrega | Estado |
+|---|---|---|
+| M0 | Esqueleto, esquemas, validador con pruebas, datos semilla | Hecho; falta el visto bueno |
+| M1 | Roadmap, Etapa y Bibliografía | Sin empezar |
+| M2 | Unidades, detalle de unidad y subtema | Sin empezar |
+| M3 | Visor, maximizar, términos en el texto | Sin empezar |
+| M4 | Cuestionario y progreso | Sin empezar |
+| M5 | Glosario, celular y accesibilidad | Sin empezar |
+
+## Qué sigue
+
+1. Revisión de M0 por el usuario, en particular los ids de las unidades y los campos agregados.
+2. Decidir los puntos pendientes del [ADR 002](docs/adr/002-estados-y-progreso.md) y cómo encajan los tipos `rfc` y `repositorio` en los filtros de Bibliografía.
+3. M1.
+
+Pendientes de contenido: ver ESPECIFICACION, sección 11. En esta máquina WSL tiene Ubuntu y no Debian (comprobado el 2026-11-30).

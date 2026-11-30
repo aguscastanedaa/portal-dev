@@ -1,0 +1,147 @@
+# DATOS DE PRUEBA
+unidad: e0-demo
+preguntas:
+  - id: q1
+    subtema: e0-demo-uno
+    enunciado: Pregunta de prueba número 1
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación de la pregunta de prueba 1.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q2
+    subtema: e0-demo-uno
+    enunciado: Pregunta de prueba número 2
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación de la pregunta de prueba 2.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q3
+    subtema: e0-demo-uno
+    enunciado: Pregunta de prueba número 3
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación de la pregunta de prueba 3.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q4
+    subtema: e0-demo-uno
+    enunciado: Pregunta de prueba número 4
+    tipo: razonamiento
+    correcta: d
+    explicacion: Explicación de la pregunta de prueba 4.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro
+  - id: q5
+    subtema: e0-demo-dos
+    enunciado: Pregunta de prueba número 5
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación de la pregunta de prueba 5.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q6
+    subtema: e0-demo-dos
+    enunciado: Pregunta de prueba número 6
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación de la pregunta de prueba 6.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q7
+    subtema: e0-demo-dos
+    enunciado: Pregunta de prueba número 7
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación de la pregunta de prueba 7.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+      - id: d
+        texto: Respuesta de prueba cuatro
+        error: Confunde el caso cuatro.
+  - id: q8
+    subtema: e0-demo-dos
+    enunciado: Pregunta de prueba número 8
+    tipo: razonamiento
+    correcta: d
+    explicacion: Explicación de la pregunta de prueba 8.
+    opciones:
+      - id: a
+        texto: Respuesta de prueba uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta de prueba dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta de prueba tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta de prueba cuatro

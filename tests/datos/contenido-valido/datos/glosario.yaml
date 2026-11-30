@@ -1,0 +1,11 @@
+# DATOS DE PRUEBA
+- id: termino-alfa
+  termino: Término alfa
+  definicion: Definición de prueba.
+  ejemplo: Ejemplo de prueba.
+- id: termino-beta
+  termino: Término beta
+  definicion: Definición de prueba que usa {{t:termino-alfa}}.
+  ejemplo: Ejemplo de prueba.
+  vease: [termino-alfa]
+  fuentes: [recurso-de-prueba]

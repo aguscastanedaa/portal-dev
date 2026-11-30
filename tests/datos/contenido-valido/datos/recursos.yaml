@@ -1,0 +1,11 @@
+# DATOS DE PRUEBA (recurso ficticio)
+- id: recurso-de-prueba
+  titulo: Recurso ficticio de prueba
+  autor: Nadie
+  tipo: libro
+  url: https://example.com/libro
+  costo: gratis
+  nivel: no-verificado
+  etapas: [e0]
+  estadoVerificacion: no-verificado
+  verificadoEn: 2026-11-28

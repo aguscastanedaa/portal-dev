@@ -1,5 +1,10 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    // Node ejecuta los scripts .ts quitando los tipos: solo se admite sintaxis que se pueda borrar.
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }
