@@ -12,7 +12,7 @@ El contenido no guarda progreso: el estado del estudiante vive aparte, en el nav
 | `contenido` | Qué se exige (build) | Cómo se muestra |
 |---|---|---|
 | `planificada` | Solo id, etapa, título y orden | "Próximamente", sin enlace |
-| `parcial` | Descripción, y cada subtema escrito completo: presentación, referencias, consignas y al menos 1 pregunta. La regla del 40 % solo avisa | Se abre normalmente, rotulada "En construcción" (sin estado derivado) |
+| `parcial` | Descripción, y cada subtema escrito completo: presentación, referencias, consignas y al menos 1 pregunta. La regla del 40 % solo avisa | Se abre normalmente, rotulada "En construcción" más el estado de lo escrito |
 | `escrita` | Además: términos, cuestionario de 8 a 12 preguntas y las reglas de conjunto (la del 40 % es error) | Con su estado derivado |
 
 Los subtemas de una unidad `planificada` no cuentan para el progreso.
@@ -29,7 +29,20 @@ Los subtemas de una unidad `planificada` no cuentan para el progreso.
 | En estudio | Alguno es distinto de `no-iniciado` y no cumple "Completada" |
 | Completada | Tiene subtemas obligatorios y todos están `completado` |
 
-Los subtemas `opcional: true` no cuentan para "Completada", igual que en el avance. Una unidad sin subtemas obligatorios nunca figura como completada.
+Los subtemas `opcional: true` no cuentan para "Completada", igual que en el avance. Una unidad sin subtemas obligatorios nunca figura como completada. Esta tabla es la de las unidades `escrita`.
+
+### Unidad `parcial` (decidido tras M2)
+
+Se muestra "En construcción" seguido del estado de sus subtemas **obligatorios escritos** (los opcionales no cuentan en ninguno de los tres):
+
+| Se muestra | Condición |
+|---|---|
+| En construcción · No iniciada | Todos los obligatorios escritos están `no-iniciado` |
+| En construcción · En estudio | Alguno distinto de `no-iniciado` y no todos `completado` |
+| En construcción · Escritos completados | Todos los obligatorios escritos están `completado` |
+| En construcción | Todavía no tiene ningún subtema obligatorio escrito |
+
+Una unidad `parcial` nunca figura "Completada": le faltan subtemas por escribir.
 
 ## Estado de etapa (derivado)
 

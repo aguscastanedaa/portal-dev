@@ -3,8 +3,16 @@
  * del navegador, para que digan exactamente lo mismo.
  */
 import type { UnidadDeCatalogo } from './catalogo.ts';
-import type { AvanceDeEtapa, AvanceGlobal, EstadoDeEtapa, EstadoDeUnidad } from './derivar.ts';
-import type { EstadoDeSubtema } from './tipos.ts';
+import {
+  estadoDeEscritos,
+  estadoDeUnidad,
+  type AvanceDeEtapa,
+  type AvanceGlobal,
+  type EstadoDeEscritos,
+  type EstadoDeEtapa,
+  type EstadoDeUnidad,
+} from './derivar.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
 
 export const NOMBRE_DE_ESTADO_DE_SUBTEMA: Record<EstadoDeSubtema, string> = {
   'no-iniciado': 'No iniciado',
@@ -24,11 +32,22 @@ export const NOMBRE_DE_ESTADO_DE_UNIDAD: Record<EstadoDeUnidad, string> = {
   completada: 'Completada',
 };
 
-/** Lo que se muestra sin mirar el progreso: `planificada` y `parcial` tienen rótulo fijo. */
-export function rotuloDeUnidad(contenido: UnidadDeCatalogo['contenido'], estado: EstadoDeUnidad): string {
-  if (contenido === 'planificada') return 'Próximamente';
-  if (contenido === 'parcial') return 'En construcción';
-  return NOMBRE_DE_ESTADO_DE_UNIDAD[estado];
+export const NOMBRE_DE_ESTADO_DE_ESCRITOS: Record<EstadoDeEscritos, string> = {
+  'no-iniciada': 'No iniciada',
+  'en-estudio': 'En estudio',
+  'escritos-completados': 'Escritos completados',
+};
+
+/**
+ * El estado de una unidad tal como se muestra: "Próximamente" si es
+ * `planificada`; "En construcción" más el estado de lo escrito si es `parcial`;
+ * y el estado derivado (5.4) si es `escrita`.
+ */
+export function rotuloDeUnidad(unidad: UnidadDeCatalogo, documento: DocumentoDeProgreso): string {
+  if (unidad.contenido === 'planificada') return 'Próximamente';
+  if (unidad.contenido === 'escrita') return NOMBRE_DE_ESTADO_DE_UNIDAD[estadoDeUnidad(unidad, documento)];
+  const escritos = estadoDeEscritos(unidad, documento);
+  return escritos === null ? 'En construcción' : `En construcción · ${NOMBRE_DE_ESTADO_DE_ESCRITOS[escritos]}`;
 }
 
 export const codigoDeEtapa = (id: string): string => id.replace(/^e/, 'E');

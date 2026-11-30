@@ -15,7 +15,6 @@ import {
   avanceGlobal,
   estadoDeEtapa,
   estadoDeSubtema,
-  estadoDeUnidad,
   fechaDeAprobacion,
   fechaDeEstadoDeSubtema,
   listaParaLaPrueba,
@@ -90,7 +89,7 @@ function mostrar(catalogo: EtapaDeCatalogo[], { documento, aviso }: Lectura) {
     }
 
     for (const unidad of etapa.unidades) {
-      escribir(`[data-estado-unidad="${unidad.id}"]`, rotuloDeUnidad(unidad.contenido, estadoDeUnidad(unidad, documento)));
+      escribir(`[data-estado-unidad="${unidad.id}"]`, rotuloDeUnidad(unidad, documento));
     }
 
     const pendientes = requisitosPendientes(etapa, documento);

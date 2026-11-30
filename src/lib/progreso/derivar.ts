@@ -7,6 +7,8 @@ import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
 
 export type EstadoDeUnidad = 'no-iniciada' | 'en-estudio' | 'completada';
 export type EstadoDeEtapa = 'no-iniciada' | 'en-practica' | 'aprobada';
+/** Lo ya escrito de una unidad `parcial`. Nunca "completada": faltan subtemas. */
+export type EstadoDeEscritos = 'no-iniciada' | 'en-estudio' | 'escritos-completados';
 
 export interface AvanceDeEtapa {
   /** Falso: se muestra "Sin contenido aún". */
@@ -53,6 +55,21 @@ export function estadoDeUnidad(unidad: UnidadDeCatalogo, documento: DocumentoDeP
   const obligatorios = unidad.subtemas.filter((s) => !s.opcional);
   const completa = obligatorios.length > 0 && obligatorios.every((s) => estado(s) === 'completado');
   return completa ? 'completada' : 'en-estudio';
+}
+
+/**
+ * Estado de los subtemas obligatorios escritos de una unidad `parcial`, o `null`
+ * si todavía no tiene ninguno. Los opcionales no cuentan.
+ */
+export function estadoDeEscritos(
+  unidad: UnidadDeCatalogo,
+  documento: DocumentoDeProgreso,
+): EstadoDeEscritos | null {
+  const obligatorios = unidad.subtemas.filter((s) => !s.opcional);
+  if (obligatorios.length === 0) return null;
+  const estados = obligatorios.map((s) => estadoDeSubtema(documento, s.id));
+  if (estados.every((e) => e === 'no-iniciado')) return 'no-iniciada';
+  return estados.every((e) => e === 'completado') ? 'escritos-completados' : 'en-estudio';
 }
 
 /** Fecha de aprobación de la prueba, o `null` si está pendiente. */

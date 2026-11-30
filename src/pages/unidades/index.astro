@@ -1,7 +1,6 @@
 ---
 import EtiquetaProfundidad from '../../components/EtiquetaProfundidad.astro';
 import Base from '../../layouts/Base.astro';
-import { estadoDeUnidad } from '../../lib/progreso/derivar.ts';
 import { codigoDeEtapa, rotuloDeUnidad } from '../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../lib/progreso/tipos.ts';
 import { leerContenido } from '../../lib/sitio/contenido.ts';
@@ -14,7 +13,7 @@ const filas = recorrido.map(({ data }) => {
     ...data,
     // La profundidad de una unidad es la de su etapa.
     profundidad: etapas.find((e) => e.data.id === data.etapa)!.data.profundidad,
-    rotulo: rotuloDeUnidad(data.contenido, estadoDeUnidad(enCatalogo, documentoVacio())),
+    rotulo: rotuloDeUnidad(enCatalogo, documentoVacio()),
     ruta: data.contenido === 'planificada' ? null : rutaDeUnidad(data.id),
   };
 });
@@ -62,7 +61,7 @@ const filas = recorrido.map(({ data }) => {
 
   .fila {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem 8.5rem 1rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem 17rem 1rem;
     align-items: center;
     gap: 0.75rem;
     min-height: var(--alto-control);

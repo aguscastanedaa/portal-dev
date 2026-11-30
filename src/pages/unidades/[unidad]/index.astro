@@ -5,7 +5,6 @@ import EtiquetaProfundidad from '../../../components/EtiquetaProfundidad.astro';
 import Migas from '../../../components/Migas.astro';
 import Base from '../../../layouts/Base.astro';
 import { analizarPresentacion, reemplazarMarcas } from '../../../lib/contenido/presentacion.ts';
-import { estadoDeUnidad } from '../../../lib/progreso/derivar.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA, rotuloDeUnidad } from '../../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../../lib/progreso/tipos.ts';
 import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
@@ -80,7 +79,7 @@ const tarjetas = await Promise.all(
     <span>
       Estado:
       <strong data-estado-unidad={unidad.id}>
-        {rotuloDeUnidad(unidad.contenido, estadoDeUnidad(enCatalogo, documentoVacio()))}
+        {rotuloDeUnidad(enCatalogo, documentoVacio())}
       </strong>
     </span>
   </p>

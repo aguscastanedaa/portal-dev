@@ -1,6 +1,6 @@
 # ADR 004: Unidades y subtema (M2)
 
-- Estado: propuesta; la revisa el usuario con M2
+- Estado: aceptada (M2 aprobado), con los ajustes de M2.1
 - Fecha: 2026-11-30
 
 ## Contexto
@@ -21,6 +21,10 @@ Una unidad `planificada` no tiene páginas ni enlaces, aunque tenga archivos de 
 
 Lista (no tabla) con el aspecto de la maqueta; toda la fila es el enlace. La flecha aparece solo en las filas que llevan a algún lado.
 
+## Estado de las unidades `parcial` (M2.1)
+
+En el listado, en la página de etapa y en el detalle se muestra "En construcción · <estado de lo escrito>" (reglas en el ADR 002). Es un solo texto, que arma `rotuloDeUnidad` tanto al compilar como en el navegador.
+
 ## Detalle de unidad
 
 - Una tarjeta por subtema, según `orden`. Muestra además la marca "Opcional", que explica por qué un subtema no cuenta para el avance.
@@ -31,8 +35,9 @@ Lista (no tabla) con el aspecto de la maqueta; toda la fila es el enlace. La fle
 
 - Las pestañas son enlaces a otras páginas, dentro de un `nav`, con `aria-current`; no es un control `tablist`.
 - "Requiere" lista los subtemas previos con su estado; si son de otra unidad, la nombra.
-- Orden de lectura: pestañas, requisitos, presentación, consignas y, en la columna derecha, bibliografía y estado. En pantallas angostas la columna derecha queda al final.
+- Orden de lectura: pestañas, requisitos, presentación, consignas, estado y, en la columna derecha, bibliografía y estado. En pantallas angostas la columna derecha queda al final.
 - El estado es un grupo de 3 botones de opción; se guarda al elegir. "No iniciado" borra el registro.
+- (M2.1) El selector está dos veces: debajo de las consignas ("Estado del subtema") y en la columna lateral ("Estado"). Es el mismo componente (`SelectorDeEstado.astro`); cada copia tiene su propio grupo de opciones y ambas leen y escriben el mismo registro del progreso. Sin script, las dos se ocultan.
 - El texto debajo de los metadatos de `subtema.md` no se muestra.
 
 ## Vista provisoria de la presentación
@@ -55,7 +60,7 @@ Las pruebas de `tests/html/` compilan esa copia y revisan el HTML.
 ## Pendiente para M3
 
 - Definición del término al tocarlo y enlace al glosario.
-- Cómo muestra `{{ref:id}}` la parte citada: hoy dos partes del mismo recurso se ven igual.
+- `{{ref:id}}` mostrará el título del recurso **y la parte citada** (decidido). Hoy muestra solo el título, así que dos partes del mismo recurso se ven igual.
 - Las definiciones de enlaces de Markdown (`[texto][nombre]`) solo valen dentro de su diapositiva.
 - Imágenes dentro de presentaciones: sin soporte (las rutas relativas no se procesan).
 - En el cuerpo de las etapas las marcas todavía se muestran tal cual.

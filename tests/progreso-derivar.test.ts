@@ -5,6 +5,7 @@ import { construirCatalogo, type EtapaDeCatalogo, type UnidadDeCatalogo } from '
 import {
   avanceDeEtapa,
   avanceGlobal,
+  estadoDeEscritos,
   estadoDeEtapa,
   estadoDeUnidad,
   fechaDeAprobacion,
@@ -174,10 +175,49 @@ describe('estado de unidad (5.4)', () => {
     assert.equal(estadoDeUnidad(soloOpcionales, con({ x: 'completado', y: 'completado' })), 'en-estudio');
   });
 
-  test('rótulo: planificada y parcial no dependen del progreso', () => {
-    assert.equal(rotuloDeUnidad('planificada', 'completada'), 'Próximamente');
-    assert.equal(rotuloDeUnidad('parcial', 'completada'), 'En construcción');
-    assert.equal(rotuloDeUnidad('escrita', 'completada'), 'Completada');
+  test('rótulo: planificada no depende del progreso; escrita muestra su estado', () => {
+    const todo = con({ a: 'completado', b: 'completado' });
+    assert.equal(rotuloDeUnidad(unidad('p', ['a'], 'planificada'), todo), 'Próximamente');
+    assert.equal(rotuloDeUnidad(u, todo), 'Completada');
+  });
+});
+
+describe('unidad parcial: "En construcción" más el estado de lo escrito', () => {
+  const parcial = unidad('p', ['a', 'b', ['x', 'opcional']], 'parcial');
+  const casos: [string, Record<string, EstadoDeSubtema>, string][] = [
+    ['nada empezado', {}, 'En construcción · No iniciada'],
+    ['solo el opcional empezado', { x: 'completado' }, 'En construcción · No iniciada'],
+    ['uno en estudio', { a: 'en-estudio' }, 'En construcción · En estudio'],
+    ['uno completado y otro sin empezar', { a: 'completado' }, 'En construcción · En estudio'],
+    ['todos los obligatorios completados', { a: 'completado', b: 'completado' }, 'En construcción · Escritos completados'],
+    [
+      'con el opcional en estudio',
+      { a: 'completado', b: 'completado', x: 'en-estudio' },
+      'En construcción · Escritos completados',
+    ],
+  ];
+  for (const [nombre, estados, esperado] of casos) {
+    test(`${nombre} -> ${esperado}`, () => {
+      assert.equal(rotuloDeUnidad(parcial, con(estados)), esperado);
+    });
+  }
+
+  test('nunca dice "Completada"', () => {
+    const combinaciones: Record<string, EstadoDeSubtema>[] = [
+      {},
+      { a: 'completado' },
+      { a: 'completado', b: 'completado', x: 'completado' },
+    ];
+    for (const estados of combinaciones) {
+      assert.doesNotMatch(rotuloDeUnidad(parcial, con(estados)), /Completada/);
+    }
+  });
+
+  test('sin subtemas obligatorios escritos solo dice "En construcción"', () => {
+    assert.equal(rotuloDeUnidad(unidad('v', [], 'parcial'), documentoVacio()), 'En construcción');
+    const soloOpcional = unidad('w', [['x', 'opcional']], 'parcial');
+    assert.equal(rotuloDeUnidad(soloOpcional, con({ x: 'completado' })), 'En construcción');
+    assert.equal(estadoDeEscritos(soloOpcional, documentoVacio()), null);
   });
 });
 

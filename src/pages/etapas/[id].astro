@@ -5,7 +5,7 @@ import EtiquetaProfundidad from '../../components/EtiquetaProfundidad.astro';
 import Migas from '../../components/Migas.astro';
 import Base from '../../layouts/Base.astro';
 import { PRUEBA_PENDIENTE } from '../../lib/contenido/esquemas.ts';
-import { estadoDeEtapa, estadoDeUnidad } from '../../lib/progreso/derivar.ts';
+import { estadoDeEtapa } from '../../lib/progreso/derivar.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_ETAPA, rotuloDeUnidad } from '../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../lib/progreso/tipos.ts';
 import { leerContenido } from '../../lib/sitio/contenido.ts';
@@ -95,7 +95,7 @@ const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownA
                     <a class="nombre" href={rutaDeUnidad(data.id)}>{data.titulo}</a>
                   )}
                   <span class="secundario-texto" data-estado-unidad={data.id}>
-                    {rotuloDeUnidad(data.contenido, estadoDeUnidad(unidad, vacio))}
+                    {rotuloDeUnidad(unidad, vacio)}
                   </span>
                 </li>
               );

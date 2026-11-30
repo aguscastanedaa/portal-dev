@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (hito M2).
+Última actualización: 2026-11-30 (M2.1).
 
 ## Qué es
 
@@ -37,11 +37,19 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura) y [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema, a revisar con M2). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura) y [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1 y M2 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
 Aprobadas tras M1 (v1.1.2): aprobar una prueba no cambia el avance global; el estado de unidad ignora los opcionales; `parcial` exige descripción y avisa con la regla del 40 %; C13 avisa solo sin parte verificada; la seguridad sale de "No cubre" en el libro de redes; el curso de Nasser queda `no-verificado`; el primer subtema real se escribe después de M2.
+
+Aprobadas tras M2:
+
+- Unidad `parcial`: "En construcción" más el estado de lo escrito ("No iniciada", "En estudio" o "Escritos completados"; nunca "Completada").
+- El selector de estado se repite debajo de las consignas.
+- **`{{ref:id}}` mostrará título y parte en M3.**
+- **Lectura confirmada de C4:** en una unidad `parcial` solo la regla del 40 % es aviso; las demás (4 opciones, una sola correcta, explicación, `error` en cada incorrecta, ninguna opción de más del doble y al menos 1 pregunta por subtema) siguen siendo error.
+- Orden: ajustes y esquema del primer subtema (paso 1), después M3 y después el texto completo del subtema (paso 2), que se revisa en el visor.
 
 ## Estructura de carpetas
 
@@ -152,16 +160,17 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M0.1 | Ajustes de la especificación v1.1.1 | Hecho |
 | M1 | Roadmap, Etapa y Bibliografía | Aprobado |
 | M1.1 | Ajustes de la especificación v1.1.2 | Hecho |
-| M2 | Unidades, detalle de unidad y subtema | Hecho; falta la revisión del usuario |
+| M2 | Unidades, detalle de unidad y subtema | Aprobado |
+| M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Hecho |
 | M3 | Visor, maximizar, términos en el texto | Sin empezar |
 | M4 | Cuestionario y progreso | Sin empezar |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
 
 ## Qué sigue
 
-1. Revisión de M2 en el navegador, con `npm run demo`.
-2. Primer subtema real, `e0-terminal-shell-basico`, y pausa para revisarlo (especificación, sección 8). La unidad `e0-terminal` pasa a `parcial`.
-3. M3: visor de presentaciones.
+1. Primer subtema real, `e0-terminal-shell-basico`, paso 1: revisión del esquema como documento.
+2. M3: visor de presentaciones.
+3. Paso 2: texto completo del subtema, que se revisa en el visor. La unidad `e0-terminal` pasa a `parcial` (especificación, sección 8).
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 

@@ -81,7 +81,7 @@ describe('/unidades', () => {
   test('parcial y escritas con enlace; planificadas "Próximamente" sin enlace', async () => {
     const html = await pagina('unidades');
     assert.match(fila(html, 'e0-alfa'), /<a class="fila" href="\/unidades\/e0-alfa"/);
-    assert.match(texto(fila(html, 'e0-alfa')), /E0 Unidad alfa \(parcial\).*Estado: En construcción ›/);
+    assert.match(texto(fila(html, 'e0-alfa')), /E0 Unidad alfa \(parcial\).*Estado: En construcción · No iniciada ›/);
     assert.match(texto(fila(html, 'e0-beta')), /Estado: No iniciada ›/);
     const planificada = fila(html, 'e1-gama');
     assert.doesNotMatch(planificada, /href=/);
@@ -91,6 +91,12 @@ describe('/unidades', () => {
 
 describe('detalle de unidad', () => {
   const tarjeta = (html: string, id: string) => trozo(html, `data-subtema="${id}"`, 'data-subtema="');
+
+  test('estado de la parcial: "En construcción" más el de lo escrito, en detalle y en etapa', async () => {
+    for (const ruta of ['unidades/e0-alfa', 'etapas/e0']) {
+      assert.match(await pagina(ruta), /data-estado-unidad="e0-alfa"[^>]*>\s*En construcción · No iniciada\s*</, ruta);
+    }
+  });
 
   test('migas, descripción con las marcas como texto y BORRADOR de la unidad', async () => {
     const html = await pagina('unidades/e0-alfa');
@@ -229,14 +235,28 @@ describe('página de subtema', () => {
     assert.match(bibliografia, /Verificación del recurso: Verificado\. Parte sin verificar\./);
   });
 
-  test('selector con 3 opciones, oculto hasta que corra el script', async () => {
-    const estado = trozo(await pagina(ruta), 'data-selector-subtema="e0-alfa-primero"', '</section>');
-    assert.match(estado, /<fieldset hidden/);
-    assert.deepEqual(
-      [...estado.matchAll(/type="radio" name="estado-del-subtema" value="([^"]+)"/g)].map((m) => m[1]),
-      ['no-iniciado', 'en-estudio', 'completado'],
-    );
-    assert.match(texto(estado), /No iniciado/);
+  test('dos copias del selector del mismo subtema, cada una con su grupo de opciones', async () => {
+    const html = await pagina(ruta);
+    assert.equal(veces(html, /data-selector-subtema="e0-alfa-primero"/g), 2);
+    for (const copia of ['final', 'columna']) {
+      const estado = trozo(html, `aria-labelledby="titulo-estado-${copia}"`, '</section>');
+      assert.match(estado, /<fieldset hidden/, 'oculto hasta que corra el script');
+      assert.deepEqual(
+        [...estado.matchAll(new RegExp(`type="radio" name="estado-del-subtema-${copia}" value="([^"]+)"`, 'g'))].map(
+          (m) => m[1],
+        ),
+        ['no-iniciado', 'en-estudio', 'completado'],
+      );
+      assert.match(texto(estado), /No iniciado/);
+    }
+  });
+
+  test('una copia va debajo de las consignas y otra en la columna lateral', async () => {
+    const html = await pagina(ruta);
+    const posicion = (marca: string) => html.indexOf(marca);
+    assert.ok(posicion('id="consignas"') < posicion('titulo-estado-final'));
+    assert.ok(posicion('titulo-estado-final') < posicion('id="bibliografia"'));
+    assert.ok(posicion('id="bibliografia"') < posicion('titulo-estado-columna'));
   });
 });
 
