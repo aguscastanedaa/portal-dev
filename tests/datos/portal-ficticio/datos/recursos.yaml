@@ -1,0 +1,34 @@
+# DATOS FICTICIOS: estos recursos no existen.
+- id: libro-ficticio
+  titulo: Libro ficticio
+  autor: Nadie (dato ficticio)
+  tipo: libro
+  url: https://example.com/libro-ficticio
+  costo: gratis
+  nivel: no-verificado
+  etapas: [e0, e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-11-28
+  notas: Recurso inventado para probar las pantallas. No existe.
+- id: curso-ficticio
+  titulo: Curso ficticio
+  autor: Nadie (dato ficticio)
+  tipo: curso
+  url: https://example.com/curso-ficticio
+  costo: gratis
+  nivel: no-verificado
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-11-28
+  notas: Recurso inventado para probar las pantallas. No existe.
+- id: sin-usar-ficticio
+  titulo: Documento ficticio sin usar
+  autor: Nadie (dato ficticio)
+  tipo: documentacion
+  url: https://example.com/sin-usar-ficticio
+  costo: gratis
+  nivel: no-verificado
+  etapas: [e1]
+  estadoVerificacion: no-verificado
+  verificadoEn: 2026-11-28
+  notas: Recurso inventado para probar las pantallas. No existe.

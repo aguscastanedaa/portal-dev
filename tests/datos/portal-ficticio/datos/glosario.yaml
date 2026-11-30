@@ -1,0 +1,9 @@
+# DATOS FICTICIOS
+- id: termino-ficticio
+  termino: Término ficticio
+  definicion: Definición inventada para las pruebas.
+  ejemplo: Ejemplo inventado.
+- id: nombre-con-simbolos
+  termino: "PATH_de_prueba *literal* <así>"
+  definicion: Nombre con símbolos para comprobar que se ve como texto simple.
+  ejemplo: Ejemplo inventado.

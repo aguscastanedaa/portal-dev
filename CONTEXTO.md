@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (hito M1).
+Última actualización: 2026-11-30 (hito M2).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md) y [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura de la interfaz, a revisar con M1). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura) y [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema, a revisar con M2). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -60,7 +60,7 @@ src/
   content.config.ts      colecciones de Astro
   layouts/Base.astro     barra lateral, avisos y datos para el progreso
   components/            piezas de interfaz
-  pages/                 roadmap, etapas/[id], bibliografia; unidades y glosario provisorias
+  pages/                 roadmap, etapas/[id], bibliografia, unidades/…; glosario provisoria
   scripts/               TypeScript que corre en el navegador
   styles/global.css      variables de color y estilos comunes
   lib/contenido/         esquemas y lógica pura del contenido
@@ -72,8 +72,9 @@ scripts/
   comprobar-enlaces.ts   npm run check:links
   comprobar-sitio.ts     npm run check:site
   comprobar-contraste.ts npm run check:contrast
+  demo.ts                npm run demo y demo:borrar
   enlaces/  sitio/  contraste/
-tests/                   pruebas; tests/datos/ son datos ficticios
+tests/                   pruebas; tests/html/ compila la copia ficticia; tests/datos/ son datos inventados
 docs/                    referencia, maqueta y ADR
 public/                  archivos estáticos
 capturas/                capturas de verificación (git la ignora)
@@ -119,7 +120,13 @@ npm run preview
 npm run check:links    # manual, usa internet, no falla por enlaces caídos
 npm run check:site     # después de build: páginas, enlaces internos, nada de internet
 npm run check:contrast # contraste de los colores
+npm run demo           # copia temporal con datos ficticios en http://localhost:4330
+npm run demo:borrar    # borra esa copia
 ```
+
+## Revisar las pantallas con datos ficticios
+
+El contenido real todavía no tiene subtemas. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
 
 Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, usá un archivo (`git commit -F mensaje.txt`).
 
@@ -129,7 +136,9 @@ Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, u
 |---|---|
 | `/` | Redirige a `/roadmap` |
 | `/roadmap`, `/etapas/<id>`, `/bibliografia` | Funcionan (M1) |
-| `/unidades`, `/glosario` | Provisorias ("En construcción") |
+| `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Presentación en vista provisoria |
+| `/unidades/<unidad>/cuestionario` | M4 |
+| `/glosario` | Provisoria ("En construcción") |
 
 El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Exportar e importar llegan en M4.
 
@@ -141,17 +150,18 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 |---|---|---|
 | M0 | Esqueleto, esquemas, validador con pruebas, datos semilla | Aprobado |
 | M0.1 | Ajustes de la especificación v1.1.1 | Hecho |
-| M1 | Roadmap, Etapa y Bibliografía | Hecho; falta la revisión del usuario |
-| M2 | Unidades, detalle de unidad y subtema | Sin empezar |
+| M1 | Roadmap, Etapa y Bibliografía | Aprobado |
+| M1.1 | Ajustes de la especificación v1.1.2 | Hecho |
+| M2 | Unidades, detalle de unidad y subtema | Hecho; falta la revisión del usuario |
 | M3 | Visor, maximizar, términos en el texto | Sin empezar |
 | M4 | Cuestionario y progreso | Sin empezar |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
 
 ## Qué sigue
 
-1. Revisión de M1 en el navegador.
-2. M2: listado de unidades, detalle de unidad y subtema. Necesita el subtema de ejemplo `e0-terminal-shell-basico`.
-3. Al crear las pantallas de M2, enlazar las unidades (página de etapa) y los subtemas ("Usado en").
+1. Revisión de M2 en el navegador, con `npm run demo`.
+2. Primer subtema real, `e0-terminal-shell-basico`, y pausa para revisarlo (especificación, sección 8). La unidad `e0-terminal` pasa a `parcial`.
+3. M3: visor de presentaciones.
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 

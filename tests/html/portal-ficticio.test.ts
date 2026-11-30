@@ -1,0 +1,263 @@
+/**
+ * Compila una copia temporal con los datos ficticios (`npm run demo -- --solo-armar`)
+ * y revisa el HTML generado de las pantallas de M2.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const REPO = fileURLToPath(new URL('../..', import.meta.url));
+let base = '';
+let sitio = '';
+
+const ejecutar = (...args: string[]) => spawnSync(process.execPath, args, { cwd: REPO, encoding: 'utf8' });
+
+before(async () => {
+  base = await mkdtemp(path.join(tmpdir(), 'portal-html-'));
+  sitio = path.join(base, 'sitio');
+  const armado = ejecutar('scripts/demo.ts', '--solo-armar', '--destino', sitio);
+  assert.equal(armado.status, 0, armado.stdout + armado.stderr);
+});
+
+after(async () => {
+  // `--borrar` quita primero el enlace a node_modules.
+  const borrado = ejecutar('scripts/demo.ts', '--borrar', '--destino', sitio);
+  assert.equal(borrado.status, 0, borrado.stdout + borrado.stderr);
+  assert.ok(!existsSync(sitio), 'la copia se borró');
+  assert.ok(existsSync(path.join(REPO, 'node_modules', 'astro', 'package.json')), 'las dependencias siguen');
+  await rm(base, { recursive: true, force: true });
+});
+
+/** El HTML de una página, sin scripts, estilos ni los atributos que agrega Astro. */
+async function pagina(ruta: string): Promise<string> {
+  const html = await readFile(path.join(sitio, 'dist', ruta, 'index.html'), 'utf8');
+  return html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/ data-astro-cid-\w+(="[^"]*")?/g, '');
+}
+
+const texto = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Desde donde aparece `desde` hasta la próxima vez que aparece `hasta` (o el final). */
+function trozo(html: string, desde: string, hasta?: string): string {
+  const inicio = html.indexOf(desde);
+  assert.ok(inicio >= 0, `no está: ${desde}`);
+  const fin = hasta ? html.indexOf(hasta, inicio + desde.length) : -1;
+  return html.slice(inicio, fin === -1 ? undefined : fin);
+}
+
+const veces = (html: string, patron: RegExp) => [...html.matchAll(patron)].length;
+
+test('el sitio de la copia pasa check:site', () => {
+  const r = ejecutar('scripts/comprobar-sitio.ts', '--proyecto', sitio);
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /de unidad: 3 de 3; de subtema: 6 de 6/);
+});
+
+describe('/unidades', () => {
+  const fila = (html: string, id: string) => trozo(html, `<li data-unidad="${id}"`, '</li>');
+
+  test('lista las unidades en el orden del recorrido', async () => {
+    const html = await pagina('unidades');
+    assert.deepEqual(
+      [...html.matchAll(/<li data-unidad="([^"]+)"/g)].map((m) => m[1]),
+      ['e0-alfa', 'e0-beta', 'e1-delta', 'e1-gama', 'e2-epsilon'],
+    );
+  });
+
+  test('parcial y escritas con enlace; planificadas "Próximamente" sin enlace', async () => {
+    const html = await pagina('unidades');
+    assert.match(fila(html, 'e0-alfa'), /<a class="fila" href="\/unidades\/e0-alfa"/);
+    assert.match(texto(fila(html, 'e0-alfa')), /E0 Unidad alfa \(parcial\).*Estado: En construcción ›/);
+    assert.match(texto(fila(html, 'e0-beta')), /Estado: No iniciada ›/);
+    const planificada = fila(html, 'e1-gama');
+    assert.doesNotMatch(planificada, /href=/);
+    assert.match(texto(planificada), /E1 .*profunda.*Estado: Próximamente$/);
+  });
+});
+
+describe('detalle de unidad', () => {
+  const tarjeta = (html: string, id: string) => trozo(html, `data-subtema="${id}"`, 'data-subtema="');
+
+  test('migas, descripción con las marcas como texto y BORRADOR de la unidad', async () => {
+    const html = await pagina('unidades/e0-alfa');
+    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › E0 Etapa ficticia cero › Unidad alfa/);
+    assert.match(trozo(html, '<h1', '</h1>'), /class="borrador"/);
+    assert.match(texto(html), /Menciona un término, Término ficticio, que debe verse/);
+    assert.doesNotMatch(html, /\{\{/);
+  });
+
+  test('una tarjeta por subtema, en orden, con resumen, diapositivas, enlaces y estado', async () => {
+    const html = await pagina('unidades/e0-alfa');
+    assert.deepEqual(
+      [...html.matchAll(/data-subtema="([^"]+)"/g)].map((m) => m[1]),
+      ['e0-alfa-primero', 'e0-alfa-segundo'],
+    );
+    const primera = tarjeta(html, 'e0-alfa-primero');
+    assert.match(texto(primera), /resumen del subtema primero/);
+    assert.match(texto(primera), /11 diapositivas Estado: No iniciado/);
+    assert.match(primera, /class="boton" href="\/unidades\/e0-alfa\/e0-alfa-primero"/);
+    assert.match(primera, /href="\/unidades\/e0-alfa\/e0-alfa-primero#consignas"/);
+    assert.match(texto(tarjeta(html, 'e0-alfa-segundo')), /8 diapositivas/);
+  });
+
+  test('todas las referencias, obligatorias primero, con su parte exacta', async () => {
+    const referencias = texto(trozo(tarjeta(await pagina('unidades/e0-alfa'), 'e0-alfa-primero'), '<ul class="referencias"', '</ul>'));
+    assert.equal(
+      referencias.replace(/^<ul class="referencias" ?>? ?/, ''),
+      'Obligatoria Curso ficticio · Clase ficticia 3 Obligatoria Libro ficticio · Recurso completo Opcional Libro ficticio · Capítulo ficticio 1',
+    );
+  });
+
+  test('solo la primera consigna, con su tipo, y "Ver todas"', async () => {
+    const primera = texto(tarjeta(await pagina('unidades/e0-alfa'), 'e0-alfa-primero'));
+    assert.match(primera, /Predecir Dato ficticio: antes de ejecutar ls -l , predecí .* Término ficticio\. Ver todas \(5\)/);
+    assert.doesNotMatch(primera, /dibujá el recorrido/);
+  });
+
+  test('BORRADOR solo en el subtema sin revisar; marca de opcional', async () => {
+    const html = await pagina('unidades/e0-alfa');
+    assert.match(tarjeta(html, 'e0-alfa-primero'), /class="borrador"/);
+    const segunda = trozo(tarjeta(html, 'e0-alfa-segundo'), 'data-subtema', 'class="tarjeta cuestionario"');
+    assert.doesNotMatch(segunda, /class="borrador"/);
+    assert.match(segunda, /class="marca-opcional">Opcional</);
+    assert.doesNotMatch(tarjeta(html, 'e0-alfa-primero'), /marca-opcional/);
+  });
+
+  test('una unidad revisada con todo revisado no tiene ningún BORRADOR', async () => {
+    const html = await pagina('unidades/e0-beta');
+    assert.doesNotMatch(html, /class="borrador"/);
+    assert.match(texto(html), /Estado: No iniciada/);
+  });
+
+  test('cuestionario: sin intentos y botón deshabilitado', async () => {
+    const cuestionario = trozo(await pagina('unidades/e0-beta'), 'aria-labelledby="cuestionario"', '</section>');
+    assert.match(texto(cuestionario), /Solo repaso\. Todavía sin intentos\./);
+    assert.match(cuestionario, /<button type="button" disabled>Disponible más adelante<\/button>/);
+  });
+
+  test('no hay páginas de unidades planificadas', () => {
+    assert.ok(!existsSync(path.join(sitio, 'dist/unidades/e1-gama')));
+  });
+});
+
+describe('página de subtema', () => {
+  const ruta = 'unidades/e0-alfa/e0-alfa-primero';
+
+  test('migas y pestañas con la actual marcada', async () => {
+    const html = await pagina(ruta);
+    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › Unidad alfa \(parcial\) › Subtema ficticio completo/);
+    const pestanas = trozo(html, 'aria-label="Subtemas de la unidad"', '</nav>');
+    assert.equal(veces(pestanas, /<a href=/g), 2);
+    assert.equal(veces(pestanas, /aria-current="page"/g), 1);
+    assert.match(pestanas, /e0-alfa-primero" aria-current="page"/);
+  });
+
+  test('Requiere: nada; otro de la unidad; y uno de otra unidad con su nombre', async () => {
+    const requiere = async (r: string) => texto(trozo(await pagina(r), '<div class="requiere"', '<div class="columnas"'));
+    assert.match(await requiere(ruta), /Requiere: ningún subtema previo\./);
+    assert.match(await requiere('unidades/e0-alfa/e0-alfa-segundo'), /Requiere: Subtema ficticio completo Estado: No iniciado/);
+    assert.match(
+      await requiere('unidades/e0-beta/e0-beta-uno'),
+      /Subtema ficticio completo \(unidad Unidad alfa \(parcial\)\) Estado: No iniciado/,
+    );
+    assert.equal(veces(await pagina('unidades/e1-delta/e1-delta-extra'), /data-estado-subtema="(e0-beta-dos|e0-alfa-segundo)"/g), 2);
+  });
+
+  test('BORRADOR si el subtema o su unidad no están revisados', async () => {
+    const encabezado = async (r: string) => trozo(await pagina(r), '<div class="encabezado"', '</div>');
+    assert.match(await encabezado(ruta), /class="borrador"/);
+    // Subtema revisado dentro de una unidad en borrador.
+    assert.match(await encabezado('unidades/e0-alfa/e0-alfa-segundo'), /class="borrador"/);
+    assert.doesNotMatch(await encabezado('unidades/e0-beta/e0-beta-uno'), /class="borrador"/);
+  });
+
+  test('vista provisoria rotulada, con todas las diapositivas y sus explicaciones', async () => {
+    const html = await pagina(ruta);
+    assert.match(texto(html), /Vista provisoria: el visor interactivo llega en M3\./);
+    assert.equal(veces(html, /<article aria-label="Diapositiva \d+ de 11"/g), 11);
+    assert.equal(veces(html, /<div class="explicacion"/g), 9, 'portada y cierre no tienen');
+    assert.match(texto(html), /Explicación ampliada Esta explicación ampliada desarrolla la idea\./);
+    assert.doesNotMatch(texto(html), /Note:/);
+  });
+
+  test('las marcas se muestran como texto; dentro del código quedan literales', async () => {
+    const html = await pagina(ruta);
+    assert.match(texto(html), /Aparece un Término ficticio y también PATH_de_prueba \*literal\* <así>\./);
+    assert.match(texto(html), /Leé Libro ficticio y después Libro ficticio\. Como complemento, Curso ficticio\./);
+    const fuera = html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '');
+    assert.doesNotMatch(fuera, /\{\{/);
+    assert.match(html, /\{\{t:no-es-marca\}\} y \{\{ref:tampoco\}\}/);
+    assert.match(html, /<code>\{\{t:literal\}\}<\/code>/);
+  });
+
+  test('un solo h1, sin colores en línea y sin ids repetidos', async () => {
+    const html = await pagina(ruta);
+    assert.equal(veces(html, /<h1[\s>]/g), 1);
+    assert.doesNotMatch(html, /<(pre|span)[^>]*style=/);
+    const ids = [...html.matchAll(/ id="([^"]*)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  test('todas las consignas, numeradas y con los 5 tipos', async () => {
+    const consignas = trozo(await pagina(ruta), 'id="consignas"', '</section>');
+    assert.match(consignas, /<ol class="consignas"/);
+    assert.deepEqual(
+      [...consignas.matchAll(/<p class="tipo">([^<]+)<\/p>/g)].map((m) => m[1]),
+      ['Predecir', 'Explicar', 'Dibujar', 'Romper y diagnosticar', 'Implementar'],
+    );
+  });
+
+  test('bibliografía: obligatorias primero, parte, motivo y verificación', async () => {
+    const bibliografia = texto(trozo(await pagina(ruta), 'aria-labelledby="bibliografia"', '</section>'));
+    const orden = ['Curso ficticio', 'Recurso completo', 'Capítulo ficticio 1'].map((s) => bibliografia.indexOf(s));
+    assert.deepEqual(orden, [...orden].sort((a, b) => a - b));
+    assert.match(bibliografia, /Obligatoria Curso ficticio Clase ficticia 3 Por qué leerla acá: .* Verificación del recurso: Parcial\. Parte verificada\./);
+    assert.match(bibliografia, /Verificación del recurso: Verificado\. Parte sin verificar\./);
+  });
+
+  test('selector con 3 opciones, oculto hasta que corra el script', async () => {
+    const estado = trozo(await pagina(ruta), 'data-selector-subtema="e0-alfa-primero"', '</section>');
+    assert.match(estado, /<fieldset hidden/);
+    assert.deepEqual(
+      [...estado.matchAll(/type="radio" name="estado-del-subtema" value="([^"]+)"/g)].map((m) => m[1]),
+      ['no-iniciado', 'en-estudio', 'completado'],
+    );
+    assert.match(texto(estado), /No iniciado/);
+  });
+});
+
+describe('enlaces que M1 dejó sin destino', () => {
+  test('la etapa enlaza sus unidades parciales y escritas, no las planificadas', async () => {
+    const unidades = trozo(await pagina('etapas/e1'), 'aria-labelledby="unidades"', '</section>');
+    assert.match(unidades, /href="\/unidades\/e1-delta"/);
+    assert.doesNotMatch(unidades, /href="\/unidades\/e1-gama/);
+    assert.match(texto(unidades), /Unidad gama \(planificada\) Próximamente/);
+  });
+
+  test('"Usado en" enlaza a cada subtema', async () => {
+    const ficha = trozo(await pagina('bibliografia'), 'data-ficha="libro-ficticio"', '</article>');
+    for (const id of ['e0-alfa/e0-alfa-primero', 'e0-alfa/e0-alfa-segundo', 'e0-beta/e0-beta-uno', 'e1-delta/e1-delta-extra']) {
+      assert.match(ficha, new RegExp(`href="/unidades/${id}"`));
+    }
+  });
+
+  test('el Roadmap cuenta los subtemas obligatorios', async () => {
+    const roadmap = texto(await pagina('roadmap'));
+    assert.match(roadmap, /0 de 9 subtemas/);
+    assert.match(roadmap, /E1 .*Sin contenido aún/);
+  });
+});

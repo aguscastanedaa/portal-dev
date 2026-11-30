@@ -1,0 +1,147 @@
+# DATOS FICTICIOS
+unidad: e1-delta
+preguntas:
+  - id: q1
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 1
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 1.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q2
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 2
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 2.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q3
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 3
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación ficticia 3.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q4
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 4
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 4.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q5
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 5
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 5.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q6
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 6
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación ficticia 6.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q7
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 7
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 7.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q8
+    subtema: e1-delta-extra
+    enunciado: Pregunta ficticia número 8
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 8.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.

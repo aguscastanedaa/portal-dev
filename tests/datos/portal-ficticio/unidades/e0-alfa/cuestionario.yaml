@@ -1,0 +1,39 @@
+# DATOS FICTICIOS
+unidad: e0-alfa
+preguntas:
+  - id: q1
+    subtema: e0-alfa-primero
+    enunciado: Pregunta ficticia número 1
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 1.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q2
+    subtema: e0-alfa-segundo
+    enunciado: Pregunta ficticia número 2
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 2.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.

@@ -30,3 +30,5 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 | `npm run check:links` | Comprueba los enlaces del contenido (manual, solo avisa; usa internet) |
 | `npm run check:site` | Después de `build`: páginas esperadas, enlaces internos y nada cargado de internet |
 | `npm run check:contrast` | Contraste de los colores |
+| `npm run demo` | Copia temporal con datos ficticios, en el puerto 4330 |
+| `npm run demo:borrar` | Borra esa copia (no la borres a mano) |

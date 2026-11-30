@@ -17,6 +17,8 @@
     "check:links": "node scripts/comprobar-enlaces.ts",
     "check:contrast": "node scripts/comprobar-contraste.ts",
     "check:site": "node scripts/comprobar-sitio.ts",
+    "demo": "node scripts/demo.ts",
+    "demo:borrar": "node scripts/demo.ts --borrar",
     "astro": "astro"
   },
   "dependencies": {
