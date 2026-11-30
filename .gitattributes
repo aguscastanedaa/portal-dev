@@ -1,0 +1,13 @@
+# Todos los archivos de texto se guardan y se extraen con LF, también en Windows.
+* text=auto eol=lf
+
+# Binarios: git no los convierte.
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
