@@ -17,6 +17,7 @@ export const CONTENIDOS_DE_UNIDAD = ['planificada', 'parcial', 'escrita'] as con
 export const TIPOS_DE_PARTE = ['capitulo', 'seccion', 'paginas', 'minutos', 'clase', 'completo'] as const;
 export const TIPOS_DE_CONSIGNA = ['explicar', 'dibujar', 'predecir', 'romper', 'implementar'] as const;
 export const TIPOS_DE_RECURSO = ['libro', 'curso', 'documentacion', 'video', 'rfc', 'repositorio'] as const;
+export const IDIOMAS = ['es', 'en'] as const;
 export const COSTOS = ['gratis', 'pago', 'mixto'] as const;
 export const ESTADOS_DE_VERIFICACION = ['verificado', 'parcial', 'no-verificado'] as const;
 export const TIPOS_DE_PREGUNTA = ['razonamiento', 'recuerdo'] as const;
@@ -120,6 +121,8 @@ export const esquemaRecurso = z.strictObject({
   autor: texto,
   tipo: z.enum(TIPOS_DE_RECURSO),
   url: z.url({ protocol: /^https?$/ }),
+  /** Idioma del sitio de la fuente, si se comprobó; se muestra junto al enlace. */
+  idioma: z.enum(IDIOMAS).optional(),
   costo: z.enum(COSTOS),
   licencia: texto.optional(),
   /** Texto libre; si no se comprobó, `no-verificado`. */

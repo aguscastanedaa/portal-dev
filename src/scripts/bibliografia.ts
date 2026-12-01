@@ -83,3 +83,7 @@ window.addEventListener('popstate', () => mostrarFicha(idDeLaDireccion()));
 
 uno('[data-filtros]').hidden = false;
 mostrarFicha(idDeLaDireccion());
+
+// Si se llegó con ?recurso=id y la ficha queda debajo de la lista (pantallas angostas), se lleva a la vista.
+const abierta = fichas.find((f) => !f.hidden);
+if (abierta && abierta.getBoundingClientRect().top > window.innerHeight * 0.6) abierta.scrollIntoView({ block: 'start' });

@@ -6,6 +6,7 @@
  */
 import Base from '../layouts/Base.astro';
 import { leerContenido, leerGlosario, leerMaterial } from '../lib/sitio/contenido.ts';
+import { enlaceAFuente } from '../lib/sitio/fuentes.ts';
 import { crearNombrador, rutaDeSubtema, rutaDeUnidad } from '../lib/sitio/lectura.ts';
 import { fragmentoAHtml } from '../lib/sitio/markdown.ts';
 
@@ -25,7 +26,11 @@ const terminos = await Promise.all(
       definicionHtml: await fragmentoAHtml(t.definicion, nombrar, opciones('d')),
       ejemploHtml: await fragmentoAHtml(t.ejemplo, nombrar, opciones('e')),
       vease: t.vease.map((id) => ({ id, nombre: material.terminos.get(id) ?? id })),
-      fuentes: t.fuentes.map((id) => ({ id, titulo: material.titulosDeRecursos.get(id) ?? id })),
+      fuentes: t.fuentes.map((id) => ({
+        id,
+        titulo: material.titulosDeRecursos.get(id) ?? id,
+        original: material.recursos.get(id) ? enlaceAFuente({ url: material.recursos.get(id)!.url, titulo: material.titulosDeRecursos.get(id)!, idioma: material.recursos.get(id)!.idioma }) : '',
+      })),
       enUnidades: [...abiertas.values()].filter((u) => u.terminos?.includes(t.id)),
       enSubtemas: subtemas
         .map((s) => s.data)
@@ -79,7 +84,7 @@ const terminos = await Promise.all(
                 {t.fuentes.map((f, i) => (
                   <>
                     {i > 0 && ', '}
-                    <a href={`/bibliografia?recurso=${f.id}`}>{f.titulo}</a>
+                    <a href={`/bibliografia?recurso=${f.id}`}>{f.titulo}</a> <span set:html={f.original} />
                   </>
                 ))}
               </p>

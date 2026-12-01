@@ -11,6 +11,7 @@ import {
   NOMBRE_DE_VERIFICACION,
   usosDeRecursos,
 } from '../lib/sitio/bibliografia.ts';
+import { enlaceAFuente } from '../lib/sitio/fuentes.ts';
 import { leerContenido } from '../lib/sitio/contenido.ts';
 
 // Se muestra el orden del archivo: Astro devuelve las colecciones ordenadas por id.
@@ -44,7 +45,7 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
       <ul class="lista">
         {recursos.map((r) => (
           <li data-filtro-de-tipo={FILTRO_DE_TIPO[r.tipo]}>
-            <a href={`/bibliografia?recurso=${r.id}#ficha-${r.id}`} data-abrir={r.id}>
+            <a class="fila" href={`/bibliografia?recurso=${r.id}#ficha-${r.id}`} data-abrir={r.id}>
               <span class="titulo">{r.titulo}</span>
               <span class="secundario-texto">{autorDe(r.autor)}</span>
               <span class="secundario-texto">{NOMBRE_DE_TIPO[r.tipo]}</span>
@@ -53,6 +54,7 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
                 {NOMBRE_DE_VERIFICACION[r.estadoVerificacion]}
               </span>
             </a>
+            <span class="abrir-fuente" set:html={enlaceAFuente({ url: r.url, titulo: r.titulo, idioma: r.idioma })} />
           </li>
         ))}
       </ul>
@@ -127,8 +129,15 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
     border-top: 1px solid var(--borde);
   }
 
-  .lista a {
+  .lista li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .lista a.fila {
     display: grid;
+    flex: 1 1 24rem;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 6.75rem 6.5rem;
     align-items: center;
     gap: 0.75rem;
@@ -139,16 +148,16 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
     text-decoration: none;
   }
 
-  .lista a:hover .titulo {
+  .lista a.fila:hover .titulo {
     color: var(--acento);
     text-decoration: underline;
   }
 
-  .lista a:focus-visible {
+  .lista a.fila:focus-visible {
     outline-offset: -3px;
   }
 
-  .lista a[aria-current] {
+  .lista a.fila[aria-current] {
     background: var(--acento-suave);
     box-shadow: inset 4px 0 0 var(--acento);
   }
@@ -171,9 +180,19 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
     color: var(--advertencia);
   }
 
+  .abrir-fuente {
+    flex: none;
+    padding: 0 1rem;
+  }
+
   @media (max-width: 40rem) {
-    .lista a {
+    .lista a.fila {
       grid-template-columns: 1fr 1fr;
+    }
+
+    .abrir-fuente {
+      flex-basis: 100%;
+      padding: 0 1rem 0.5rem;
     }
 
     .lista .titulo {

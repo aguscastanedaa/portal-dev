@@ -122,10 +122,12 @@ describe('detalle de unidad', () => {
 
   test('todas las referencias, obligatorias primero, con su parte exacta', async () => {
     const referencias = texto(trozo(tarjeta(await pagina('unidades/e0-alfa'), 'e0-alfa-primero'), '<ul class="referencias"', '</ul>'));
+    const sinFuentes = referencias.replace(/ Abrir la fuente[^.]*. Se abre en una pestaña nueva./g, '');
     assert.equal(
-      referencias.replace(/^<ul class="referencias" ?>? ?/, ''),
+      sinFuentes.replace(/^<ul class="referencias" ?>? ?/, ''),
       'Obligatoria Curso ficticio · Clase ficticia 3 Obligatoria Libro ficticio · Recurso completo Opcional Libro ficticio · Capítulo ficticio 1',
     );
+    assert.equal((referencias.match(/Abrir la fuente/g) ?? []).length, 3, 'una fuente por referencia');
   });
 
   test('solo la primera consigna, con su tipo, y "Ver todas"', async () => {
@@ -280,7 +282,7 @@ describe('página de subtema', () => {
     const bibliografia = texto(trozo(await pagina(ruta), 'aria-labelledby="bibliografia"', '</section>'));
     const orden = ['Curso ficticio', 'Recurso completo', 'Capítulo ficticio 1'].map((s) => bibliografia.indexOf(s));
     assert.deepEqual(orden, [...orden].sort((a, b) => a - b));
-    assert.match(bibliografia, /Obligatoria Curso ficticio Clase ficticia 3 Por qué leerla acá: .* Verificación del recurso: Parcial\. Parte verificada\./);
+    assert.match(bibliografia, /Obligatoria Curso ficticio Clase ficticia 3 .*Por qué leerla acá: .* Verificación del recurso: Parcial\. Parte verificada\./);
     assert.match(bibliografia, /Verificación del recurso: Verificado\. Parte sin verificar\./);
   });
 
@@ -531,5 +533,61 @@ describe('menú del celular (M5)', () => {
   test('la navegación viene antes del contenido en el orden del documento (sin JavaScript queda como lista arriba)', async () => {
     const html = await pagina('roadmap');
     assert.ok(html.indexOf('<nav aria-label="Principal">') < html.indexOf('id="contenido"'));
+  });
+});
+
+describe('enlaces a las fuentes originales (M5.1)', () => {
+  const abrir = (html: string, url: string) => {
+    const hallados = [...html.matchAll(/<a class="fuente"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => m[1] === url);
+    return hallados.map((m) => texto(m[0]));
+  };
+
+  test('cada fila de Bibliografía tiene su enlace al sitio original, aparte del que abre la ficha', async () => {
+    const html = await pagina('bibliografia');
+    const filas = [...html.matchAll(/<li data-filtro-de-tipo[\s\S]*?<\/li>/g)].map((m) => m[0]);
+    assert.equal(filas.length, 3);
+    for (const fila of filas) {
+      assert.equal((fila.match(/<a /g) ?? []).length, 2, 'un enlace a la ficha y uno a la fuente, sin anidar');
+      assert.match(fila, /target="_blank" rel="noopener noreferrer"/);
+    }
+    assert.match(filas[0]!, /href="https:\/\/example\.com\/libro-ficticio"/);
+    assert.match(texto(filas[0]!), /Abrir la fuente \(en inglés\) de «Libro ficticio»\. Se abre en una pestaña nueva\./);
+    assert.match(texto(filas[1]!), /Abrir la fuente de «Curso ficticio»\. Se abre en una pestaña nueva\./, 'en español no se aclara el idioma');
+  });
+
+  test('la ficha muestra el enlace bien visible, el idioma y las partes que citan los subtemas', async () => {
+    const ficha = trozo(await pagina('bibliografia'), 'data-ficha="libro-ficticio"', '</article>');
+    assert.match(ficha, /<p class="fuente-principal"><a class="fuente boton-fuente" href="https:\/\/example\.com\/libro-ficticio"/);
+    assert.match(texto(ficha), /Abrir la fuente original \(en inglés\)/);
+    assert.match(texto(ficha), /Idioma del sitio Inglés/);
+    assert.match(texto(ficha), /Partes citadas por los subtemas/);
+    assert.match(texto(ficha), /Capítulo ficticio 1/);
+  });
+
+  test('en el subtema, la lista de bibliografía y las referencias de la presentación llevan a la fuente', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-primero');
+    assert.ok(abrir(html, 'https://example.com/libro-ficticio').length >= 1);
+    const lado = trozo(html, 'aria-labelledby="bibliografia"', '</section>');
+    assert.match(lado, /class="abrir-fuente"/);
+    assert.match(lado, /href="\/bibliografia\?recurso=libro-ficticio"/, 'sigue el enlace a la ficha del portal');
+  });
+
+  test('{{ref:id}} mantiene el enlace al detalle y agrega "Abrir la fuente" al lado', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-primero');
+    assert.match(html, /<a class="referencia" href="\/bibliografia\?recurso=[^"]+">[^<]*<\/a> <a class="fuente" href="https:\/\/example\.com\//);
+  });
+
+  test('en el glosario, las fuentes de un término tienen enlace a la ficha y al sitio original', async () => {
+    const arbol = trozo(await pagina('glosario'), 'id="ficticio-con-alias-y-fuente"', '</li>\n');
+    assert.match(arbol, /href="\/bibliografia\?recurso=libro-ficticio"/);
+    assert.match(arbol, /<a class="fuente" href="https:\/\/example\.com\/libro-ficticio"/);
+  });
+
+  test('los enlaces externos del sitio llevan rel seguro y no hay cargas externas', async () => {
+    for (const ruta of ['bibliografia', 'glosario', 'unidades/e0-alfa/e0-alfa-primero', 'unidades/e0-alfa']) {
+      const crudo = await readFile(path.join(sitio, 'dist', ruta, 'index.html'), 'utf8');
+      for (const m of crudo.matchAll(/<a [^>]*target="_blank"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, ruta);
+      assert.doesNotMatch(crudo, /<(script|link|img)\b[^>]*(src|href)="https?:/, ruta);
+    }
   });
 });

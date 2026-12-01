@@ -5,6 +5,7 @@
 import type { Referencia } from '../contenido/esquemas.ts';
 import type { TipoDeMarca } from '../contenido/presentacion.ts';
 import { claveDeReferencia } from '../contenido/referencias.ts';
+import type { Fuente } from './fuentes.ts';
 
 export const rutaDeUnidad = (unidad: string) => `/unidades/${unidad}`;
 export const rutaDeSubtema = (unidad: string, subtema: string) => `${rutaDeUnidad(unidad)}/${subtema}`;
@@ -34,6 +35,8 @@ export interface Cita {
   recurso: string;
   /** Título del recurso y parte citada. */
   texto: string;
+  /** Sitio original, para "Abrir la fuente". */
+  fuente?: Fuente;
 }
 
 type ReferenciaCitable = Pick<Referencia, 'id' | 'recurso' | 'parteTipo' | 'parte'>;
@@ -43,11 +46,17 @@ export function buscarCita(
   clave: string,
   recursos: ReadonlyMap<string, string>,
   referencias: ReferenciaCitable[],
+  fuentes?: ReadonlyMap<string, Omit<Fuente, 'titulo'>>,
 ): Cita | undefined {
   const referencia = referencias.find((r) => claveDeReferencia(r) === clave);
   const titulo = referencia && recursos.get(referencia.recurso);
   if (!referencia || titulo === undefined) return undefined;
-  return { recurso: referencia.recurso, texto: `${titulo} · ${textoDeParte(referencia)}` };
+  const datos = fuentes?.get(referencia.recurso);
+  return {
+    recurso: referencia.recurso,
+    texto: `${titulo} · ${textoDeParte(referencia)}`,
+    ...(datos ? { fuente: { ...datos, titulo } } : {}),
+  };
 }
 
 /**

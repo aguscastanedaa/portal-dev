@@ -47,6 +47,8 @@ export async function leerMaterial() {
     presentaciones: new Map(presentaciones.map((p) => [p.id, p.body ?? ''])),
     recursos: new Map(recursos.map((r) => [r.data.id, r.data])),
     titulosDeRecursos: new Map(recursos.map((r) => [r.data.id, r.data.titulo])),
+    /** Sitio original de cada recurso, por id. */
+    fuentes: new Map(recursos.map((r) => [r.data.id, { url: r.data.url, idioma: r.data.idioma }])),
     terminos: new Map(glosario.map((t) => [t.data.id, t.data.termino])),
     definiciones: new Map(glosario.map((t) => [t.data.id, t.data.definicion])),
   };

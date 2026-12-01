@@ -19,6 +19,7 @@ import {
   subtemaEsBorrador,
   textoDeParte,
 } from '../../../lib/sitio/lectura.ts';
+import { enlaceAFuente } from '../../../lib/sitio/fuentes.ts';
 import { fragmentoConMarcas, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
 
 export async function getStaticPaths() {
@@ -61,7 +62,7 @@ const requisitos = subtema.requiere.map((id) => {
 const resolutor = {
   origen: `Subtema "${subtema.id}"`,
   termino: (id: string) => material.terminos.get(id),
-  referencia: (clave: string) => buscarCita(clave, material.titulosDeRecursos, subtema.referencias),
+  referencia: (clave: string) => buscarCita(clave, material.titulosDeRecursos, subtema.referencias, material.fuentes),
 };
 const { diapositivas, terminos: enDiapositivas } = await prepararDiapositivas(
   material.presentaciones.get(subtema.id) ?? '',
@@ -177,6 +178,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
               <p class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'}</p>
               <p class="recurso"><a href={`/bibliografia?recurso=${r.recurso}`}>{r.datos.titulo}</a></p>
               <p>{textoDeParte(r)}</p>
+              <p class="abrir-fuente" set:html={enlaceAFuente({ url: r.datos.url, titulo: r.datos.titulo, idioma: r.datos.idioma })} />
               <p class="secundario-texto"><strong>Por qué leerla acá:</strong> {r.motivo}</p>
               <p class={`verificacion ${r.datos.estadoVerificacion}`}>
                 Verificación del recurso: {NOMBRE_DE_VERIFICACION[r.datos.estadoVerificacion]}.

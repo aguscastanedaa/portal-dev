@@ -236,7 +236,12 @@ export function problemasDeAccesibilidad({ textos }: Sitio): ProblemaDeAccesibil
       const imagen = /<img\b[^>]*\balt="([^"]*)"/i.exec(contenido!)?.[1] ?? '';
       const nombre = (a.get('aria-label') ?? sinEtiquetas(contenido!)) || imagen;
       if (nombre === '') falla(`enlace sin nombre accesible: href="${a.get('href')}"`);
-      else if (NOMBRES_VAGOS.has(nombre.toLowerCase().replace(/[.:!¡¿?]+$/g, ''))) falla(`enlace con nombre poco claro "${nombre}": href="${a.get('href')}"`);
+      else if (a.get('target') === '_blank') {
+        const rel = (a.get('rel') ?? '').split(/\s+/);
+        if (!rel.includes('noopener') || !rel.includes('noreferrer')) falla(`enlace que abre otra pestaña sin rel="noopener noreferrer": href="${a.get('href')}"`);
+        if (!/pesta[ñn]a nueva/i.test(nombre)) falla(`enlace externo cuyo nombre no avisa que se abre en una pestaña nueva: "${nombre}"`);
+      }
+      if (nombre !== '' && NOMBRES_VAGOS.has(nombre.toLowerCase().replace(/[.:!¡¿?]+$/g, ''))) falla(`enlace con nombre poco claro "${nombre}": href="${a.get('href')}"`);
     }
 
     for (const [, abre, contenido] of marcado.matchAll(/<button\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/button>/gi)) {

@@ -42,11 +42,31 @@ describe('"Usado en"', () => {
       unidades,
     );
     assert.deepEqual(usos.get('libro'), [
-      { subtema: 'Uno', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-uno' },
-      { subtema: 'Dos', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-dos' },
+      { subtema: 'Uno', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-uno', partes: ['Recurso completo', 'Recurso completo'] },
+      { subtema: 'Dos', unidad: 'Unidad A', etapa: 'e0', ruta: '/unidades/e0-a/e0-a-dos', partes: ['Recurso completo'] },
     ]);
     assert.equal(usos.get('curso')?.length, 1);
     assert.equal(usos.get('nadie'), undefined);
+  });
+
+  test('cada uso trae las partes que cita ese subtema', () => {
+    const usos = usosDeRecursos(
+      [
+        {
+          id: 'e0-a-uno',
+          titulo: 'Uno',
+          unidad: 'e0-a',
+          referencias: [
+            { recurso: 'libro', parteTipo: 'capitulo', parte: 'Capítulo 2' },
+            { recurso: 'libro', parteTipo: 'seccion', parte: 'Sección 3.1' },
+            { recurso: 'curso', parteTipo: 'completo' },
+          ],
+        },
+      ],
+      unidades,
+    );
+    assert.deepEqual(usos.get('libro')![0]!.partes, ['Capítulo 2', 'Sección 3.1']);
+    assert.deepEqual(usos.get('curso')![0]!.partes, ['Recurso completo']);
   });
 
   test('un subtema de una unidad planificada figura sin enlace', () => {

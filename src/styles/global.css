@@ -710,3 +710,50 @@ button:disabled {
     transition: none !important;
   }
 }
+
+/* ---------- Enlaces al sitio original de una fuente (especificación v1.1.4) ---------- */
+
+/* El ícono y el subrayado avisan que es un enlace externo; no depende del color. */
+a.fuente {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.875em;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+a.fuente .icono-externo {
+  flex: none;
+}
+
+a.fuente:hover .fuente-texto {
+  text-decoration-thickness: 2px;
+}
+
+/* En la ficha, el enlace es un botón claro y grande. */
+a.boton-fuente {
+  min-height: var(--alto-control);
+  padding: 0 1rem;
+  border: 1px solid var(--acento);
+  border-radius: var(--radio-boton);
+  background: var(--acento);
+  color: var(--fondo-tarjeta);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+a.boton-fuente .fuente-texto {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.abrir-fuente {
+  margin: 0.25rem 0 0;
+}
+
+/* Solos en su línea (no dentro de un párrafo) miden al menos 44 px. */
+.abrir-fuente a.fuente {
+  min-height: var(--alto-control);
+}

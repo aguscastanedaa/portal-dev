@@ -8,6 +8,7 @@ import { analizarPresentacion, reemplazarMarcas } from '../../../lib/contenido/p
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA, rotuloDeUnidad } from '../../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../../lib/progreso/tipos.ts';
 import { leerContenido, leerCuestionarios, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import { enlaceAFuente } from '../../../lib/sitio/fuentes.ts';
 import {
   crearNombrador,
   NOMBRE_DE_CONSIGNA,
@@ -121,6 +122,7 @@ const tarjetas = await Promise.all(
                   <strong class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'}</strong>
                   <a href={`/bibliografia?recurso=${r.recurso}`}>{material.titulosDeRecursos.get(r.recurso)}</a>
                   <span>· {textoDeParte(r)}</span>
+                  <span set:html={enlaceAFuente({ url: material.recursos.get(r.recurso)!.url, titulo: material.titulosDeRecursos.get(r.recurso)!, idioma: material.recursos.get(r.recurso)!.idioma })} />
                 </li>
               ))}
             </ul>

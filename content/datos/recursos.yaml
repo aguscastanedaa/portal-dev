@@ -2,6 +2,9 @@
 # (verificación del 2026-11-28, alcance E0 y E1). Donde ese documento repite una
 # sección (5 a 8) se usan los datos del segundo bloque.
 #
+# idioma: "es" o "en", el del sitio de la fuente. Se comprobó el atributo lang de la
+# página o su título (2026-12-01). Opcional: sin él no se muestra aviso de idioma.
+#
 # estadoVerificacion: "no-verificado" si no se pudo ver la página oficial (no se
 # puede citar); "parcial" si la ficha tiene algo marcado [no verificado];
 # "verificado" en caso contrario.
@@ -11,6 +14,7 @@
   autor: Anish, Jon y Jose (MIT)
   tipo: curso
   url: https://missing.csail.mit.edu/
+  idioma: en
   costo: gratis
   licencia: CC BY-NC-SA
   nivel: no-verificado
@@ -44,6 +48,7 @@
   autor: Scott Chacon y Ben Straub
   tipo: libro
   url: https://git-scm.com/book/en/v2
+  idioma: en
   costo: gratis
   licencia: CC BY-NC-SA 3.0
   nivel: no-verificado
@@ -64,6 +69,7 @@
   autor: MDN Web Docs
   tipo: documentacion
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+  idioma: en
   costo: gratis
   nivel: no-verificado
   cubre:
@@ -87,6 +93,7 @@
   autor: Hussein Nasser
   tipo: curso
   url: https://www.udemy.com/course/fundamentals-of-networking-for-effective-backend-design
+  idioma: en
   costo: pago
   nivel: no-verificado
   cubre:
@@ -113,6 +120,7 @@
   autor: William Shotts
   tipo: libro
   url: https://linuxcommand.sourceforge.io/tlcl.php
+  idioma: en
   costo: gratis
   licencia: CC BY-NC-ND 3.0 US
   nivel: Pensado para usuarios nuevos de la línea de comandos; O'Reilly lo clasifica como principiante
@@ -142,6 +150,7 @@
   autor: Ilya Grigorik
   tipo: libro
   url: https://hpbn.co
+  idioma: en
   costo: gratis
   licencia: CC BY-NC-ND 4.0
   nivel: "O'Reilly lo clasifica como intermedio-avanzado: hay que leerlo con ayuda"
@@ -167,6 +176,7 @@
   autor: IETF
   tipo: rfc
   url: https://www.rfc-editor.org/rfc/rfc9110.html
+  idioma: en
   costo: gratis
   nivel: Documento normativo, no didáctico
   cubre:
@@ -193,6 +203,7 @@
   autor: Cloudflare
   tipo: documentacion
   url: https://cloudflare.com/learning/dns
+  idioma: en
   costo: gratis
   nivel: Introductorio
   cubre:
@@ -214,6 +225,7 @@
   autor: Olivier Bonaventure (UCLouvain)
   tipo: libro
   url: https://beta.computer-networking.info/syllabus/default/index.html
+  idioma: en
   costo: gratis
   licencia: CC BY
   nivel: Texto universitario, de introducción a nivel intermedio
@@ -246,6 +258,7 @@
   autor: no-verificado
   tipo: documentacion
   url: https://tls13.xargs.org/
+  idioma: en
   costo: gratis
   licencia: MIT (código fuente del proyecto)
   nivel: Avanzado para empezar
@@ -267,6 +280,7 @@
   autor: IETF
   tipo: rfc
   url: https://www.rfc-editor.org/rfc/rfc9114.html
+  idioma: en
   costo: gratis
   nivel: Documento normativo, no didáctico
   cubre:
@@ -287,6 +301,7 @@
   autor: MDN Web Docs
   tipo: documentacion
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
+  idioma: en
   costo: gratis
   nivel: no-verificado
   cubre:

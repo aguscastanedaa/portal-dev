@@ -7,6 +7,7 @@ import {
   NOMBRE_DE_VERIFICACION,
   type Uso,
 } from '../lib/sitio/bibliografia.ts';
+import { enlaceExterno } from '../lib/sitio/fuentes.ts';
 
 interface Props {
   recurso: Recurso;
@@ -25,12 +26,12 @@ const listas = [
   <button type="button" class="secundario" data-cerrar hidden>Cerrar ficha</button>
   <p class="sobretitulo">Ficha del recurso</p>
   <h2 id={`titulo-${r.id}`} tabindex="-1">{r.titulo}</h2>
+  <p class="fuente-principal" set:html={enlaceExterno({ href: r.url, visible: r.idioma === 'en' ? 'Abrir la fuente original (en inglés)' : 'Abrir la fuente original', aclaracion: ` de «${r.titulo}»`, clase: 'fuente boton-fuente' })} />
   <dl>
-    <dt>Enlace</dt>
-    <dd>
-      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.url}</a>
-      <span class="secundario-texto">(se abre en otra pestaña)</span>
-    </dd>
+    <dt>Dirección</dt>
+    <dd class="direccion">{r.url}</dd>
+    <dt>Idioma del sitio</dt>
+    <dd>{r.idioma === 'en' ? 'Inglés' : r.idioma === 'es' ? 'Español' : 'Sin datos'}</dd>
     <dt>Costo</dt>
     <dd>{NOMBRE_DE_COSTO[r.costo]}</dd>
     <dt>Licencia</dt>
@@ -55,9 +56,23 @@ const listas = [
     <dd>
       {r.notas
         ? dividirEnlaces(r.notas).map((t) =>
-            t.enlace ? <a href={t.texto} target="_blank" rel="noopener noreferrer">{t.texto}</a> : t.texto,
+            t.enlace ? <Fragment set:html={enlaceExterno({ href: t.texto, visible: t.texto, clase: 'fuente' })} /> : t.texto,
           )
         : 'Sin notas'}
+    </dd>
+    <dt>Partes citadas por los subtemas</dt>
+    <dd>
+      {usos.length ? (
+        <ul>
+          {usos.map((u) => (
+            <li>
+              {u.ruta ? <a href={u.ruta}>{u.subtema}</a> : u.subtema}: {u.partes.join('; ')}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        'Ningún subtema la cita todavía.'
+      )}
     </dd>
     <dt>Usado en</dt>
     <dd>
@@ -85,6 +100,14 @@ const listas = [
   .ficha button {
     float: right;
     margin: 0 0 0.5rem 0.5rem;
+  }
+
+  .fuente-principal {
+    margin: 0.75rem 0 0;
+  }
+
+  .direccion {
+    color: var(--texto-medio);
   }
 
   .sobretitulo {

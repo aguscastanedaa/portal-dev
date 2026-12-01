@@ -82,3 +82,14 @@ describe('estructura accesible del sitio compilado', () => {
     );
   });
 });
+
+describe('enlaces externos', () => {
+  const externo = (atributos: string, texto: string) => revisar(pagina(`<main><h1>a</h1><a href="https://x.org" target="_blank"${atributos}>${texto}</a></main>`));
+
+  test('abrir otra pestaña exige rel="noopener noreferrer" y avisarlo en el nombre', () => {
+    assert.deepEqual(externo(' rel="noopener noreferrer"', 'Abrir la fuente. Se abre en una pestaña nueva.'), []);
+    assert.ok(externo(' rel="noopener"', 'Abrir. Se abre en una pestaña nueva.').some((p) => /noopener noreferrer/.test(p)));
+    assert.ok(externo('', 'Abrir. Se abre en una pestaña nueva.').some((p) => /noopener noreferrer/.test(p)));
+    assert.ok(externo(' rel="noopener noreferrer"', 'Abrir la fuente').some((p) => /pestaña nueva/.test(p)));
+  });
+});

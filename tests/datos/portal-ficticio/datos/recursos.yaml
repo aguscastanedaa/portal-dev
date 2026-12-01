@@ -4,6 +4,7 @@
   autor: Nadie (dato ficticio)
   tipo: libro
   url: https://example.com/libro-ficticio
+  idioma: en
   costo: gratis
   nivel: no-verificado
   etapas: [e0, e1]
@@ -15,6 +16,7 @@
   autor: Nadie (dato ficticio)
   tipo: curso
   url: https://example.com/curso-ficticio
+  idioma: es
   costo: gratis
   nivel: no-verificado
   etapas: [e0]

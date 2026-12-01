@@ -1,6 +1,6 @@
 /** Lógica de la pantalla Bibliografía (especificación 5.3). Funciones puras. */
-import type { Recurso } from '../contenido/esquemas.ts';
-import { rutaDeSubtema } from './lectura.ts';
+import type { Recurso, Referencia } from '../contenido/esquemas.ts';
+import { rutaDeSubtema, textoDeParte } from './lectura.ts';
 
 export const FILTROS = [
   { id: 'todos', nombre: 'Todos' },
@@ -45,6 +45,8 @@ export interface Uso {
   etapa: string;
   /** Página del subtema, o `null` si su unidad es `planificada` (no tiene). */
   ruta: string | null;
+  /** Las partes que cita ese subtema (texto de lectura), una por referencia. */
+  partes: string[];
 }
 
 /**
@@ -52,7 +54,12 @@ export interface Uso {
  * orden de `unidades` y, dentro de cada una, en el de `subtemas`.
  */
 export function usosDeRecursos(
-  subtemas: { id: string; titulo: string; unidad: string; referencias: { recurso: string }[] }[],
+  subtemas: {
+    id: string;
+    titulo: string;
+    unidad: string;
+    referencias: { recurso: string; parteTipo?: Referencia['parteTipo'] | undefined; parte?: string | undefined }[];
+  }[],
   unidades: { id: string; titulo: string; etapa: string; contenido: string }[],
 ): Map<string, Uso[]> {
   const usos = new Map<string, Uso[]>();
@@ -61,7 +68,10 @@ export function usosDeRecursos(
       const ruta = unidad.contenido === 'planificada' ? null : rutaDeSubtema(unidad.id, subtema.id);
       for (const recurso of new Set(subtema.referencias.map((r) => r.recurso))) {
         const lista = usos.get(recurso) ?? [];
-        lista.push({ subtema: subtema.titulo, unidad: unidad.titulo, etapa: unidad.etapa, ruta });
+        const partes = subtema.referencias
+          .filter((r) => r.recurso === recurso)
+          .map((r) => textoDeParte({ parteTipo: r.parteTipo ?? 'completo', parte: r.parte }));
+        lista.push({ subtema: subtema.titulo, unidad: unidad.titulo, etapa: unidad.etapa, ruta, partes });
         usos.set(recurso, lista);
       }
     }
