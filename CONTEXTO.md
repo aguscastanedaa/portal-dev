@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-01 (M4).
+Última actualización: 2026-12-01 (M5).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) y [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -74,12 +74,14 @@ src/
   content.config.ts      colecciones de Astro
   layouts/Base.astro     barra lateral, avisos y datos para el progreso
   components/            piezas de interfaz
-  pages/                 roadmap, etapas/[id], bibliografia, unidades/…; glosario provisoria
+  pages/                 roadmap, etapas/[id], bibliografia, unidades/…, glosario
   scripts/               TypeScript que corre en el navegador
   styles/global.css      variables de color y estilos comunes
   lib/contenido/         esquemas y lógica pura del contenido
   lib/progreso/          documento, guardado, estados, avance, exportar e importar
   lib/cuestionario/      mezcla, corrección y resultado
+  lib/glosario/          búsqueda del glosario
+  lib/menu/              foco atrapado del menú del celular
   lib/sitio/             ayudas de las páginas
 scripts/
   validar.ts             npm run validate
@@ -134,7 +136,7 @@ npm run typecheck
 npm run build          # valida primero (prebuild)
 npm run preview
 npm run check:links    # manual, usa internet, no falla por enlaces caídos
-npm run check:site     # después de build: páginas, enlaces internos, nada de internet
+npm run check:site     # después de build: páginas, enlaces internos, nada de internet, estructura accesible
 npm run check:contrast # contraste de los colores
 npm run demo           # copia temporal con datos ficticios en http://localhost:4330
 npm run demo:borrar    # borra esa copia
@@ -154,9 +156,9 @@ Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, u
 | `/roadmap`, `/etapas/<id>`, `/bibliografia` | Funcionan (M1) |
 | `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Visor de presentaciones (M3) |
 | `/unidades/<unidad>/cuestionario` | Funciona (M4), para las unidades con preguntas |
-| `/glosario` | Provisoria: lista los términos y sus definiciones (completa en M5) |
+| `/glosario` | Funciona (M5): alfabético, con buscador y `#id` que resalta el término |
 
-El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Se exporta e importa desde el pie de la barra lateral.
+El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Se exporta e importa desde el pie de la barra lateral (en el celular, dentro del menú). Al importar se guarda una copia del progreso anterior (`formacion.progreso.v1.copia`) y "Restaurar copia anterior" vuelve a ella.
 
 `npm run validate` termina con código 1 si hay errores y 0 si solo hay avisos (`$LASTEXITCODE`).
 
@@ -174,11 +176,11 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M3 | Visor, maximizar, términos en el texto | Aprobado |
 | C1, paso 2 | Texto del subtema `e0-terminal-shell-basico` | Aprobado; el usuario lo está leyendo y las correcciones van en otro paso |
 | M4 | Cuestionario, historial, exportar e importar | Hecho; falta la revisión del usuario |
-| M5 | Glosario, celular y accesibilidad | Sin empezar |
+| M5 | Glosario, menú del celular, copia antes de importar y revisión de accesibilidad | Hecho; falta la revisión del usuario. Queda abierta la propuesta de contraste de los botones secundarios (ADR 007, D1) |
 
 ## Qué sigue
 
-1. Revisión de M4.
+1. Revisión de M4 y M5, y respuesta sobre el borde de los botones secundarios (ADR 007, D1).
 2. Correcciones del subtema `e0-terminal-shell-basico` tras la lectura del usuario.
 3. Confirmar en la máquina del usuario Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor. Las diapositivas 3, 4 y 13 lo marcan como no probado: al confirmarlo se quita la marca.
 4. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0.

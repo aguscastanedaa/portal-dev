@@ -28,7 +28,7 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 | `npm test` | Pruebas automáticas |
 | `npm run typecheck` | Revisa los tipos |
 | `npm run check:links` | Comprueba los enlaces del contenido (manual, solo avisa; usa internet) |
-| `npm run check:site` | Después de `build`: páginas esperadas, enlaces internos y nada cargado de internet |
+| `npm run check:site` | Después de `build`: páginas esperadas, enlaces internos, nada cargado de internet y estructura accesible (idioma, un h1, encabezados, nombres) |
 | `npm run check:contrast` | Contraste de los colores |
 | `npm run demo` | Copia temporal con datos ficticios, en el puerto 4330 |
 | `npm run demo:borrar` | Borra esa copia (no la borres a mano) |
@@ -50,4 +50,11 @@ Con datos ficticios (11 preguntas): `npm run demo` y abrir <http://localhost:433
 Se guarda en este navegador y para esta dirección: otro navegador u otro puerto no lo ven, y borrar los datos del sitio lo borra. Al pie de la barra lateral:
 
 - **Exportar progreso** descarga un archivo `.json`. Conviene hacerlo seguido y guardarlo fuera del navegador.
-- **Importar progreso** carga uno de esos archivos y **reemplaza** el progreso actual, después de validarlo y de pedirte confirmación.
+- **Importar progreso** carga uno de esos archivos y **reemplaza** el progreso actual, después de validarlo y de pedirte confirmación. Antes guarda **una copia** del progreso que tenías.
+- **Restaurar copia anterior** (aparece cuando hay una copia) vuelve a esa copia, con confirmación. No la borra: solo la reemplaza la próxima importación.
+
+En pantallas de hasta 768 px estos botones, la navegación y el avance están dentro del botón **Menú**.
+
+## Glosario
+
+`/glosario` lista todos los términos en orden alfabético, con definición, ejemplo, "véase también", fuentes y dónde aparece. El buscador filtra mientras escribís (sin distinguir tildes ni mayúsculas) y anuncia cuántos términos coinciden. `/glosario#id` lleva a un término y lo resalta. Sin JavaScript se ve la lista completa.
