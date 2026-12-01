@@ -32,6 +32,7 @@ try {
     etapas: contenido.etapas.map((e) => e.datos.id),
     unidades: contenido.unidades.map((u) => u.datos),
     subtemas: contenido.subtemas.map((s) => s.datos),
+    cuestionarios: contenido.cuestionarios.filter((c) => c.datos.preguntas.length > 0).map((c) => c.datos.unidad),
   };
 
   const esperadas = paginasEsperadas(estructura);
@@ -48,11 +49,12 @@ try {
   ];
   const [etapas, deEtapas] = contar(/^etapas\//);
   const [unidades, deUnidades] = contar(/^unidades\/[^/]+\/index\.html$/);
-  const [subtemas, deSubtemas] = contar(/^unidades\/[^/]+\/[^/]+\/index\.html$/);
+  const [subtemas, deSubtemas] = contar(/^unidades\/[^/]+\/(?!cuestionario\/)[^/]+\/index\.html$/);
+  const [cuestionarios, deCuestionarios] = contar(/^unidades\/[^/]+\/cuestionario\/index\.html$/);
   const paginas = [...sitio.textos.keys()].filter((r) => r.endsWith('.html')).length;
 
   console.log(
-    `Páginas HTML en dist/: ${paginas}. De etapa: ${etapas} de ${deEtapas}; de unidad: ${unidades} de ${deUnidades}; de subtema: ${subtemas} de ${deSubtemas}.`,
+    `Páginas HTML en dist/: ${paginas}. De etapa: ${etapas} de ${deEtapas}; de unidad: ${unidades} de ${deUnidades}; de subtema: ${subtemas} de ${deSubtemas}; de cuestionario: ${cuestionarios} de ${deCuestionarios}.`,
   );
   for (const pagina of faltantes) console.log(`ERROR falta la página ${pagina}`);
   for (const pagina of sobrantes) console.log(`ERROR página que no debería existir: ${pagina}`);

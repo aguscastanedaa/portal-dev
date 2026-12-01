@@ -29,6 +29,12 @@ let memoria: ReturnType<typeof cargar> | undefined;
 /** En el build se lee una sola vez; en `dev` se relee para ver los cambios. */
 export const leerContenido = () => (import.meta.env.PROD ? (memoria ??= cargar()) : cargar());
 
+/** Las preguntas de cada unidad que tiene alguna, por id de unidad. */
+export async function leerCuestionarios() {
+  const cuestionarios = await getCollection('cuestionarios');
+  return new Map(cuestionarios.filter((c) => c.data.preguntas.length > 0).map((c) => [c.id, c.data.preguntas]));
+}
+
 /** Lo que además necesitan las páginas de unidad y de subtema. */
 export async function leerMaterial() {
   const [presentaciones, recursos, glosario] = await Promise.all([

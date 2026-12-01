@@ -8,11 +8,12 @@ import Visor from '../../../components/Visor.astro';
 import Base from '../../../layouts/Base.astro';
 import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../../../lib/progreso/textos.ts';
 import { NOMBRE_DE_VERIFICACION } from '../../../lib/sitio/bibliografia.ts';
-import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import { leerContenido, leerCuestionarios, leerMaterial } from '../../../lib/sitio/contenido.ts';
 import {
   buscarCita,
   NOMBRE_DE_CONSIGNA,
   ordenarReferencias,
+  rutaDeCuestionario,
   rutaDeSubtema,
   rutaDeUnidad,
   subtemaEsBorrador,
@@ -42,6 +43,8 @@ const material = await leerMaterial();
 
 const unidad = unidades.find((u) => u.data.id === subtema.unidad)!.data;
 const hermanos = subtemas.filter((s) => s.data.unidad === unidad.id).map((s) => s.data);
+const preguntas = (await leerCuestionarios()).get(unidad.id) ?? [];
+const propias = preguntas.filter((p) => p.subtema === subtema.id).length;
 
 /** Los subtemas previos; sin enlace si su unidad todavía no tiene páginas. */
 const requisitos = subtema.requiere.map((id) => {
@@ -150,6 +153,17 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
           ))}
         </ol>
       </section>
+
+      {preguntas.length > 0 && (
+        <section class="tarjeta" aria-labelledby="titulo-cuestionario">
+          <h2 id="titulo-cuestionario">Cuestionario</h2>
+          <p class="secundario-texto ayuda">
+            Es de toda la unidad: {preguntas.length} {preguntas.length === 1 ? 'pregunta' : 'preguntas'},
+            {' '}{propias} de este subtema. Solo repaso.
+          </p>
+          <a class="boton" href={`${rutaDeCuestionario(unidad.id)}?desde=${subtema.id}`}>Ir al cuestionario</a>
+        </section>
+      )}
 
       <SelectorDeEstado subtema={subtema.id} copia="final" titulo="Estado del subtema" />
     </div>

@@ -78,18 +78,21 @@ const estructura: Estructura = {
     { id: 'e0-a-dos', unidad: 'e0-a' },
     { id: 'e0-p-x', unidad: 'e0-p' },
   ],
+  // La planificada también tiene archivo, y no le corresponde página.
+  cuestionarios: ['e0-a', 'e0-p'],
 };
 
 describe('páginas de unidades y subtemas', () => {
-  test('esperadas: fijas, etapas, unidades abiertas y sus subtemas', () => {
+  test('esperadas: fijas, etapas, unidades abiertas, sus subtemas y su cuestionario', () => {
     const paginas = paginasEsperadas(estructura);
-    assert.equal(paginas.length, 5 + 2 + 1 + 2);
+    assert.equal(paginas.length, 5 + 2 + 1 + 2 + 1);
+    assert.ok(paginas.includes('unidades/e0-a/cuestionario/index.html'));
     assert.ok(paginas.includes('unidades/e0-a/e0-a-dos/index.html'));
     assert.ok(!paginas.some((p) => p.includes('e0-p')), 'una planificada no tiene páginas');
   });
 
   test('sin unidades abiertas solo quedan las fijas y las de etapa', () => {
-    assert.equal(paginasEsperadas({ etapas: ['e0'], unidades: [], subtemas: [] }).length, 6);
+    assert.equal(paginasEsperadas({ etapas: ['e0'], unidades: [], subtemas: [], cuestionarios: [] }).length, 6);
   });
 
   test('una página de una unidad planificada sobra', () => {
@@ -99,12 +102,13 @@ describe('páginas de unidades y subtemas', () => {
 
   const enlaces = (...destinos: string[]) => destinos.map((d) => `<a href="${d}">x</a>`).join('');
   const todos = ['/unidades/e0-a/e0-a-uno', '/unidades/e0-a/e0-a-dos'];
+  const cuestionario = '/unidades/e0-a/cuestionario';
   const completas = {
     'unidades/index.html': enlaces('/unidades/e0-a'),
     'etapas/e0/index.html': enlaces('/unidades/e0-a/'),
-    'unidades/e0-a/index.html': enlaces(...todos),
-    'unidades/e0-a/e0-a-uno/index.html': enlaces(...todos),
-    'unidades/e0-a/e0-a-dos/index.html': enlaces(...todos),
+    'unidades/e0-a/index.html': enlaces(...todos, cuestionario),
+    'unidades/e0-a/e0-a-uno/index.html': enlaces(...todos, `${cuestionario}?desde=e0-a-uno`),
+    'unidades/e0-a/e0-a-dos/index.html': enlaces(...todos, `${cuestionario}/`),
   };
 
   test('con toda la navegación no falta ningún enlace', () => {
@@ -117,6 +121,13 @@ describe('páginas de unidades y subtemas', () => {
       assert.ok(faltan.length > 0 && faltan.every((f) => f.desde === pagina), JSON.stringify(faltan));
     });
   }
+
+  test('detecta que falta el enlace al cuestionario', () => {
+    const sin = sitio({ ...completas, 'unidades/e0-a/e0-a-uno/index.html': enlaces(...todos) });
+    assert.deepEqual(enlacesFaltantes(sin, estructura), [
+      { desde: 'unidades/e0-a/e0-a-uno/index.html', destino: cuestionario },
+    ]);
+  });
 
   test('detecta ids repetidos en una página', () => {
     const s = sitio({ 'a.html': '<p id="x"></p><p id="x"></p>', 'b.html': '<p id="x"></p>' });

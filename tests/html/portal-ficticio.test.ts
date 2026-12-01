@@ -64,7 +64,7 @@ const veces = (html: string, patron: RegExp) => [...html.matchAll(patron)].lengt
 test('el sitio de la copia pasa check:site', () => {
   const r = ejecutar('scripts/comprobar-sitio.ts', '--proyecto', sitio);
   assert.equal(r.status, 0, r.stdout);
-  assert.match(r.stdout, /de unidad: 3 de 3; de subtema: 7 de 7/);
+  assert.match(r.stdout, /de unidad: 3 de 3; de subtema: 7 de 7; de cuestionario: 3 de 3/);
 });
 
 describe('/unidades', () => {
@@ -149,10 +149,10 @@ describe('detalle de unidad', () => {
     assert.match(texto(html), /Estado: No iniciada/);
   });
 
-  test('cuestionario: sin intentos y botón deshabilitado', async () => {
+  test('cuestionario: cantidad de preguntas y enlace a su página', async () => {
     const cuestionario = trozo(await pagina('unidades/e0-beta'), 'aria-labelledby="cuestionario"', '</section>');
-    assert.match(texto(cuestionario), /Solo repaso\. Todavía sin intentos\./);
-    assert.match(cuestionario, /<button type="button" disabled>Disponible más adelante<\/button>/);
+    assert.match(texto(cuestionario), /Solo repaso\. 11 preguntas\./);
+    assert.match(cuestionario, /<a class="boton" href="\/unidades\/e0-beta\/cuestionario">Responder el cuestionario<\/a>/);
   });
 
   test('no hay páginas de unidades planificadas', () => {
@@ -330,6 +330,77 @@ describe('subtema de muestra del visor (M3)', () => {
     assert.ok(alguna(/class="termino" popovertarget="definicion-termino-con-definicion-larga"/), 'término');
     assert.ok(alguna(/class="referencia" href="\/bibliografia\?recurso=libro-ficticio">Libro ficticio · Capítulo ficticio 2/), 'referencia');
     assert.ok(alguna(/<div data-footnotes class="footnotes">/), 'nota al pie sin <section>');
+  });
+});
+
+describe('cuestionario (M4)', () => {
+  const ruta = 'unidades/e0-beta/cuestionario';
+  const lista = async () => trozo(await pagina(ruta), '<ol class="lista" data-lista>', '<section class="tarjeta" data-vista="pregunta"');
+  /** Los datos que lee el script, tal como van en la página. */
+  const datos = async () => {
+    const html = await readFile(path.join(sitio, 'dist', ruta, 'index.html'), 'utf8');
+    return JSON.parse(/<script type="application\/json" data-datos[^>]*>([\s\S]*?)<\/script>/.exec(html)![1]!);
+  };
+
+  test('desde el subtema se llega al cuestionario de la unidad', async () => {
+    const html = await pagina('unidades/e0-beta/e0-beta-uno');
+    const tarjeta = trozo(html, 'aria-labelledby="titulo-cuestionario"', '</section>');
+    assert.match(tarjeta, /href="\/unidades\/e0-beta\/cuestionario\?desde=e0-beta-uno"/);
+    assert.match(texto(tarjeta), /Es de toda la unidad: 11 preguntas, \d+ de este subtema\. Solo repaso\./);
+  });
+
+  test('sin script: todas las preguntas con sus opciones y la explicación para abrir', async () => {
+    const html = await lista();
+    assert.equal(veces(html, /<li class="tarjeta">/g), 11);
+    assert.equal(veces(html, /<details>/g), 11);
+    assert.equal(veces(html, /<details[^>]*\sopen/g), 0, 'la respuesta empieza cerrada');
+    assert.match(texto(html), /Pregunta ficticia número 1 Respuesta ficticia uno .* Respuesta correcta: Respuesta ficticia uno Explicación ficticia 1\./);
+    const avisos = [...(await pagina(ruta)).matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((m) => texto(m[1]!));
+    assert.ok(avisos.some((a) => a.startsWith('Sin JavaScript no se corrigen respuestas')), avisos.join(' | '));
+  });
+
+  test('sin script no se muestra el error de ninguna opción', async () => {
+    assert.doesNotMatch(texto(await pagina(ruta)), /Confunde el caso/);
+  });
+
+  test('las vistas del script vienen ocultas', async () => {
+    const html = await pagina(ruta);
+    assert.equal(veces(html, /<section class="tarjeta" data-vista="(pregunta|resultado)" aria-labelledby="\w+" hidden>/g), 2);
+    assert.match(html, /<p class="solo-lectores" aria-live="polite" data-anuncio><\/p>/);
+    assert.equal(veces(html, /<h1[\s>]/g), 1);
+  });
+
+  test('los símbolos del contenido se ven como texto y los datos no cierran la etiqueta', async () => {
+    const html = await pagina(ruta);
+    assert.match(html, /&lt;b&gt;no es negrita&lt;\/b&gt; &amp; &quot;comillas&quot; &lt;\/script&gt; \{\{t:no-es-marca\}\}/);
+    const { preguntas, subtemas, unidad } = await datos();
+    assert.equal(unidad, 'e0-beta');
+    assert.equal(preguntas.length, 11);
+    assert.match(preguntas[9].enunciado, /<\/script> \{\{t:no-es-marca\}\}\n?$/);
+    assert.deepEqual(subtemas['e0-beta-uno'], { titulo: 'Beta uno', ruta: '/unidades/e0-beta/e0-beta-uno' });
+  });
+
+  test('una unidad parcial también tiene su cuestionario; una planificada, no', () => {
+    assert.ok(existsSync(path.join(sitio, 'dist/unidades/e0-alfa/cuestionario/index.html')));
+    assert.ok(!existsSync(path.join(sitio, 'dist/unidades/e1-gama')));
+  });
+
+  test('marca BORRADOR según la unidad', async () => {
+    assert.doesNotMatch(await pagina(ruta), /class="borrador"/);
+    assert.match(await pagina('unidades/e0-alfa/cuestionario'), /class="borrador"/);
+  });
+
+  test('el script del cuestionario se carga solo en sus páginas', async () => {
+    const guiones = async (r: string) => {
+      const html = await readFile(path.join(sitio, 'dist', r, 'index.html'), 'utf8');
+      const rutas = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => m[1]!);
+      const incluidos = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+      return [...incluidos, ...(await Promise.all(rutas.map((g) => readFile(path.join(sitio, 'dist', g), 'utf8'))))].join('\n');
+    };
+    assert.match(await guiones(ruta), /data-cuestionario-app/);
+    for (const otra of ['roadmap', 'unidades/e0-beta', 'unidades/e0-beta/e0-beta-uno']) {
+      assert.doesNotMatch(await guiones(otra), /data-cuestionario-app/, otra);
+    }
   });
 });
 

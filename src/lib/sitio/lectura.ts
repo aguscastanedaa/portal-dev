@@ -8,6 +8,7 @@ import { claveDeReferencia } from '../contenido/referencias.ts';
 
 export const rutaDeUnidad = (unidad: string) => `/unidades/${unidad}`;
 export const rutaDeSubtema = (unidad: string, subtema: string) => `${rutaDeUnidad(unidad)}/${subtema}`;
+export const rutaDeCuestionario = (unidad: string) => `${rutaDeUnidad(unidad)}/cuestionario`;
 
 export const NOMBRE_DE_CONSIGNA = {
   explicar: 'Explicar',

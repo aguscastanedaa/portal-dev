@@ -7,11 +7,12 @@ import Base from '../../../layouts/Base.astro';
 import { analizarPresentacion, reemplazarMarcas } from '../../../lib/contenido/presentacion.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA, rotuloDeUnidad } from '../../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../../lib/progreso/tipos.ts';
-import { leerContenido, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import { leerContenido, leerCuestionarios, leerMaterial } from '../../../lib/sitio/contenido.ts';
 import {
   crearNombrador,
   NOMBRE_DE_CONSIGNA,
   ordenarReferencias,
+  rutaDeCuestionario,
   rutaDeSubtema,
   textoDeParte,
 } from '../../../lib/sitio/lectura.ts';
@@ -38,6 +39,7 @@ const etapa = etapas.find((e) => e.data.id === unidad.etapa)!.data;
 const enCatalogo = catalogo.flatMap((e) => e.unidades).find((u) => u.id === unidad.id)!;
 const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
 const descripcion = await fragmentoAHtml(entrada.body ?? '', nombrar, { prefijo: 'u-', bajar: 0, minimo: 2 });
+const preguntas = (await leerCuestionarios()).get(unidad.id)?.length ?? 0;
 
 const tarjetas = await Promise.all(
   subtemas
@@ -139,9 +141,15 @@ const tarjetas = await Promise.all(
   <section class="tarjeta cuestionario" aria-labelledby="cuestionario">
     <div>
       <h2 id="cuestionario">Cuestionario de la unidad</h2>
-      <p class="secundario-texto">Solo repaso. Todavía sin intentos.</p>
+      {preguntas === 0 ? (
+        <p class="secundario-texto">Solo repaso. Todavía no tiene preguntas.</p>
+      ) : (
+        <p class="secundario-texto">Solo repaso. {preguntas} {preguntas === 1 ? 'pregunta' : 'preguntas'}.</p>
+      )}
     </div>
-    <button type="button" disabled>Disponible más adelante</button>
+    {preguntas > 0 && (
+      <a class="boton" href={rutaDeCuestionario(unidad.id)}>Responder el cuestionario</a>
+    )}
   </section>
 </Base>
 

@@ -293,6 +293,12 @@ button.secundario {
   text-decoration: underline;
 }
 
+.boton.secundario {
+  border: 1px solid var(--borde);
+  background: var(--fondo-tarjeta);
+  color: var(--texto);
+}
+
 button:disabled {
   border-style: dashed;
   border-color: var(--texto-secundario);

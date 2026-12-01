@@ -1,0 +1,340 @@
+---
+/**
+ * Cuestionario de una unidad (especificación 5.7). Sin JavaScript se lee como
+ * una lista, con la respuesta y la explicación de cada pregunta para abrir. El
+ * script la convierte en una pregunta por vez (src/scripts/cuestionario.ts).
+ */
+import type { Pregunta } from '../lib/cuestionario/logica.ts';
+
+interface Props {
+  unidad: string;
+  rutaDeLaUnidad: string;
+  preguntas: Pregunta[];
+  /** Título y ruta de cada subtema con preguntas, por id. */
+  subtemas: Record<string, { titulo: string; ruta: string }>;
+}
+
+const { unidad, rutaDeLaUnidad, preguntas, subtemas } = Astro.props;
+// "<" escapado: el JSON no puede cerrar la etiqueta <script>.
+const datos = JSON.stringify({ unidad, preguntas, subtemas }).replaceAll('<', '\\u003c');
+---
+
+<div class="cuestionario" data-cuestionario-app={unidad}>
+  <noscript>
+    <div class="aviso">
+      <p>
+        Sin JavaScript no se corrigen respuestas ni se guarda el resultado: ves todas las preguntas, y en cada una podés
+        abrir la respuesta y la explicación.
+      </p>
+    </div>
+  </noscript>
+  <div class="aviso" data-fallo hidden role="alert">
+    <p>
+      No se pudo iniciar el cuestionario: ves todas las preguntas, y en cada una podés abrir la respuesta y la
+      explicación.
+    </p>
+  </div>
+
+  <ol class="lista" data-lista>
+    {preguntas.map((p) => (
+      <li class="tarjeta">
+        <p class="enunciado">{p.enunciado}</p>
+        <ul>
+          {p.opciones.map((o) => (
+            <li>{o.texto}</li>
+          ))}
+        </ul>
+        <details>
+          <summary>Ver la respuesta y la explicación</summary>
+          <p><strong>Respuesta correcta:</strong> {p.opciones.find((o) => o.id === p.correcta)!.texto}</p>
+          <p class="largo">{p.explicacion}</p>
+          <p><a class="repasar" href={subtemas[p.subtema]!.ruta}>Repasar: {subtemas[p.subtema]!.titulo}</a></p>
+        </details>
+      </li>
+    ))}
+  </ol>
+
+  <section class="tarjeta" data-vista="pregunta" aria-labelledby="posicion" hidden>
+    <h2 id="posicion" tabindex="-1" data-posicion></h2>
+    <div class="barra" aria-hidden="true"><span data-barra></span></div>
+    <form data-formulario novalidate>
+      <fieldset>
+        <legend class="enunciado" data-enunciado></legend>
+        <ul class="opciones" data-opciones></ul>
+      </fieldset>
+      <p class="falta" data-falta role="alert" hidden>Elegí una opción antes de confirmar.</p>
+      <button type="submit" data-confirmar>Confirmar respuesta</button>
+    </form>
+    <div class="correccion" data-correccion hidden>
+      <p class="veredicto" data-veredicto></p>
+      <div data-bloque-error>
+        <p class="rotulo">Qué falla en tu opción</p>
+        <p class="largo" data-error></p>
+      </div>
+      <p class="rotulo">Explicación</p>
+      <p class="largo" data-explicacion></p>
+      <button type="button" data-continuar></button>
+    </div>
+  </section>
+
+  <section class="tarjeta" data-vista="resultado" aria-labelledby="puntaje" hidden>
+    <h2 id="puntaje" tabindex="-1" data-puntaje></h2>
+    <p class="secundario-texto">Solo repaso: no cambia el estado de ningún subtema.</p>
+    <p data-sin-fallas>Respondiste bien todas las preguntas.</p>
+    <div data-con-fallas>
+      <h3>Preguntas falladas</h3>
+      <ol class="fallas" data-fallas></ol>
+    </div>
+    <div class="acciones">
+      <button type="button" data-repetir>Repetir</button>
+      <a class="boton secundario" data-volver-subtema hidden></a>
+      <a class="boton secundario" href={rutaDeLaUnidad}>Volver a la unidad</a>
+    </div>
+  </section>
+
+  <template data-plantilla="opcion">
+    <li>
+      <label>
+        <input type="radio" name="opcion" />
+        <span><span class="largo" data-texto></span> <strong class="resultado-de-opcion" data-marca></strong></span>
+      </label>
+    </li>
+  </template>
+
+  <template data-plantilla="falla">
+    <li>
+      <p class="enunciado" data-enunciado></p>
+      <dl>
+        <dt>Tu respuesta</dt>
+        <dd data-elegida></dd>
+        <dt>Qué falla en tu opción</dt>
+        <dd data-error></dd>
+        <dt>Respuesta correcta</dt>
+        <dd data-correcta></dd>
+        <dt>Explicación</dt>
+        <dd data-explicacion></dd>
+      </dl>
+      <a class="repasar" data-subtema></a>
+    </li>
+  </template>
+
+  <p class="solo-lectores" aria-live="polite" data-anuncio></p>
+  <script type="application/json" data-datos is:inline set:html={datos}></script>
+</div>
+
+<script>
+  import '../scripts/cuestionario.ts';
+</script>
+
+<style>
+  .cuestionario {
+    max-width: 48rem;
+    /* Rutas o palabras larguísimas se cortan antes que desplazar la página. */
+    overflow-wrap: anywhere;
+  }
+
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lista ul {
+    margin-bottom: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .lista p {
+    margin: 0 0 0.5rem;
+  }
+
+  summary {
+    min-height: var(--alto-control);
+    padding: 0.625rem 0;
+    color: var(--acento);
+    cursor: pointer;
+  }
+
+  .enunciado {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+    white-space: pre-line;
+  }
+
+  .largo,
+  dd {
+    white-space: pre-line;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .barra {
+    margin-bottom: 1rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  /* La leyenda ocupa su propia línea en todos los navegadores. */
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+  }
+
+  .opciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    clear: left;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--alto-control);
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--texto-secundario);
+    border-radius: var(--radio-boton);
+    cursor: pointer;
+  }
+
+  label > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--acento);
+  }
+
+  label:has(input:checked) {
+    border: 2px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  label:has(input:disabled) {
+    cursor: default;
+  }
+
+  /* Correcta e incorrecta se leen: además del color, cambian el texto y el borde. */
+  /* Con ".opciones" ganan a la regla de la opción marcada. */
+  .opciones label:global([data-estado='correcta']) {
+    border: 2px solid var(--acento);
+  }
+
+  .opciones label:global([data-estado='incorrecta']) {
+    border: 2px dashed var(--advertencia);
+    background: var(--fondo-tarjeta);
+  }
+
+  .resultado-de-opcion {
+    display: block;
+  }
+
+  .resultado-de-opcion:empty {
+    display: none;
+  }
+
+  label:global([data-estado='correcta']) .resultado-de-opcion {
+    color: var(--acento);
+  }
+
+  label:global([data-estado='incorrecta']) .resultado-de-opcion {
+    color: var(--advertencia);
+  }
+
+  .falta {
+    margin: 0 0 0.75rem;
+    color: var(--advertencia);
+    font-weight: 700;
+  }
+
+  .correccion {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--borde);
+  }
+
+  .correccion p {
+    margin: 0 0 0.75rem;
+  }
+
+  .correccion p.rotulo {
+    margin-bottom: 0.25rem;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .veredicto {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin-top: 1rem;
+  }
+
+  .fallas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .fallas > li {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--advertencia);
+    border-radius: 0 var(--radio-boton) var(--radio-boton) 0;
+    background: var(--fondo-pagina);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dt {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0 0 0.5rem;
+  }
+
+  .repasar {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alto-control);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1rem;
+  }
+</style>

@@ -15,6 +15,8 @@ export interface Estructura {
   etapas: string[];
   unidades: { id: string; etapa: string; contenido: 'planificada' | 'parcial' | 'escrita' }[];
   subtemas: { id: string; unidad: string }[];
+  /** Ids de las unidades que tienen al menos una pregunta. */
+  cuestionarios: string[];
 }
 
 export interface Enlace {
@@ -125,6 +127,8 @@ const abiertas = ({ unidades }: Estructura) => unidades.filter((u) => u.contenid
 
 const subtemasDe = ({ subtemas }: Estructura, unidad: string) => subtemas.filter((s) => s.unidad === unidad);
 
+const tieneCuestionario = ({ cuestionarios }: Estructura, unidad: string) => cuestionarios.includes(unidad);
+
 export function paginasEsperadas(estructura: Estructura): string[] {
   return [
     'index.html',
@@ -136,6 +140,7 @@ export function paginasEsperadas(estructura: Estructura): string[] {
     ...abiertas(estructura).flatMap((u) => [
       `unidades/${u.id}/index.html`,
       ...subtemasDe(estructura, u.id).map((s) => `unidades/${u.id}/${s.id}/index.html`),
+      ...(tieneCuestionario(estructura, u.id) ? [`unidades/${u.id}/cuestionario/index.html`] : []),
     ]),
   ];
 }
@@ -146,14 +151,15 @@ export function paginasSobrantes({ archivos }: Sitio, estructura: Estructura): s
   return [...archivos].filter((a) => a.startsWith('unidades/') && a.endsWith('.html') && !esperadas.has(a));
 }
 
-/** Enlaces que tienen que estar: se llega a cada unidad y a cada subtema navegando. */
+/** Enlaces que tienen que estar: se llega a cada unidad, subtema y cuestionario navegando. */
 export function enlacesFaltantes({ textos }: Sitio, estructura: Estructura): Enlace[] {
   const faltan: Enlace[] = [];
   const exigir = (desde: string, destino: string) => {
     const html = textos.get(desde);
     if (html === undefined) return; // La página que falta ya se informa aparte.
     const enlazada = atributos(html).some(
-      (a) => a.etiqueta === 'a' && a.nombre === 'href' && a.valor.replace(/\/$/, '') === destino,
+      // La consulta (?desde=...) no cambia a qué página se llega.
+      (a) => a.etiqueta === 'a' && a.nombre === 'href' && a.valor.split('?')[0]!.replace(/\/$/, '') === destino,
     );
     if (!enlazada) faltan.push({ desde, destino });
   };
@@ -167,6 +173,11 @@ export function enlacesFaltantes({ textos }: Sitio, estructura: Estructura): Enl
       exigir(`unidades/${unidad.id}/index.html`, `${ruta}/${subtema.id}`);
       // Las pestañas: desde cada subtema se llega a todos los de su unidad.
       for (const otro of subtemas) exigir(`unidades/${unidad.id}/${otro.id}/index.html`, `${ruta}/${subtema.id}`);
+    }
+    if (tieneCuestionario(estructura, unidad.id)) {
+      const cuestionario = `${ruta}/cuestionario`;
+      exigir(`unidades/${unidad.id}/index.html`, cuestionario);
+      for (const subtema of subtemas) exigir(`unidades/${unidad.id}/${subtema.id}/index.html`, cuestionario);
     }
   }
   return faltan;

@@ -163,3 +163,42 @@ preguntas:
       - id: d
         texto: Respuesta ficticia cuatro
         error: Confunde el caso cuatro.
+  # Pregunta larga, con saltos de línea y símbolos: se tienen que ver como texto.
+  - id: q10
+    subtema: e0-beta-uno
+    enunciado: |-
+      Pregunta ficticia número 10, bastante larga para ver cómo se acomoda en una pantalla angosta sin cortar nada.
+      Tiene una segunda línea con símbolos: <b>no es negrita</b> & "comillas" </script> {{t:no-es-marca}}
+    tipo: razonamiento
+    correcta: a
+    explicacion: "Explicación ficticia 10, con <i>símbolos</i> que se ven tal cual y una palabra larguísima: supercalifragilisticoespialidosoficticiosinespaciosparacortar."
+    opciones:
+      - id: a
+        texto: "Respuesta ficticia <uno> & ruta /carpeta/ficticia/larguisima/sin/espacios/para/cortar"
+      - id: b
+        texto: "Respuesta ficticia <dos> & ruta /carpeta/ficticia/larguisima/sin/espacios/para/cortarla"
+        error: "Confunde el caso dos, <em>sin formato</em>."
+      - id: c
+        texto: "Respuesta ficticia <tres> & ruta /carpeta/ficticia/larguisima/sin/espacios/para/cortar"
+        error: Confunde el caso tres.
+      - id: d
+        texto: "Respuesta ficticia <cuatro> & ruta /carpeta/ficticia/larguisima/sin/espacios/para/cortar"
+        error: Confunde el caso cuatro.
+  - id: q11
+    subtema: e0-beta-dos
+    enunciado: Pregunta ficticia número 11
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 11.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.

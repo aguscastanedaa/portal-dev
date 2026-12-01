@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Borrador from '../../../components/Borrador.astro';
+import Cuestionario from '../../../components/Cuestionario.astro';
+import Migas from '../../../components/Migas.astro';
+import Base from '../../../layouts/Base.astro';
+import type { Pregunta } from '../../../lib/cuestionario/logica.ts';
+import { leerContenido, leerCuestionarios } from '../../../lib/sitio/contenido.ts';
+import { rutaDeSubtema, rutaDeUnidad } from '../../../lib/sitio/lectura.ts';
+
+/** Una página por cada unidad abierta que tenga preguntas. */
+export async function getStaticPaths() {
+  const { unidades } = await leerContenido();
+  const cuestionarios = await leerCuestionarios();
+  return unidades
+    .filter((u) => u.data.contenido !== 'planificada' && cuestionarios.has(u.data.id))
+    .map((entrada) => ({ params: { unidad: entrada.data.id }, props: { entrada } }));
+}
+
+interface Props {
+  entrada: CollectionEntry<'unidades'>;
+}
+
+const unidad = Astro.props.entrada.data;
+const { subtemas } = await leerContenido();
+const preguntas = (await leerCuestionarios()).get(unidad.id)! as Pregunta[];
+const conPreguntas = new Set(preguntas.map((p) => p.subtema));
+const datosDeSubtemas = Object.fromEntries(
+  subtemas
+    .filter((s) => conPreguntas.has(s.data.id))
+    .map((s) => [s.data.id, { titulo: s.data.titulo, ruta: rutaDeSubtema(unidad.id, s.data.id) }]),
+);
+---
+
+<Base titulo={`Cuestionario: ${unidad.titulo}`} seccion="unidades">
+  <Migas
+    pasos={[
+      { texto: 'Unidades', ruta: '/unidades' },
+      { texto: unidad.titulo, ruta: rutaDeUnidad(unidad.id) },
+      { texto: 'Cuestionario' },
+    ]}
+  />
+  <h1>Cuestionario: {unidad.titulo} {unidad.estadoRevision !== 'revisada' && <Borrador />}</h1>
+  <p class="bajada">
+    {preguntas.length} {preguntas.length === 1 ? 'pregunta' : 'preguntas'} · opción múltiple · solo repaso
+  </p>
+  <Cuestionario
+    unidad={unidad.id}
+    rutaDeLaUnidad={rutaDeUnidad(unidad.id)}
+    preguntas={preguntas}
+    subtemas={datosDeSubtemas}
+  />
+</Base>
