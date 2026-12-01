@@ -1188,3 +1188,22 @@ Fecha: 2026-12-01. El contenido está en `content/unidades/e0-terminal/`. Se man
 - Licencia de TLCL: «CC BY-NC-ND 3.0 US», como dice el PDF 25.12A; la página del libro enlaza la 3.0 genérica.
 
 La duda 6 de la lista anterior (`cd --help` habla de variables) no tiene una respuesta específica: se mantiene como está, solo en una `Note:`.
+
+## Cambios del paso 3
+
+Fecha: 2026-12-01 (especificación v1.1.4). Se mantienen las 25 diapositivas, sus títulos y su orden; las consignas y las preguntas no cambiaron.
+
+| Cambio | Dónde | Por qué |
+|---|---|---|
+| Título: «La terminal y el shell: navegar y pedir ayuda» | `subtema.md` | Decisión del usuario tras leerlo |
+| `minutosEstimados`: 100 (antes 75); reparto 45 de presentación y explicación, 30 de lectura, 25 de consignas | `subtema.md`, diapositiva 1 | v1.1.4 |
+| Término «Ubuntu» (antes «Ubuntu (Linux)»), con la definición de Linux; el id `ubuntu` no cambia | Glosario | Decisión del usuario |
+| Se quitan las marcas «todavía no se probó» (Inicio, `wsl ~`, Ctrl+Shift+C/V, panel del editor); se mantiene que el panel del editor puede no abrir Ubuntu | 3, 4 y 13 | El usuario lo confirmó |
+| Las salidas de los pasos de predicción pasan a la `Note:` | 19 | Decisión del usuario |
+| Cada diapositiva de concepto explica más (el porqué y un ejemplo) y su `Note:` también; aparecen cuadros destacados | 1 a 25 | v1.1.4 |
+| «PowerShell» deja de nombrarse en la 3, antes de definir el shell | 3 | Regla: nada se usa antes de su definición |
+| Ejemplos nuevos en el texto: `echo Hola Ubuntu`, `echo uno dos tres`, `ls usr`, `cd ../..`, `ls ..` | 4, 6, 11 y 12 | Ejecutados en Ubuntu, de solo lectura; sin bloques de código nuevos |
+
+Duración (fórmula del validador): 25 diapositivas y 4360 palabras, **46,0 minutos** (tope: 50). Las dos mediciones de este paso, el orden de los conceptos y los comandos nuevos están en el [ADR 008](../adr/008-cuadros-portada-enlaces-y-tipografia.md).
+
+**E0 y las horas:** la hipótesis de E0 (15 h) sale de 720 minutos de subtemas más 2 h de prueba y 1 h de repaso. Este subtema pasó de 75 a 100 minutos (los 9 subtemas suman 745 min, 12,4 h, con los demás sin cambio). Si los 9 subtemas fueran de unos 100 minutos, el núcleo sería de 15 h y E0, de 18 h: **no cierra con 15 h** y queda para decidir.

@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-01 (M5).
+Última actualización: 2026-12-01 (M5.1, M5.2 y paso 3).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) y [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad) y [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md) (enlaces a fuentes, cuadros destacados, portada y tipografía). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -77,12 +77,12 @@ src/
   pages/                 roadmap, etapas/[id], bibliografia, unidades/…, glosario
   scripts/               TypeScript que corre en el navegador
   styles/global.css      variables de color y estilos comunes
-  lib/contenido/         esquemas y lógica pura del contenido
+  lib/contenido/         esquemas, cuadros destacados y lógica pura del contenido
   lib/progreso/          documento, guardado, estados, avance, exportar e importar
   lib/cuestionario/      mezcla, corrección y resultado
   lib/glosario/          búsqueda del glosario
   lib/menu/              foco atrapado del menú del celular
-  lib/sitio/             ayudas de las páginas
+  lib/sitio/             ayudas de las páginas (incluye los enlaces a las fuentes)
 scripts/
   validar.ts             npm run validate
   validador/             lectura, reglas e informe
@@ -176,21 +176,23 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M3 | Visor, maximizar, términos en el texto | Aprobado |
 | C1, paso 2 | Texto del subtema `e0-terminal-shell-basico` | Aprobado; el usuario lo está leyendo y las correcciones van en otro paso |
 | M4 | Cuestionario, historial, exportar e importar | Hecho; falta la revisión del usuario |
-| M5 | Glosario, menú del celular, copia antes de importar y revisión de accesibilidad | Hecho; falta la revisión del usuario. Queda abierta la propuesta de contraste de los botones secundarios (ADR 007, D1) |
+| M5 | Glosario, menú del celular, copia antes de importar y revisión de accesibilidad | Hecho; falta la revisión del usuario. La propuesta de contraste de los botones secundarios se resolvió con `--borde-control` (M5.2) |
+| M5.1 | Enlaces a las fuentes originales | Hecho; falta la revisión del usuario |
+| M5.2 | Cuadros destacados, portada, tipografía de diapositivas, bloques de código, `--borde-control` y pulido | Hecho; falta la revisión del usuario |
+| C1, paso 3 | Correcciones y profundidad del subtema `e0-terminal-shell-basico` (100 min) | Hecho; falta la lectura del usuario |
 
 ## Qué sigue
 
-1. Revisión de M4 y M5, y respuesta sobre el borde de los botones secundarios (ADR 007, D1).
-2. Correcciones del subtema `e0-terminal-shell-basico` tras la lectura del usuario.
-3. Confirmar en la máquina del usuario Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor. Las diapositivas 3, 4 y 13 lo marcan como no probado: al confirmarlo se quita la marca.
-4. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0.
+1. Revisión de M4, M5, M5.1, M5.2 y de la lectura del subtema con la profundidad nueva.
+2. Decidir si E0 sigue en 15 horas (ver el reporte del paso 3: con subtemas de unos 100 minutos el núcleo de 9 subtemas serían 15 h, y con la prueba y el repaso, 18 h).
+3. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0, ya con la profundidad y los cuadros de este paso.
 
 ## Estado del contenido
 
 | Qué | Estado |
 |---|---|
 | `e0-terminal` (unidad) | `parcial`, en `borrador` |
-| `e0-terminal-shell-basico` | `borrador`: 25 diapositivas, 20 términos, 5 consignas, 3 preguntas y 3 referencias |
+| `e0-terminal-shell-basico` | `borrador`: «La terminal y el shell: navegar y pedir ayuda», 100 minutos, 25 diapositivas (4360 palabras, 46,0 min con la fórmula del validador), 20 términos, 5 consignas, 3 preguntas y 3 referencias |
 | Cuestionario de `e0-terminal` | Solo las 3 preguntas del primer subtema |
 | Demás subtemas y unidades | Sin escribir |
 

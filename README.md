@@ -37,6 +37,15 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 
 En la página de un subtema, **←** y **→** cambian de diapositiva, **N** abre y cierra la explicación ampliada y **Esc** sale de pantalla completa. Los términos subrayados abren su definición. El portal recuerda la última diapositiva vista de cada subtema.
 
+Las diapositivas y sus explicaciones pueden llevar **cuadros destacados**, escritos como una cita de Markdown cuya primera línea es la marca del tipo (`[!MODELO]`, `[!ERROR]`, `[!EJEMPLO]` u `[!OJO]`; ver el [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md)):
+
+```markdown
+> [!MODELO]
+> Un árbol con una sola raíz.
+```
+
+Cada referencia y cada recurso de la Bibliografía lleva «Abrir la fuente», que va al sitio original en una pestaña nueva.
+
 Para probar el visor con datos ficticios: `npm run demo` y abrir <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>.
 
 ## Cuestionarios

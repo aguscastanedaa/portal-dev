@@ -101,6 +101,21 @@ DATO FICTICIO, párrafo cuatro. Texto inventado para llenar la diapositiva y com
 
 DATO FICTICIO, párrafo cinco. Texto inventado para llenar la diapositiva y comprobar que se puede leer entera cuando no entra en la pantalla.
 
+> [!MODELO]
+> Un modelo mental ficticio, con `código` en línea y una segunda frase para ver cómo se acomoda el texto dentro del cuadro.
+
+> [!ERROR]
+> Un error típico ficticio. Lleva un enlace de muestra a la [bibliografía](/bibliografia) para comprobar su contraste.
+
+> [!EJEMPLO]
+> Un ejemplo ficticio con una lista:
+>
+> - primer punto inventado
+> - segundo punto inventado
+
+> [!OJO]
+> Un aviso ficticio, con una referencia de muestra: {{ref:muestra-uno}}.
+
 DATO FICTICIO, párrafo seis. Texto inventado para llenar la diapositiva y comprobar que se puede leer entera cuando no entra en la pantalla.
 
 DATO FICTICIO, párrafo siete. Texto inventado para llenar la diapositiva y comprobar que se puede leer entera cuando no entra en la pantalla.
@@ -116,6 +131,22 @@ Tercer párrafo de la explicación inventada, con texto de relleno para que ocup
 Cuarto párrafo de la explicación inventada, con texto de relleno para que ocupe varias líneas en la pantalla.
 
 Quinto párrafo de la explicación inventada, con texto de relleno para que ocupe varias líneas en la pantalla.
+
+> [!MODELO]
+> Un modelo mental ficticio dentro de la explicación ampliada.
+
+> [!ERROR]
+> Un error típico ficticio dentro de la explicación ampliada.
+
+> [!EJEMPLO]
+> Un ejemplo ficticio dentro de la explicación ampliada, con un bloque de código:
+>
+> ```bash
+> comando-ficticio --dentro-de-un-cuadro
+> ```
+
+> [!OJO]
+> Un aviso ficticio dentro de la explicación ampliada.
 
 ---
 

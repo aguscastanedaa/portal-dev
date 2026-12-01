@@ -618,3 +618,31 @@ describe('portada del subtema y botones (M5.2)', () => {
     assert.match(html, /<span class="visor-faltan" data-visor-faltan[^>]*>faltan \d+<\/span>/);
   });
 });
+
+describe('cuadros destacados en el visor (M5.2)', () => {
+  const ruta = 'unidades/e0-alfa/e0-alfa-visor';
+
+  test('los cuatro tipos, con rótulo escrito e ícono oculto, en la diapositiva larga y en su nota', async () => {
+    const html = await pagina(ruta);
+    for (const [clase, rotulo] of [['modelo', 'Modelo mental'], ['error', 'Error típico'], ['ejemplo', 'Ejemplo'], ['ojo', 'Ojo']]) {
+      const cuadros = [...html.matchAll(new RegExp(String.raw`<div class="cuadro cuadro-${clase}">[\s\S]*?</p><div class="cuadro-cuerpo">`, 'g'))].map((m) => m[0]);
+      assert.equal(cuadros.length, 2, `${clase}: uno en la diapositiva y uno en la nota`);
+      for (const c of cuadros) {
+        assert.match(c, /<svg class="cuadro-icono" aria-hidden="true"/);
+        assert.match(texto(c), new RegExp(`^${rotulo}$`));
+      }
+    }
+  });
+
+  test('no queda ninguna marca [!…] a la vista', async () => {
+    assert.doesNotMatch(texto(await pagina(ruta)), /\[![A-Z]+\]/);
+  });
+
+  test('dentro de un cuadro valen el código, las listas, los enlaces y las referencias', async () => {
+    const html = await pagina(ruta);
+    assert.match(html, /<div class="cuadro cuadro-ejemplo">[\s\S]*?<ul>\s*<li>primer punto inventado<\/li>/);
+    assert.match(html, /<div class="cuadro cuadro-error">[\s\S]*?<a href="\/bibliografia">bibliografía<\/a>/);
+    assert.match(html, /<div class="cuadro cuadro-ojo">[\s\S]*?<a class="referencia"/);
+    assert.match(html, /<div class="cuadro cuadro-ejemplo">[\s\S]*?<figure class="bloque bloque-comando">/);
+  });
+});
