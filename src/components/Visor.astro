@@ -68,8 +68,11 @@ const total = diapositivas.length;
       <span aria-hidden="true">←</span> Anterior
     </button>
     <div class="visor-avance">
-      <span data-visor-contador>1 de {total}</span>
-      <div class="barra" aria-hidden="true"><span data-visor-barra></span></div>
+      <p class="visor-lugar">
+        <strong class="visor-actual" data-visor-contador>1 de {total}</strong>
+        <span class="visor-faltan" data-visor-faltan>faltan {total - 1}</span>
+      </p>
+      <div class="barra barra-visor" aria-hidden="true"><span data-visor-barra></span></div>
     </div>
     <button type="button" class="secundario" data-visor-accion="maximizar">
       Maximizar <span aria-hidden="true">⤢</span>
@@ -137,8 +140,28 @@ const total = diapositivas.length;
     display: flex;
     flex-direction: column;
     min-height: 12rem;
-    padding: 1.5rem 2rem 1rem;
-    font-size: 1rem;
+    padding: 2rem 2.5rem 1.25rem;
+    border-top: 4px solid var(--acento);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    box-shadow: 0 1px 3px rgb(27 27 26 / 8%);
+  }
+
+  /* Más aire entre bloques, listas y renglones. */
+  .visor-diapositiva .markdown > :global(:is(p, ul, ol, pre, figure, table, .desplazable, .cuadro)) {
+    margin-bottom: 1rem;
+  }
+
+  .visor-diapositiva .markdown :global(li + li) {
+    margin-top: 0.375rem;
+  }
+
+  .visor-diapositiva .markdown :global(:is(ul, ol)) {
+    padding-left: 1.5rem;
+  }
+
+  .visor-diapositiva .markdown :global(code) {
+    font-size: 0.9em;
   }
 
   .visor-diapositiva > .markdown {
@@ -147,8 +170,12 @@ const total = diapositivas.length;
 
   /* El primer título de cada diapositiva es el grande. */
   .visor-diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {
-    font-size: 1.5rem;
-    line-height: 1.3;
+    margin-bottom: 1rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 2px solid var(--acento-suave);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   .visor-posicion {
@@ -160,11 +187,12 @@ const total = diapositivas.length;
 
   .visor-nota {
     margin: 0.5rem 0 0;
-    padding: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
     border-left: 4px solid var(--acento);
     border-radius: 0 var(--radio-boton) var(--radio-boton) 0;
     background: var(--acento-suave);
-    font-size: 0.9375rem;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   .visor-rotulo {
@@ -216,8 +244,27 @@ const total = diapositivas.length;
     font-variant-numeric: tabular-nums;
   }
 
+  .visor-lugar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.125rem 0.625rem;
+  }
+
+  /* La diapositiva actual, en grande; lo que falta, al lado y en texto. */
+  .visor-actual {
+    font-size: 1.125rem;
+  }
+
+  .visor-faltan {
+    color: var(--texto-secundario);
+  }
+
   .visor-avance .barra {
     width: 100%;
+    height: 10px;
+    border-radius: 5px;
   }
 
   .visor button[aria-disabled='true'] {
@@ -258,7 +305,12 @@ const total = diapositivas.length;
   /* En pantallas angostas el avance va arriba y los tres botones debajo. */
   @media (max-width: 40rem) {
     .visor-diapositiva {
-      padding: 1rem;
+      padding: 1.25rem 1rem 1rem;
+      font-size: 1.0625rem;
+    }
+
+    .visor-diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {
+      font-size: 1.5rem;
     }
 
     .visor-avance {
@@ -321,11 +373,12 @@ const total = diapositivas.length;
 
   .visor-maximizado .visor-diapositiva {
     min-height: 100%;
-    font-size: 1.25rem;
+    padding: 2.5rem 3rem 1.5rem;
+    font-size: 1.375rem;
   }
 
   .visor-maximizado .visor-diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {
-    font-size: 2.25rem;
+    font-size: 2.5rem;
   }
 
   .visor-maximizado .visor-controles {
@@ -347,7 +400,8 @@ const total = diapositivas.length;
     }
 
     .visor-maximizado .visor-diapositiva {
-      font-size: 1rem;
+      padding: 1.25rem 1rem 1rem;
+      font-size: 1.0625rem;
     }
 
     .visor-maximizado .visor-diapositiva .markdown > :global(:is(h3, h4, h5, h6):first-child) {

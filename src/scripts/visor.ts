@@ -139,6 +139,10 @@ async function iniciar(raiz: HTMLElement) {
     if (teniaElFoco) escenario.focus({ preventScroll: true });
 
     for (const contador of todos('[data-visor-contador]')) contador.textContent = `${actual + 1} de ${total}`;
+    for (const faltan of todos('[data-visor-faltan]')) {
+      const quedan = total - actual - 1;
+      faltan.textContent = quedan === 0 ? 'última' : quedan === 1 ? 'falta 1' : `faltan ${quedan}`;
+    }
     buscar('[data-visor-barra]').style.width = `${((actual + 1) / total) * 100}%`;
     // aria-disabled y no disabled: el botón conserva el foco al llegar al extremo.
     botones.anterior.setAttribute('aria-disabled', String(actual === 0));
