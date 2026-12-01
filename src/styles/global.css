@@ -695,3 +695,18 @@ button:disabled {
   color: var(--acento);
   font-weight: 700;
 }
+
+/*
+ * Movimiento reducido: hoy no hay animaciones fuera del cajón del celular (que ya
+ * solo anima sin esta preferencia). Esta regla es la red de seguridad para lo que
+ * se agregue y para el desplazamiento suave.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

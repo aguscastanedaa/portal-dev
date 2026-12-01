@@ -1,7 +1,8 @@
 /**
  * npm run check:site [-- --proyecto <carpeta>]   (después de npm run build)
  * Revisa dist/ contra content/: páginas esperadas y sobrantes, enlaces internos,
- * ids repetidos y que no se cargue nada de internet. Código 1 si algo falla.
+ * ids repetidos, que no se cargue nada de internet y la estructura accesible (idioma,
+ * un h1, encabezados sin saltos, nombres de enlaces y botones, etiquetas). Código 1 si algo falla.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import {
   idsRepetidos,
   paginasEsperadas,
   paginasSobrantes,
+  problemasDeAccesibilidad,
   type Estructura,
 } from './sitio/sitio.ts';
 import { interpretar } from './validador/interpretar.ts';
@@ -42,6 +44,7 @@ try {
   const rotos = enlacesRotos(sitio);
   const repetidos = idsRepetidos(sitio);
   const externas = cargasExternas(sitio);
+  const accesibilidad = problemasDeAccesibilidad(sitio);
 
   const contar = (patron: RegExp) => [
     esperadas.filter((p) => patron.test(p) && sitio.archivos.has(p)).length,
@@ -62,14 +65,15 @@ try {
   for (const r of rotos) console.log(`ERROR enlace roto en ${r.desde}: ${r.destino} (${r.motivo})`);
   for (const r of repetidos) console.log(`ERROR id repetido en ${r.desde}: ${r.id}`);
   for (const c of externas) console.log(`ERROR carga desde internet en ${c.desde}: ${c.destino}`);
+  for (const a of accesibilidad) console.log(`ERROR de accesibilidad en ${a.desde}: ${a.problema}`);
   console.log(
     [
       `Páginas faltantes: ${faltantes.length}. Sobrantes: ${sobrantes.length}.`,
       `Enlaces internos rotos: ${rotos.length}. Enlaces que faltan: ${sinEnlace.length}.`,
-      `Ids repetidos: ${repetidos.length}. Cargas desde internet: ${externas.length}.`,
+      `Ids repetidos: ${repetidos.length}. Cargas desde internet: ${externas.length}. Problemas de estructura accesible: ${accesibilidad.length}.`,
     ].join(' '),
   );
-  const fallas = [faltantes, sobrantes, sinEnlace, rotos, repetidos, externas].reduce((n, l) => n + l.length, 0);
+  const fallas = [faltantes, sobrantes, sinEnlace, rotos, repetidos, externas, accesibilidad].reduce((n, l) => n + l.length, 0);
   process.exitCode = fallas > 0 ? 1 : 0;
 } catch (causa) {
   const error = causa as NodeJS.ErrnoException;

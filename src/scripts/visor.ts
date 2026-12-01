@@ -217,6 +217,9 @@ async function iniciar(raiz: HTMLElement) {
 
   async function salir() {
     if (!maximizado) return;
+    // Salir por cualquier camino (botón, Esc, o el navegador por su cuenta) deja cerrada la definición:
+    // quedaría abierta, ubicada con las medidas de la pantalla completa.
+    definicionAbierta()?.hidePopover();
     vestir(false);
     quitarSuperposicion();
     const estaba = enPantallaCompleta;

@@ -182,3 +182,97 @@ export function enlacesFaltantes({ textos }: Sitio, estructura: Estructura): Enl
   }
   return faltan;
 }
+
+export interface ProblemaDeAccesibilidad {
+  desde: string;
+  problema: string;
+}
+
+const NOMBRES_VAGOS = new Set(['aqui', 'aquí', 'clic aqui', 'clic aquí', 'click aqui', 'click aquí', 'mas', 'más', 'leer mas', 'leer más', 'ver mas', 'ver más', 'link', 'enlace']);
+
+const sinEtiquetas = (html: string) => decodificar(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+/** Atributos de una etiqueta de apertura, por nombre. */
+function atributosDe(abre: string): Map<string, string> {
+  const mapa = new Map<string, string>();
+  for (const m of abre.matchAll(/([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) mapa.set(m[1]!.toLowerCase(), decodificar(m[2] ?? m[3]!));
+  return mapa;
+}
+
+/**
+ * Revisión estática de la estructura de cada página: idioma, título, una sola
+ * región principal, un solo h1, encabezados sin saltos, enlaces y botones con
+ * nombre comprensible, campos con etiqueta, imágenes con texto alternativo,
+ * `nav` con nombre y referencias `aria-*` que apuntan a algo que existe.
+ * Lo que está dentro de `<template>` (se muestra con script) y de `<dialog>`
+ * (contexto aparte) no cuenta para el orden de los encabezados.
+ */
+export function problemasDeAccesibilidad({ textos }: Sitio): ProblemaDeAccesibilidad[] {
+  const problemas: ProblemaDeAccesibilidad[] = [];
+  for (const [desde, completo] of textos) {
+    if (!desde.endsWith('.html')) continue;
+    const marcado = soloMarcado(completo);
+    const falla = (problema: string) => problemas.push({ desde, problema });
+
+    if (!/<html\b[^>]*\blang="[a-z]{2}(?:-[A-Za-z]+)?"/i.test(marcado)) falla('<html> sin idioma declarado (lang)');
+    const titulo = /<title>([\s\S]*?)<\/title>/i.exec(marcado);
+    if (!titulo || sinEtiquetas(titulo[1]!) === '') falla('sin <title> o vacío');
+    const principales = (marcado.match(/<main\b/gi) ?? []).length;
+    if (principales !== 1) falla(`hay ${principales} regiones <main> (tiene que haber una)`);
+
+    // Sin lo que se muestra con script ni los diálogos.
+    const visible = marcado.replace(/<template\b[\s\S]*?<\/template>/gi, '').replace(/<dialog\b[\s\S]*?<\/dialog>/gi, '');
+    const niveles = [...visible.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
+    const h1 = niveles.filter((n) => n === 1).length;
+    if (h1 !== 1) falla(`hay ${h1} encabezados h1 (tiene que haber uno)`);
+    if (niveles[0] !== undefined && niveles[0] !== 1) falla(`el primer encabezado es h${niveles[0]}, no h1`);
+    niveles.forEach((nivel, i) => {
+      if (i > 0 && nivel - niveles[i - 1]! > 1) falla(`salto de encabezados: h${niveles[i - 1]} seguido de h${nivel}`);
+    });
+
+    for (const [, abre, contenido] of marcado.matchAll(/<a\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/a>/gi)) {
+      const a = atributosDe(abre!);
+      if (!a.has('href')) continue;
+      const imagen = /<img\b[^>]*\balt="([^"]*)"/i.exec(contenido!)?.[1] ?? '';
+      const nombre = (a.get('aria-label') ?? sinEtiquetas(contenido!)) || imagen;
+      if (nombre === '') falla(`enlace sin nombre accesible: href="${a.get('href')}"`);
+      else if (NOMBRES_VAGOS.has(nombre.toLowerCase().replace(/[.:!¡¿?]+$/g, ''))) falla(`enlace con nombre poco claro "${nombre}": href="${a.get('href')}"`);
+    }
+
+    for (const [, abre, contenido] of marcado.matchAll(/<button\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/button>/gi)) {
+      const a = atributosDe(abre!);
+      if ((a.get('aria-label') ?? sinEtiquetas(contenido!)) === '' && !a.has('aria-labelledby')) falla('botón sin nombre accesible');
+    }
+
+    const ids = new Set([...completo.matchAll(/\bid="([^"]*)"/g)].map((m) => decodificar(m[1]!)));
+    const etiquetasPara = new Set([...marcado.matchAll(/<label\b[^>]*\bfor="([^"]*)"/gi)].map((m) => decodificar(m[1]!)));
+    const dentroDeEtiqueta = [...marcado.matchAll(/<label\b[\s\S]*?<\/label>/gi)].map((m) => [m.index!, m.index! + m[0].length] as const);
+    for (const m of marcado.matchAll(/<input\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+      const a = atributosDe(m[1]!);
+      if (['hidden', 'submit', 'button', 'reset'].includes(a.get('type') ?? 'text')) continue;
+      const rotulado =
+        a.has('aria-label') ||
+        a.has('aria-labelledby') ||
+        (a.has('id') && etiquetasPara.has(a.get('id')!)) ||
+        dentroDeEtiqueta.some(([ini, fin]) => m.index! > ini && m.index! < fin);
+      if (!rotulado) falla(`campo sin etiqueta: <input type="${a.get('type') ?? 'text'}" id="${a.get('id') ?? ''}">`);
+    }
+
+    for (const m of marcado.matchAll(/<img\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+      if (!atributosDe(m[1]!).has('alt')) falla('imagen sin texto alternativo (alt)');
+    }
+
+    for (const m of marcado.matchAll(/<nav\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+      const a = atributosDe(m[1]!);
+      if (!a.has('aria-label') && !a.has('aria-labelledby')) falla('<nav> sin nombre (aria-label)');
+    }
+
+    for (const { nombre, valor } of atributos(completo)) {
+      if (!['aria-labelledby', 'aria-controls', 'aria-describedby'].includes(nombre)) continue;
+      for (const id of valor.split(/\s+/).filter(Boolean)) {
+        if (!ids.has(id)) falla(`${nombre} apunta a "${id}", que no existe en la página`);
+      }
+    }
+  }
+  return problemas;
+}
