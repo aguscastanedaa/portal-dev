@@ -1,7 +1,7 @@
 ---
 id: e0-terminal-shell-basico
 unidad: e0-terminal
-titulo: "Qué es el shell y la terminal; navegar; rutas absolutas y relativas; pedir ayuda"
+titulo: "La terminal y el shell: navegar y pedir ayuda"
 resumen: "Aprendés a saber en qué carpeta estás, mirar qué hay, moverte escribiendo órdenes y pedir ayuda, sin modificar ningún archivo."
 orden: 1
 nivel: F
@@ -28,7 +28,7 @@ terminos:
   - archivo-oculto
   - ayuda
   - manual
-minutosEstimados: 75
+minutosEstimados: 100
 estadoRevision: borrador
 referencias:
   - recurso: missing-semester

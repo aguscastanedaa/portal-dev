@@ -35,8 +35,8 @@
   ejemplo: "`echo Hola` pide que se muestre el texto Hola."
 
 - id: ubuntu
-  termino: Ubuntu (Linux)
-  definicion: Una versión de Linux, un sistema operativo distinto de Windows.
+  termino: Ubuntu
+  definicion: Un sistema operativo basado en Linux. Linux es un sistema operativo, como Windows (maneja los archivos y los programas de la computadora), y Ubuntu es una de sus versiones.
   ejemplo: El sistema en el que vas a practicar en este subtema.
 
 - id: wsl
