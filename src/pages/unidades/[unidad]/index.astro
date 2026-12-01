@@ -150,6 +150,17 @@ const tarjetas = await Promise.all(
     {preguntas > 0 && (
       <a class="boton" href={rutaDeCuestionario(unidad.id)}>Responder el cuestionario</a>
     )}
+    {preguntas > 0 && (
+      <div class="historial" data-historial={unidad.id}>
+        <p data-sin-intentos>Todavía sin intentos.</p>
+        <p data-con-intentos hidden><strong>Mejor resultado:</strong> <span data-mejor /></p>
+        <p data-con-intentos hidden><strong>Último:</strong> <span data-ultimo /></p>
+        <details data-con-intentos hidden>
+          <summary>Ver el historial (<span data-cantidad />)</summary>
+          <ol data-intentos reversed />
+        </details>
+      </div>
+    )}
   </section>
 </Base>
 
@@ -216,6 +227,23 @@ const tarjetas = await Promise.all(
   .cuestionario p {
     margin: 0.125rem 0 0;
     font-size: 0.8125rem;
+  }
+
+  .historial {
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+  }
+
+  .historial summary {
+    min-height: var(--alto-control);
+    padding: 0.75rem 0;
+    color: var(--acento);
+    cursor: pointer;
+  }
+
+  .historial ol {
+    margin: 0;
+    padding-left: 2rem;
   }
 
   .detalles {

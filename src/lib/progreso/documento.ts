@@ -27,34 +27,45 @@ export interface Interpretacion {
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
-const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
+export const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === 'object' && valor !== null && !Array.isArray(valor);
 
 const esFecha = (valor: unknown): valor is string => typeof valor === 'string' && FECHA.test(valor);
 
 const esEntero = (valor: unknown): valor is number => Number.isInteger(valor);
 
-function leerSubtema(valor: unknown): RegistroDeSubtema | null {
+/* Los lectores de cada registro: también los usa la importación. */
+
+export function leerSubtema(valor: unknown): RegistroDeSubtema | null {
   if (!esObjeto(valor) || !esFecha(valor.fecha)) return null;
   const estado = ESTADOS_DE_SUBTEMA.find((e) => e === valor.estado);
   return estado ? { estado, fecha: valor.fecha } : null;
 }
 
-function leerEtapa(valor: unknown): RegistroDeEtapa | null {
+export function leerEtapa(valor: unknown): RegistroDeEtapa | null {
   if (!esObjeto(valor) || !esFecha(valor.fecha)) return null;
   const pruebaDeEtapa = ESTADOS_DE_PRUEBA.find((e) => e === valor.pruebaDeEtapa);
   return pruebaDeEtapa ? { pruebaDeEtapa, fecha: valor.fecha } : null;
 }
 
-function leerIntento(valor: unknown): IntentoDeCuestionario | null {
+/** Ids distintos, no vacíos, y tantos como respuestas incorrectas. */
+const sonFalladas = (valor: unknown, cuantas: number): valor is string[] =>
+  Array.isArray(valor) &&
+  valor.length === cuantas &&
+  valor.every((id) => typeof id === 'string' && id !== '') &&
+  new Set(valor).size === valor.length;
+
+export function leerIntento(valor: unknown): IntentoDeCuestionario | null {
   if (!esObjeto(valor)) return null;
-  const { fecha, aciertos, total, semilla } = valor;
+  const { fecha, aciertos, total, semilla, falladas } = valor;
   if (!esFecha(fecha) || !esEntero(aciertos) || !esEntero(total) || !esEntero(semilla)) return null;
   if (total < 1 || aciertos < 0 || aciertos > total) return null;
-  return { fecha, aciertos, total, semilla };
+  // Guardado antes de M4: sin la lista de falladas.
+  if (falladas === undefined) return { fecha, aciertos, total, semilla };
+  return sonFalladas(falladas, total - aciertos) ? { fecha, aciertos, total, semilla, falladas: [...falladas] } : null;
 }
 
-const leerDiapositiva = (valor: unknown): number | null => (esEntero(valor) && valor >= 1 ? valor : null);
+export const leerDiapositiva = (valor: unknown): number | null => (esEntero(valor) && valor >= 1 ? valor : null);
 
 export function interpretarProgreso(texto: string | null): Interpretacion {
   if (texto === null) return { documento: documentoVacio(), resultado: 'vacio', descartados: 0 };

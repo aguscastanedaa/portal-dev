@@ -17,7 +17,9 @@ import {
   estadoDeSubtema,
   fechaDeAprobacion,
   fechaDeEstadoDeSubtema,
+  intentosDe,
   listaParaLaPrueba,
+  mejorIntento,
   requisitosPendientes,
 } from '../lib/progreso/derivar.ts';
 import {
@@ -27,6 +29,7 @@ import {
   porcentaje,
   rotuloDeUnidad,
   textoDeAvance,
+  textoDeIntento,
 } from '../lib/progreso/textos.ts';
 import { CLAVE_DE_PROGRESO, ESTADOS_DE_SUBTEMA, type DocumentoDeProgreso } from '../lib/progreso/tipos.ts';
 import { CAMBIO_DE_PROGRESO, progreso } from './progreso-compartido.ts';
@@ -72,9 +75,29 @@ function mostrarSubtemas(documento: DocumentoDeProgreso) {
   }
 }
 
+/** Mejor, último e historial del cuestionario de una unidad (especificación 5.5). */
+function mostrarCuestionarios(documento: DocumentoDeProgreso) {
+  for (const caja of todos('[data-historial]')) {
+    const intentos = intentosDe(documento, caja.dataset.historial!);
+    const mejor = mejorIntento(intentos);
+    mostrarSi('[data-sin-intentos]', mejor === null, caja);
+    mostrarSi('[data-con-intentos]', mejor !== null, caja);
+    escribir('[data-mejor]', mejor ? textoDeIntento(mejor) : '', caja);
+    escribir('[data-ultimo]', mejor ? textoDeIntento(intentos.at(-1)!) : '', caja);
+    escribir('[data-cantidad]', String(intentos.length), caja);
+    // Del más nuevo al más viejo.
+    caja.querySelector('[data-intentos]')?.replaceChildren(
+      ...[...intentos]
+        .reverse()
+        .map((intento) => Object.assign(document.createElement('li'), { textContent: textoDeIntento(intento) })),
+    );
+  }
+}
+
 function mostrar(catalogo: EtapaDeCatalogo[], { documento, aviso }: Lectura) {
   mostrarAviso(aviso ? textoDeAviso(aviso) : '');
   mostrarSubtemas(documento);
+  mostrarCuestionarios(documento);
 
   const global = avanceGlobal(catalogo, documento);
   escribir('[data-global="porcentaje"]', porcentaje(global.fraccion));

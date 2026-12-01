@@ -3,7 +3,7 @@
  * Funciones puras.
  */
 import type { EtapaDeCatalogo, SubtemaDeCatalogo, UnidadDeCatalogo } from './catalogo.ts';
-import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema, IntentoDeCuestionario } from './tipos.ts';
 
 export type EstadoDeUnidad = 'no-iniciada' | 'en-estudio' | 'completada';
 export type EstadoDeEtapa = 'no-iniciada' | 'en-practica' | 'aprobada';
@@ -51,7 +51,23 @@ export function diapositivaInicial(documento: DocumentoDeProgreso, subtema: stri
   return guardada <= total ? guardada : 1;
 }
 
-export const subtemasDeEtapa = (etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
+/** Los intentos de una unidad, del más viejo al más nuevo (orden en que se guardaron). */
+export const intentosDe = (documento: DocumentoDeProgreso, unidad: string): IntentoDeCuestionario[] =>
+  propio(documento.cuestionarios, unidad) ?? [];
+
+/**
+ * El de mayor proporción de aciertos (la cantidad de preguntas puede haber
+ * cambiado); si empatan, el más nuevo. `null` sin intentos.
+ */
+export function mejorIntento(intentos: IntentoDeCuestionario[]): IntentoDeCuestionario | null {
+  return intentos.reduce<IntentoDeCuestionario | null>(
+    // a/b >= c/d  <=>  a·d >= c·b, sin decimales.
+    (mejor, i) => (mejor === null || i.aciertos * mejor.total >= mejor.aciertos * i.total ? i : mejor),
+    null,
+  );
+}
+
+export const subtemasDeEtapa =(etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>
   etapa.unidades.filter((u) => u.contenido !== 'planificada').flatMap((u) => u.subtemas);
 
 /**

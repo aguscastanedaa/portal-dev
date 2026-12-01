@@ -15,6 +15,8 @@ import {
   type Pregunta,
   type Resultado,
 } from '../lib/cuestionario/logica.ts';
+import { fechaLocal, registrarIntento } from '../lib/progreso/acciones.ts';
+import { progreso, publicarCambio } from './progreso-compartido.ts';
 
 interface Datos {
   unidad: string;
@@ -131,6 +133,24 @@ function iniciar(app: HTMLElement) {
     vistaDeResultado.hidden = false;
   }
 
+  /** Solo se guardan los intentos terminados. */
+  function guardar({ aciertos, total, fallas }: Resultado) {
+    const lectura = progreso.cambiar((documento) =>
+      registrarIntento(documento, datos.unidad, {
+        fecha: fechaLocal(new Date()),
+        aciertos,
+        total,
+        semilla: intento.semilla,
+        falladas: fallas.map((f) => f.pregunta),
+      }),
+    );
+    // Si falla, el aviso de arriba de la página explica por qué.
+    publicarCambio(lectura);
+    uno('[data-guardado]').textContent = lectura.aviso
+      ? 'Este intento no se pudo guardar.'
+      : 'Intento guardado en tu historial.';
+  }
+
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
     const pregunta = preguntas[intento.indice]!;
@@ -151,7 +171,9 @@ function iniciar(app: HTMLElement) {
   continuar.addEventListener('click', () => {
     intento = avanzar(intento, preguntas);
     if (intento.terminado) {
-      mostrarResultado(resultadoDe(preguntas, intento));
+      const resultado = resultadoDe(preguntas, intento);
+      guardar(resultado);
+      mostrarResultado(resultado);
       uno('[data-puntaje]').focus();
     } else {
       mostrarPregunta();

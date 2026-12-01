@@ -23,6 +23,11 @@ export interface IntentoDeCuestionario {
   total: number;
   /** Reproduce el orden mezclado de las opciones. */
   semilla: number;
+  /**
+   * Ids de las preguntas falladas (M4). Si está, tiene `total - aciertos`
+   * elementos. Un intento sin este campo sigue siendo válido.
+   */
+  falladas?: string[];
 }
 
 export interface RegistroDeEtapa {

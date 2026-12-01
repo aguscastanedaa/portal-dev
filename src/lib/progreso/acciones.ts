@@ -1,5 +1,5 @@
 /** Cambios sobre el progreso. Funciones puras: devuelven un documento nuevo. */
-import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema, IntentoDeCuestionario } from './tipos.ts';
 
 /** Fecha local (no UTC) en formato AAAA-MM-DD. */
 export function fechaLocal(momento: Date): string {
@@ -40,6 +40,19 @@ export function recordarDiapositiva(
   const otras = Object.entries(documento.diapositivas).filter(([id]) => id !== subtema);
   const diapositivas = Object.fromEntries(numero <= 1 ? otras : [...otras, [subtema, numero]]);
   return { ...documento, diapositivas };
+}
+
+/**
+ * Agrega un intento terminado al final del historial de la unidad. No cambia el
+ * estado de ningún subtema: eso se elige a mano.
+ */
+export function registrarIntento(
+  documento: DocumentoDeProgreso,
+  unidad: string,
+  intento: IntentoDeCuestionario,
+): DocumentoDeProgreso {
+  const previos = Object.hasOwn(documento.cuestionarios, unidad) ? documento.cuestionarios[unidad]! : [];
+  return { ...documento, cuestionarios: { ...documento.cuestionarios, [unidad]: [...previos, intento] } };
 }
 
 /** Sin registro, la prueba está pendiente. */

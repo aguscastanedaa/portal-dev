@@ -12,7 +12,7 @@ import {
   type EstadoDeEtapa,
   type EstadoDeUnidad,
 } from './derivar.ts';
-import type { DocumentoDeProgreso, EstadoDeSubtema } from './tipos.ts';
+import type { DocumentoDeProgreso, EstadoDeSubtema, IntentoDeCuestionario } from './tipos.ts';
 
 export const NOMBRE_DE_ESTADO_DE_SUBTEMA: Record<EstadoDeSubtema, string> = {
   'no-iniciado': 'No iniciado',
@@ -79,4 +79,10 @@ export function notaDeAvanceGlobal({ excluidas }: AvanceGlobal): string {
 export function fechaLegible(fecha: string): string {
   const [anio, mes, dia] = fecha.split('-');
   return `${dia}/${mes}/${anio}`;
+}
+
+/** "8 de 10 aciertos (80 %) · 01/12/2026" */
+export function textoDeIntento({ aciertos, total, fecha }: IntentoDeCuestionario): string {
+  const palabra = total === 1 ? 'acierto' : 'aciertos';
+  return `${aciertos} de ${total} ${palabra} (${porcentaje(aciertos / total)}) · ${fechaLegible(fecha)}`;
 }

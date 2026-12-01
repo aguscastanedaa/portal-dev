@@ -27,6 +27,11 @@ export interface Progreso {
   leer(): Lectura;
   /** Aplica un cambio sobre lo guardado y devuelve lo que corresponde mostrar. */
   cambiar(cambio: (documento: DocumentoDeProgreso) => DocumentoDeProgreso): Lectura;
+  /**
+   * Reemplaza todo el progreso (importación). Devuelve `false` si no se pudo
+   * escribir, y entonces no cambia nada, ni guardado ni a la vista.
+   */
+  reemplazar(documento: DocumentoDeProgreso): boolean;
 }
 
 export function textoDeAviso(aviso: Aviso): string {
@@ -70,6 +75,18 @@ export function crearProgreso(almacen: Almacen | null, ahora: () => number = Dat
     return { documento, aviso: null };
   }
 
+  /** Lanza si no se puede. Antes de pisar algo que no se leyó entero, lo copia. */
+  function escribir(destino: Almacen, documento: DocumentoDeProgreso) {
+    const previo = destino.getItem(CLAVE_DE_PROGRESO);
+    const { resultado } = interpretarProgreso(previo);
+    // Si la copia falla, no se pisa el original.
+    if (previo !== null && (resultado === 'ilegible' || resultado === 'parcial')) {
+      destino.setItem(`${CLAVE_DE_PROGRESO}.respaldo.${ahora()}`, previo);
+    }
+    destino.setItem(CLAVE_DE_PROGRESO, JSON.stringify(documento));
+    sinGuardar = null;
+  }
+
   function cambiar(cambio: (documento: DocumentoDeProgreso) => DocumentoDeProgreso): Lectura {
     const actual = leer();
     const documento = cambio(actual.documento);
@@ -78,14 +95,7 @@ export function crearProgreso(almacen: Almacen | null, ahora: () => number = Dat
       return sinGuardar;
     }
     try {
-      const previo = almacen.getItem(CLAVE_DE_PROGRESO);
-      const { resultado } = interpretarProgreso(previo);
-      // Si la copia falla, no se pisa el original.
-      if (previo !== null && (resultado === 'ilegible' || resultado === 'parcial')) {
-        almacen.setItem(`${CLAVE_DE_PROGRESO}.respaldo.${ahora()}`, previo);
-      }
-      almacen.setItem(CLAVE_DE_PROGRESO, JSON.stringify(documento));
-      sinGuardar = null;
+      escribir(almacen, documento);
       return { documento, aviso: null };
     } catch {
       sinGuardar = { documento, aviso: { tipo: 'no-guardado' } };
@@ -93,5 +103,15 @@ export function crearProgreso(almacen: Almacen | null, ahora: () => number = Dat
     }
   }
 
-  return { leer, cambiar };
+  function reemplazar(documento: DocumentoDeProgreso): boolean {
+    if (!almacen) return false;
+    try {
+      escribir(almacen, documento);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { leer, cambiar, reemplazar };
 }

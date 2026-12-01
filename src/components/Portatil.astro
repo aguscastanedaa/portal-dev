@@ -1,0 +1,146 @@
+---
+/**
+ * Exportar e importar el progreso, al pie de la barra lateral (especificación 4
+ * y 5.9). Necesita JavaScript: sin él los botones no se muestran.
+ */
+const FILAS = [
+  ['subtemas', 'Estados de subtema'],
+  ['intentos', 'Intentos de cuestionario'],
+  ['etapas', 'Pruebas de etapa'],
+  ['diapositivas', 'Diapositivas recordadas'],
+];
+---
+
+<div class="portatil" data-portatil hidden>
+  <button type="button" class="secundario" data-portatil-accion="exportar">Exportar progreso</button>
+  <button type="button" class="secundario" data-portatil-accion="importar">Importar progreso</button>
+  <input type="file" accept=".json,application/json" data-portatil-archivo hidden />
+  <p class="estado" role="status" data-portatil-estado></p>
+
+  <dialog data-portatil-dialogo aria-labelledby="portatil-titulo" aria-describedby="portatil-mensaje">
+    <h2 id="portatil-titulo" data-portatil-titulo></h2>
+    <p id="portatil-mensaje" data-portatil-mensaje></p>
+    <table data-portatil-comparacion hidden>
+      <caption class="solo-lectores">Registros que tenés ahora y registros del archivo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Registros</th>
+          <th scope="col">Ahora</th>
+          <th scope="col">Del archivo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {FILAS.map(([clave, nombre]) => (
+          <tr data-fila={clave}>
+            <th scope="row">{nombre}</th>
+            <td data-columna="ahora" />
+            <td data-columna="archivo" />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <ul data-portatil-notas></ul>
+    <div class="acciones">
+      <button type="button" class="secundario" data-portatil-cerrar autofocus></button>
+      <button type="button" data-portatil-confirmar hidden>Reemplazar mi progreso</button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import '../scripts/portatil.ts';
+</script>
+
+<style>
+  .portatil {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0 0.25rem;
+  }
+
+  .estado {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .estado:empty {
+    position: absolute;
+  }
+
+  dialog {
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: 1.25rem;
+    border: 2px solid var(--acento);
+    border-radius: var(--radio-tarjeta);
+    background: var(--fondo-tarjeta);
+    color: var(--texto);
+    overflow-wrap: anywhere;
+  }
+
+  dialog::backdrop {
+    background: rgb(27 27 26 / 55%);
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 0.75rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--borde);
+    text-align: left;
+    overflow-wrap: normal;
+  }
+
+  /* "Ahora" no se parte en dos líneas. */
+  thead th + th {
+    white-space: nowrap;
+  }
+
+  td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  ul:empty {
+    display: none;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 48rem) {
+    .portatil {
+      flex-flow: row wrap;
+      align-items: center;
+    }
+  }
+</style>

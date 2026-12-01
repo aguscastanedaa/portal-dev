@@ -404,6 +404,35 @@ describe('cuestionario (M4)', () => {
   });
 });
 
+describe('historial y progreso portátil (M4)', () => {
+  test('la tarjeta del cuestionario trae el historial vacío', async () => {
+    const tarjeta = trozo(await pagina('unidades/e0-beta'), 'aria-labelledby="cuestionario"', '</section>');
+    assert.match(tarjeta, /<div class="historial" data-historial="e0-beta">/);
+    assert.match(tarjeta, /<p data-sin-intentos>Todavía sin intentos\.<\/p>/);
+    assert.equal(veces(tarjeta, /data-con-intentos hidden/g), 3);
+    assert.match(tarjeta, /<span data-mejor><\/span>/);
+    assert.match(tarjeta, /<ol data-intentos reversed><\/ol>/);
+  });
+
+  test('exportar e importar están al pie de la barra en todas las páginas, ocultos sin script', async () => {
+    for (const ruta of ['roadmap', 'unidades/e0-beta', 'unidades/e0-beta/e0-beta-uno', 'unidades/e0-beta/cuestionario', 'glosario']) {
+      const barra = trozo(await pagina(ruta), '<header class="lateral"', '</header>');
+      assert.match(barra, /<div class="portatil" data-portatil hidden>/, ruta);
+      assert.ok(barra.indexOf('Avance global') < barra.indexOf('Exportar progreso'), ruta);
+      assert.match(barra, />Exportar progreso<\/button>[\s\S]*>Importar progreso<\/button>/, ruta);
+      assert.match(barra, /<dialog data-portatil-dialogo/, ruta);
+    }
+  });
+
+  test('la página lleva los ids de todo el contenido, también los de unidades planificadas', async () => {
+    const html = await readFile(path.join(sitio, 'dist/roadmap/index.html'), 'utf8');
+    const ids = JSON.parse(/<script type="application\/json" id="ids-del-contenido"[^>]*>([\s\S]*?)<\/script>/.exec(html)![1]!);
+    assert.deepEqual(ids.etapas, ['e0', 'e1', 'e2']);
+    assert.deepEqual(ids.unidades.sort(), ['e0-alfa', 'e0-beta', 'e1-delta', 'e1-gama', 'e2-epsilon']);
+    assert.equal(ids.subtemas.length, 7);
+  });
+});
+
 describe('enlaces que M1 dejó sin destino', () => {
   test('la etapa enlaza sus unidades parciales y escritas, no las planificadas', async () => {
     const unidades = trozo(await pagina('etapas/e1'), 'aria-labelledby="unidades"', '</section>');

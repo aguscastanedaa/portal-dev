@@ -1,5 +1,6 @@
 ---
 import BarraLateral, { type Seccion } from '../components/BarraLateral.astro';
+import Portatil from '../components/Portatil.astro';
 import { avanceGlobal } from '../lib/progreso/derivar.ts';
 import { notaDeAvanceGlobal, porcentaje } from '../lib/progreso/textos.ts';
 import { documentoVacio } from '../lib/progreso/tipos.ts';
@@ -12,10 +13,17 @@ interface Props {
 }
 
 const { titulo, seccion } = Astro.props;
-const { catalogo } = await leerContenido();
+const { catalogo, etapas, unidades, subtemas } = await leerContenido();
 const inicial = avanceGlobal(catalogo, documentoVacio());
 // "<" escapado: el JSON no puede cerrar la etiqueta <script>.
-const catalogoJson = JSON.stringify(catalogo).replaceAll('<', '\\u003c');
+const json = (valor: unknown) => JSON.stringify(valor).replaceAll('<', '\\u003c');
+const catalogoJson = json(catalogo);
+// Todos los ids del contenido: al importar se descarta lo que no exista.
+const idsJson = json({
+  etapas: etapas.map((e) => e.data.id),
+  unidades: unidades.map((u) => u.data.id),
+  subtemas: subtemas.map((s) => s.data.id),
+});
 ---
 
 <!doctype html>
@@ -36,6 +44,7 @@ const catalogoJson = JSON.stringify(catalogo).replaceAll('<', '\\u003c');
           <div class="barra" aria-hidden="true"><span data-global="barra"></span></div>
           <p class="nota">{notaDeAvanceGlobal(inicial)}</p>
         </div>
+        <Portatil />
       </BarraLateral>
       <main class="contenido" id="contenido" tabindex="-1">
         <noscript>
@@ -50,6 +59,7 @@ const catalogoJson = JSON.stringify(catalogo).replaceAll('<', '\\u003c');
       </main>
     </div>
     <script type="application/json" id="catalogo" is:inline set:html={catalogoJson}></script>
+    <script type="application/json" id="ids-del-contenido" is:inline set:html={idsJson}></script>
     <script>
       import '../scripts/progreso.ts';
     </script>
