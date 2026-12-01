@@ -27,3 +27,17 @@ Especificación 5.8: lista alfabética con buscador; de cada término, definici�
 
 - La búsqueda no ordena por relevancia y no resalta lo encontrado.
 - "Aparece en" se calcula con lo declarado, no revisa el texto de cada subtema (para eso está el validador).
+
+## Menú del celular (parte B)
+
+Especificación 4: "En celular la barra se vuelve un menú desplegable".
+
+- **Punto de corte:** 768 px (`48rem`, el mismo que ya usaba la barra). Hasta ahí (inclusive) hay menú; desde 769 px, la barra lateral fija de siempre.
+- **Con JavaScript** (la clase `js` en `<html>` la pone un script en línea en el `<head>`, antes de dibujar, para que no haya un salto de diseño): la barra de arriba es una franja angosta y pegajosa con el nombre del portal y el botón "Menú" (44 px como mínimo). El resto (los cuatro enlaces, el avance global y Exportar/Importar progreso) va en un cajón que entra desde la izquierda (`min(20rem, 85vw)`), con un fondo que oscurece la página. La copia de seguridad (parte C) vive en el mismo bloque de progreso, así que también queda adentro.
+- **Abierto:** el panel tiene `role="dialog"`, `aria-modal="true"` y `aria-label="Menú"`; el contenido y el enlace "Saltar al contenido" quedan `inert` (no se pueden tocar ni enfocar); el fondo de la página no se desplaza. El foco pasa a "Cerrar menú". Tab y Mayús+Tab dan la vuelta dentro del panel (`src/lib/menu/foco.ts`, función pura con pruebas).
+- **Se cierra** con Esc, con "Cerrar menú", con el botón "Menú", tocando el fondo y al elegir un enlace. En los tres primeros casos el foco vuelve al botón "Menú"; al elegir un enlace se carga otra página, que arranca con el menú cerrado. Si se ensancha la ventana con el menú abierto, se cierra y vuelve la barra fija.
+- **Diálogo de importar:** si está abierto dentro del menú, Esc cierra solo el diálogo (nativo); otro Esc cierra el menú.
+- **Sin JavaScript:** no hay botón; la navegación es una lista de enlaces antes del contenido, como hasta ahora. Exportar e Importar no se muestran (necesitan script).
+- **Movimiento reducido:** el cajón entra con un desplazamiento corto de 0,15 s solo si el usuario no pidió reducir el movimiento (`prefers-reduced-motion`); si lo pidió, aparece sin animación.
+- **Ya no agranda el bloque de arriba:** con JavaScript la franja mide unos 60 px; antes (M4) los botones de progreso se sumaban a la barra desplegada. Se quitó el estilo de M4 que los ponía en fila a ancho angosto.
+- **Decisión simple:** el panel se oculta con `display: none` (no con transición de salida), así lo cerrado nunca queda en el orden de tabulación.

@@ -33,6 +33,10 @@ const idsJson = json({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <!-- Antes de dibujar: con JavaScript el menú del celular es un cajón; sin él, una lista. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <title>{titulo} · Formación</title>
   </head>
   <body>

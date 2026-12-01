@@ -510,3 +510,26 @@ describe('glosario (M5)', () => {
     assert.equal(ids.length, new Set(ids).size);
   });
 });
+
+describe('menú del celular (M5)', () => {
+  test('todas las páginas tienen el botón, el panel con la navegación y la marca js antes de dibujar', async () => {
+    for (const ruta of ['roadmap', 'glosario', 'unidades/e0-beta/cuestionario', 'etapas/e0']) {
+      const html = await pagina(ruta);
+      assert.match(html, /<html lang="es"/, ruta);
+      assert.match(html, /<button type="button" class="secundario boton-menu" data-menu-abrir aria-expanded="false" aria-controls="panel-menu">/, ruta);
+      const panel = trozo(html, 'id="panel-menu"', '</header>');
+      assert.match(panel, /<nav aria-label="Principal">/, ruta);
+      assert.match(panel, /data-menu-cerrar/, ruta);
+      assert.match(panel, /class="avance-global"/, ruta);
+      assert.match(panel, /data-portatil-accion="exportar"/, ruta);
+      assert.match(panel, /data-portatil-accion="importar"/, ruta);
+      const crudo = await readFile(path.join(sitio, 'dist', ruta, 'index.html'), 'utf8');
+      assert.match(crudo, /<script>\s*document\.documentElement\.classList\.add\('js'\);?\s*<\/script>/, ruta);
+    }
+  });
+
+  test('la navegación viene antes del contenido en el orden del documento (sin JavaScript queda como lista arriba)', async () => {
+    const html = await pagina('roadmap');
+    assert.ok(html.indexOf('<nav aria-label="Principal">') < html.indexOf('id="contenido"'));
+  });
+});

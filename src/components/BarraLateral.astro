@@ -18,16 +18,30 @@ const ruta = Astro.url.pathname.replace(/\/$/, '');
 const actual = (id: Seccion) => (ruta === `/${id}` ? 'page' : id === seccion ? 'true' : undefined);
 ---
 
-<header class="lateral">
-  <p class="marca">Formación<span>Ingeniería de software</span></p>
-  <nav aria-label="Principal">
-    <ul class="menu">
-      {secciones.map(({ id, nombre }) => (
-        <li>
-          <a href={`/${id}`} aria-current={actual(id)}>{nombre}</a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-  <slot />
+<header class="lateral" data-menu>
+  <div class="cabecera">
+    <p class="marca">Formación<span>Ingeniería de software</span></p>
+    <!-- Solo se muestra con JavaScript y a ancho de celular (global.css). -->
+    <button type="button" class="secundario boton-menu" data-menu-abrir aria-expanded="false" aria-controls="panel-menu">
+      <span class="icono-menu" aria-hidden="true"></span>Menú
+    </button>
+  </div>
+  <div class="velo" data-menu-velo aria-hidden="true"></div>
+  <div class="panel" id="panel-menu" data-menu-panel>
+    <button type="button" class="secundario cerrar-menu" data-menu-cerrar>Cerrar menú</button>
+    <nav aria-label="Principal">
+      <ul class="menu">
+        {secciones.map(({ id, nombre }) => (
+          <li>
+            <a href={`/${id}`} aria-current={actual(id)}>{nombre}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <slot />
+  </div>
 </header>
+
+<script>
+  import '../scripts/menu.ts';
+</script>
