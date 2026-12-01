@@ -29,7 +29,7 @@ En el listado, en la página de etapa y en el detalle se muestra "En construcci�
 
 - Una tarjeta por subtema, según `orden`. Muestra además la marca "Opcional", que explica por qué un subtema no cuenta para el avance.
 - Cada referencia: obligatoria u opcional, recurso (enlace a su ficha) y parte exacta. Con `parteTipo: completo` dice "Recurso completo".
-- El cuestionario figura deshabilitado ("Disponible más adelante").
+- La tarjeta del cuestionario enlaza a su página y muestra el historial (M4, [ADR 006](006-cuestionario-y-progreso-portatil.md)). En M2 figuraba deshabilitada.
 
 ## Página de subtema
 

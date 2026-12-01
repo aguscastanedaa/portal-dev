@@ -1,7 +1,7 @@
 # ADR 002: Estados y progreso
 
 - Estado: aceptada (resume la ESPECIFICACION_v1.1.2, secciones 5 y 7). Se implementa en M1 a M4.
-- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados), tras M1 (estado de unidad sin opcionales; `parcial` exige descripción), en M2.1 (estado de lo escrito) y en M3 (última diapositiva vista).
+- Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados), tras M1 (estado de unidad sin opcionales; `parcial` exige descripción), en M2.1 (estado de lo escrito), en M3 (última diapositiva vista) y en M4 (preguntas falladas, exportar e importar).
 
 ## Contexto
 
@@ -83,7 +83,10 @@ global = Σ(horasEstimadas de la etapa × avance de la etapa) / Σ(horasEstimada
 
 ## Cuestionarios
 
-Cada intento se guarda con `fecha`, `aciertos`, `total` y `semilla` (el orden de las opciones se mezcla y la semilla lo reproduce). Son solo señal de repaso: no habilitan nada.
+Cada intento terminado se guarda, por unidad, con `fecha`, `aciertos`, `total`, `semilla` (el orden de las opciones se mezcla y la semilla lo reproduce) y, desde M4, `falladas` (ids de las preguntas mal respondidas). Son solo señal de repaso: no habilitan nada ni cambian estados. Detalle en el [ADR 006](006-cuestionario-y-progreso-portatil.md).
+
+- `falladas` es opcional al leer: un intento sin ese campo sigue siendo válido, sin cambiar `version`. Si está, tiene `total - aciertos` ids distintos; si no, el intento se considera dañado.
+- Una versión anterior de la app leería el intento sin `falladas` y lo perdería al volver a guardar.
 
 ## Guardado (C10)
 
@@ -93,7 +96,9 @@ Clave de `localStorage`: `formacion.progreso.v1`. Forma (esquema v0.2, sección 
 {
   "version": 1,
   "subtemas": { "e0-terminal-shell-basico": { "estado": "completado", "fecha": "2026-12-14" } },
-  "cuestionarios": { "e0-terminal": [{ "fecha": "2026-12-16", "aciertos": 8, "total": 10, "semilla": 12345 }] },
+  "cuestionarios": {
+    "e0-terminal": [{ "fecha": "2026-12-16", "aciertos": 8, "total": 10, "semilla": 12345, "falladas": ["q2", "q7"] }]
+  },
   "etapas": { "e0": { "pruebaDeEtapa": "aprobada", "fecha": "2026-12-18" } },
   "diapositivas": { "e0-terminal-shell-basico": 7 }
 }
@@ -104,14 +109,10 @@ Clave de `localStorage`: `formacion.progreso.v1`. Forma (esquema v0.2, sección 
 - `diapositivas` guarda, por id de subtema, la última diapositiva vista (desde 1). La primera no se guarda: sin registro, se abre en la primera.
 - Si el número ya no existe porque la presentación cambió, se abre en la primera. El registro viejo queda hasta que se navegue.
 - Se guarda al cambiar de diapositiva, no al abrir la página. Ver diapositivas **no** cambia el estado del subtema.
-- Si lo guardado está dañado (entero o en parte), navegar **no** lo pisa: solo un cambio hecho a propósito (estado o prueba) lo reemplaza, previa copia.
+- Si lo guardado está dañado (entero o en parte), navegar **no** lo pisa: solo un cambio hecho a propósito (estado, prueba, intento terminado o importación) lo reemplaza, previa copia.
 - **Migración:** el campo se agregó sin cambiar `version` ni la clave. Un documento anterior se lee completo y sin aviso, con `diapositivas` vacío; se agrega en el siguiente guardado. Una versión anterior de la app leería el documento nuevo como "parcial" (haría una copia antes de escribir).
 - La elección de ver la explicación ampliada **no** es progreso: se recuerda en `sessionStorage` (`formacion.visor.explicacion`) mientras dure la pestaña.
 
-- Se exporta e importa como `.json` (M4). Importar valida versión y forma, informa cuántos registros entraron y cuántos se descartaron por id inexistente, y pide confirmación antes de reemplazar.
-- Si `localStorage` falla, la app avisa y sigue sin guardar.
+- Se exporta e importa como `.json` (M4). Importar valida versión y forma, informa cuántos registros entraron y cuántos se descartaron por id inexistente, y pide confirmación antes de reemplazar. Un archivo de otra versión se rechaza (ADR 006).
+- Si `localStorage` falla, la app avisa y sigue sin guardar. Una importación que no se puede escribir no cambia nada.
 - Por eso los ids no cambian una vez usados.
-
-## Pendiente de decidir
-
-1. Antes de M4: qué hacer con un progreso importado de una versión de formato distinta.

@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-01 (contenido C1, paso 2).
+Última actualización: 2026-12-01 (M4).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema) y [ADR 005](docs/adr/005-visor.md) (visor). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -78,7 +78,8 @@ src/
   scripts/               TypeScript que corre en el navegador
   styles/global.css      variables de color y estilos comunes
   lib/contenido/         esquemas y lógica pura del contenido
-  lib/progreso/          documento, guardado, estados y avance
+  lib/progreso/          documento, guardado, estados, avance, exportar e importar
+  lib/cuestionario/      mezcla, corrección y resultado
   lib/sitio/             ayudas de las páginas
 scripts/
   validar.ts             npm run validate
@@ -141,7 +142,7 @@ npm run demo:borrar    # borra esa copia
 
 ## Revisar las pantallas con datos ficticios
 
-El contenido real tiene un solo subtema, así que la copia ficticia sigue sirviendo para ver los demás casos. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. La muestra del visor está en <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
+El contenido real tiene un solo subtema, así que la copia ficticia sigue sirviendo para ver los demás casos. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. La muestra del visor está en <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor> y un cuestionario de 11 preguntas en <http://localhost:4330/unidades/e0-beta/cuestionario>. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
 
 Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, usá un archivo (`git commit -F mensaje.txt`).
 
@@ -152,10 +153,10 @@ Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, u
 | `/` | Redirige a `/roadmap` |
 | `/roadmap`, `/etapas/<id>`, `/bibliografia` | Funcionan (M1) |
 | `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Visor de presentaciones (M3) |
-| `/unidades/<unidad>/cuestionario` | M4 |
+| `/unidades/<unidad>/cuestionario` | Funciona (M4), para las unidades con preguntas |
 | `/glosario` | Provisoria: lista los términos y sus definiciones (completa en M5) |
 
-El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Exportar e importar llegan en M4.
+El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Se exporta e importa desde el pie de la barra lateral.
 
 `npm run validate` termina con código 1 si hay errores y 0 si solo hay avisos (`$LASTEXITCODE`).
 
@@ -171,15 +172,16 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Aprobado |
 | C1, paso 1 | [Esquema del subtema `e0-terminal-shell-basico`](docs/contenido/e0-terminal-shell-basico-esquema.md) | Aprobado, con las correcciones del paso 1.1 hechas |
 | M3 | Visor, maximizar, términos en el texto | Aprobado |
-| C1, paso 2 | Texto del subtema `e0-terminal-shell-basico` | Escrito, en borrador; falta la revisión del usuario |
-| M4 | Cuestionario y progreso | Sin empezar |
+| C1, paso 2 | Texto del subtema `e0-terminal-shell-basico` | Aprobado; el usuario lo está leyendo y las correcciones van en otro paso |
+| M4 | Cuestionario, historial, exportar e importar | Hecho; falta la revisión del usuario |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
 
 ## Qué sigue
 
-1. Revisión del subtema `e0-terminal-shell-basico` en el visor (especificación, sección 8: pausa antes de escribir otro).
-2. Confirmar en la máquina del usuario Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor. Las diapositivas 3, 4 y 13 lo marcan como no probado: al confirmarlo se quita la marca.
-3. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0.
+1. Revisión de M4.
+2. Correcciones del subtema `e0-terminal-shell-basico` tras la lectura del usuario.
+3. Confirmar en la máquina del usuario Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor. Las diapositivas 3, 4 y 13 lo marcan como no probado: al confirmarlo se quita la marca.
+4. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0.
 
 ## Estado del contenido
 
@@ -187,7 +189,7 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 |---|---|
 | `e0-terminal` (unidad) | `parcial`, en `borrador` |
 | `e0-terminal-shell-basico` | `borrador`: 25 diapositivas, 20 términos, 5 consignas, 3 preguntas y 3 referencias |
-| Cuestionario de `e0-terminal` | Solo las 3 preguntas del primer subtema; la pantalla llega en M4 |
+| Cuestionario de `e0-terminal` | Solo las 3 preguntas del primer subtema |
 | Demás subtemas y unidades | Sin escribir |
 
 Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario conserva tres términos de ejemplo de formato (archivo, programa y editor de texto).

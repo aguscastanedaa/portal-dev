@@ -38,3 +38,16 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 En la página de un subtema, **←** y **→** cambian de diapositiva, **N** abre y cierra la explicación ampliada y **Esc** sale de pantalla completa. Los términos subrayados abren su definición. El portal recuerda la última diapositiva vista de cada subtema.
 
 Para probar el visor con datos ficticios: `npm run demo` y abrir <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>.
+
+## Cuestionarios
+
+Cada unidad con preguntas tiene su cuestionario, al que se llega desde la unidad o desde sus subtemas. Muestra una pregunta por vez, mezcla las opciones en cada intento y es solo repaso: no cambia ningún estado. Los intentos terminados quedan en el detalle de la unidad.
+
+Con datos ficticios (11 preguntas): `npm run demo` y abrir <http://localhost:4330/unidades/e0-beta/cuestionario>.
+
+## Tu progreso
+
+Se guarda en este navegador y para esta dirección: otro navegador u otro puerto no lo ven, y borrar los datos del sitio lo borra. Al pie de la barra lateral:
+
+- **Exportar progreso** descarga un archivo `.json`. Conviene hacerlo seguido y guardarlo fuera del navegador.
+- **Importar progreso** carga uno de esos archivos y **reemplaza** el progreso actual, después de validarlo y de pedirte confirmación.

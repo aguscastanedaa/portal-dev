@@ -100,7 +100,7 @@ function iniciar(app: HTMLElement) {
     correccion.hidden = false;
     anuncio.textContent = [
       `${veredicto}.`,
-      error === null ? '' : `Qué falla en tu opción: ${error}`,
+      error === null ? '' : `Error de razonamiento de tu opción: ${error}`,
       `Explicación: ${explicacion}`,
     ]
       .filter(Boolean)
