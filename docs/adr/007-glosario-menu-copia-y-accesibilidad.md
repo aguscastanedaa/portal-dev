@@ -41,3 +41,11 @@ Especificación 4: "En celular la barra se vuelve un menú desplegable".
 - **Movimiento reducido:** el cajón entra con un desplazamiento corto de 0,15 s solo si el usuario no pidió reducir el movimiento (`prefers-reduced-motion`); si lo pidió, aparece sin animación.
 - **Ya no agranda el bloque de arriba:** con JavaScript la franja mide unos 60 px; antes (M4) los botones de progreso se sumaban a la barra desplegada. Se quitó el estilo de M4 que los ponía en fila a ancho angosto.
 - **Decisión simple:** el panel se oculta con `display: none` (no con transición de salida), así lo cerrado nunca queda en el orden de tabulación.
+
+## Copia antes de importar (parte C)
+
+El diseño completo (clave `formacion.progreso.v1.copia`, qué se copia y cuándo, almacenamiento lleno, restaurar sin borrar la copia) está en el [ADR 006](006-cuestionario-y-progreso-portatil.md), sección "Copia antes de importar". Decisiones propias de M5:
+
+- Solo se copia un progreso **sano y con algo adentro**; así una copia vacía no reemplaza a una útil.
+- Restaurar no guarda lo que había (no hay "copia de la copia"): lo avisa el diálogo.
+- "Restaurar copia anterior" va junto a Exportar e Importar, también dentro del menú del celular.

@@ -14,6 +14,7 @@ const FILAS = [
 <div class="portatil" data-portatil hidden>
   <button type="button" class="secundario" data-portatil-accion="exportar">Exportar progreso</button>
   <button type="button" class="secundario" data-portatil-accion="importar">Importar progreso</button>
+  <button type="button" class="secundario" data-portatil-accion="restaurar" hidden>Restaurar copia anterior</button>
   <input type="file" accept=".json,application/json" data-portatil-archivo hidden />
   <p class="estado" role="status" data-portatil-estado></p>
 
@@ -21,12 +22,12 @@ const FILAS = [
     <h2 id="portatil-titulo" data-portatil-titulo></h2>
     <p id="portatil-mensaje" data-portatil-mensaje></p>
     <table data-portatil-comparacion hidden>
-      <caption class="solo-lectores">Registros que tenés ahora y registros del archivo</caption>
+      <caption class="solo-lectores" data-portatil-leyenda>Registros que tenés ahora y registros del archivo</caption>
       <thead>
         <tr>
           <th scope="col">Registros</th>
           <th scope="col">Ahora</th>
-          <th scope="col">Del archivo</th>
+          <th scope="col" data-portatil-titulo-archivo>Del archivo</th>
         </tr>
       </thead>
       <tbody>
@@ -42,7 +43,7 @@ const FILAS = [
     <ul data-portatil-notas></ul>
     <div class="acciones">
       <button type="button" class="secundario" data-portatil-cerrar autofocus></button>
-      <button type="button" data-portatil-confirmar hidden>Reemplazar mi progreso</button>
+      <button type="button" data-portatil-confirmar hidden></button>
     </div>
   </dialog>
 </div>

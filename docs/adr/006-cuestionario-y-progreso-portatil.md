@@ -53,13 +53,26 @@ Los textos de las preguntas se muestran como texto plano (sin Markdown ni marcas
 2. Los registros con ids que no existen en el contenido se descartan y se cuentan (cada intento cuenta como un registro).
 3. Los campos que el portal no usa se ignoran y se informan.
 4. Un diálogo muestra cuántos registros de cada tipo hay ahora y cuántos trae el archivo, y pide confirmación. El foco empieza en "Cancelar".
-5. Se **reemplaza** todo; no se combina. No se hace copia de un progreso anterior legible (el diálogo sugiere exportarlo antes). Si no se puede escribir, no cambia nada.
+5. Se **reemplaza** todo; no se combina. Antes se guarda una copia del progreso anterior (ver "Copia antes de importar"). Si no se puede escribir, no cambia nada.
 
 Con esto queda resuelto el pendiente del ADR 002: un archivo de otra versión se rechaza.
 
+## Copia antes de importar (M5)
+
+Agregada en M5 (ADR 007); antes de eso la importación no guardaba copia de un progreso legible.
+
+- **Una sola copia**, en otra clave de `localStorage`: `formacion.progreso.v1.copia`. Forma: `{ "version": 1, "fecha": "AAAA-MM-DD", "documento": { …progreso anterior… } }`. La `version` es la del progreso; la copia se lee con las mismas reglas que el progreso (`interpretarProgreso`), así que una copia dañada, de otra versión o con un registro mal formado se declara ilegible y no se usa.
+- **Cuándo se copia:** al confirmar una importación, si lo guardado se lee entero (sin avisos) **y tiene al menos un registro**. Si no hay nada guardado o está vacío, la copia que ya existía no se toca (una copia vacía no pisa una útil). Si lo guardado está dañado o es parcial, sigue valiendo el respaldo de siempre (`formacion.progreso.v1.respaldo.<momento>`, ADR 002): no es una copia restaurable.
+- **Orden de escritura:** primero la copia, después el progreso nuevo. Si falla la copia, no se escribe nada más. Si falla el progreso nuevo con la copia ya hecha, la copia es igual a lo que sigue guardado.
+- **Sin lugar para la copia:** no cambia nada y el diálogo avisa, con la tabla de lo que se reemplaza, que seguir sin copia hace perder el progreso actual. Los botones son "Cancelar" (con el foco) y "Reemplazar sin copia"; solo ese último continúa. La copia que ya existía no se borra para hacer lugar. Si tampoco hay lugar para el progreso nuevo, "No se importó nada" y lo anterior queda intacto.
+- **"Restaurar copia anterior":** botón junto a Exportar e Importar, visible solo si hay algo guardado en la clave de la copia (incluso si está dañada: así se puede explicar por qué no sirve). Muestra un diálogo con la fecha de la copia y la tabla "Ahora" contra "De la copia", con el foco en "Cancelar". Al confirmar reemplaza el progreso por la copia; si lo guardado estaba dañado, se respalda antes como siempre.
+- **Restaurar no borra la copia:** se puede restaurar varias veces. Solo la reemplaza una nueva importación.
+- **Decisión simple:** restaurar **no** guarda lo que había antes de restaurar (eso pisaría la copia y rompería "restaurar no la borra"). El diálogo lo dice y sugiere exportar antes. Una copia ilegible no se borra: queda hasta que una importación la reemplace.
+- **Errores:** almacenamiento bloqueado → no se ve el botón y importar no puede escribir; lleno o con fallas → mensajes de arriba.
+
 ## Dónde están los botones
 
-Al pie de la barra lateral, debajo del avance global (especificación 4 y 5.9). En pantallas angostas la barra todavía es un bloque arriba de la página y los botones van ahí; el menú desplegable es de M5. Sin JavaScript no se muestran.
+Al pie de la barra lateral, debajo del avance global (especificación 4 y 5.9). En pantallas angostas (hasta 768 px) están dentro del menú desplegable, que llegó en M5 (ADR 007). Sin JavaScript no se muestran.
 
 ## Limitaciones
 

@@ -1,6 +1,6 @@
 # ADR 002: Estados y progreso
 
-- Estado: aceptada (resume la ESPECIFICACION_v1.1.2, secciones 5 y 7). Se implementa en M1 a M4.
+- Estado: aceptada (resume la ESPECIFICACION_v1.1.2, secciones 5 y 7). Se implementa en M1 a M5.
 - Fecha: 2026-11-30. Actualizada tras M0 (estado `parcial` y avance con subtemas planificados), tras M1 (estado de unidad sin opcionales; `parcial` exige descripción), en M2.1 (estado de lo escrito), en M3 (última diapositiva vista) y en M4 (preguntas falladas, exportar e importar).
 
 ## Contexto
@@ -115,4 +115,5 @@ Clave de `localStorage`: `formacion.progreso.v1`. Forma (esquema v0.2, sección 
 
 - Se exporta e importa como `.json` (M4). Importar valida versión y forma, informa cuántos registros entraron y cuántos se descartaron por id inexistente, y pide confirmación antes de reemplazar. Un archivo de otra versión se rechaza (ADR 006).
 - Si `localStorage` falla, la app avisa y sigue sin guardar. Una importación que no se puede escribir no cambia nada.
+- **Copia (M5):** al importar se guarda una única copia del progreso anterior sano en `formacion.progreso.v1.copia` (con `version` y `fecha`), y "Restaurar copia anterior" vuelve a ella sin borrarla. Es una clave aparte del progreso y de los respaldos `.respaldo.<momento>` de datos dañados. Detalle en el [ADR 006](006-cuestionario-y-progreso-portatil.md).
 - Por eso los ids no cambian una vez usados.

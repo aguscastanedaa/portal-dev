@@ -3,6 +3,7 @@
  * validación entera y sin confirmar.
  */
 import { fechaLocal } from '../lib/progreso/acciones.ts';
+import { fechaLegible } from '../lib/progreso/textos.ts';
 import {
   contarRegistros,
   exportarProgreso,
@@ -20,8 +21,10 @@ interface Mensaje {
   titulo: string;
   mensaje: string;
   notas?: string[];
-  /** Con comparación, se pide confirmación. */
-  comparacion?: { ahora: Conteo; archivo: Conteo };
+  /** Con comparación, se pide confirmación. `origen` es de dónde vienen los registros nuevos. */
+  comparacion?: { ahora: Conteo; archivo: Conteo; origen?: 'archivo' | 'copia' };
+  /** Texto del botón que confirma (por defecto, reemplazar). */
+  textoDeConfirmar?: string;
   confirmar?: () => void;
 }
 
@@ -30,6 +33,7 @@ function iniciar(caja: HTMLElement) {
   const ids = JSON.parse(document.getElementById('ids-del-contenido')!.textContent!) as IdsDelContenido;
   const botonExportar = uno('[data-portatil-accion="exportar"]');
   const botonImportar = uno('[data-portatil-accion="importar"]');
+  const botonRestaurar = uno('[data-portatil-accion="restaurar"]');
   const archivo = uno<HTMLInputElement>('[data-portatil-archivo]');
   const estado = uno('[data-portatil-estado]');
   const dialogo = uno<HTMLDialogElement>('[data-portatil-dialogo]');
@@ -39,7 +43,7 @@ function iniciar(caja: HTMLElement) {
   /** El botón que abrió el diálogo: ahí vuelve el foco al cerrarlo. */
   let origen = botonImportar;
 
-  function mostrar({ titulo, mensaje, notas = [], comparacion, confirmar: accion }: Mensaje) {
+  function mostrar({ titulo, mensaje, notas = [], comparacion, textoDeConfirmar, confirmar: accion }: Mensaje) {
     uno('[data-portatil-titulo]').textContent = titulo;
     uno('[data-portatil-mensaje]').textContent = mensaje;
     uno('[data-portatil-notas]').replaceChildren(
@@ -48,6 +52,11 @@ function iniciar(caja: HTMLElement) {
     const tabla = uno('[data-portatil-comparacion]');
     tabla.hidden = !comparacion;
     if (comparacion) {
+      const deCopia = comparacion.origen === 'copia';
+      uno('[data-portatil-titulo-archivo]').textContent = deCopia ? 'De la copia' : 'Del archivo';
+      uno('[data-portatil-leyenda]').textContent = deCopia
+        ? 'Registros que tenés ahora y registros de la copia'
+        : 'Registros que tenés ahora y registros del archivo';
       for (const fila of tabla.querySelectorAll<HTMLElement>('[data-fila]')) {
         const clave = fila.dataset.fila as keyof Conteo;
         fila.querySelector('[data-columna="ahora"]')!.textContent = String(comparacion.ahora[clave]);
@@ -56,6 +65,7 @@ function iniciar(caja: HTMLElement) {
     }
     alConfirmar = accion;
     confirmar.hidden = !accion;
+    confirmar.textContent = textoDeConfirmar ?? 'Reemplazar mi progreso';
     cerrar.textContent = accion ? 'Cancelar' : 'Cerrar';
     if (!dialogo.open) dialogo.showModal();
     // El foco empieza en la salida que no cambia nada.
@@ -89,15 +99,94 @@ function iniciar(caja: HTMLElement) {
     estado.textContent = notas.join(' ');
   }
 
-  function aplicar(documento: DocumentoDeProgreso, descartados: number) {
-    if (!progreso.reemplazar(documento)) {
+  /** Muestra u oculta "Restaurar copia anterior" según haya una copia guardada. */
+  function actualizarRestaurar() {
+    botonRestaurar.hidden = progreso.copia().tipo === 'ninguna';
+  }
+
+  function aplicar(
+    documento: DocumentoDeProgreso,
+    descartados: number,
+    comparacion: Mensaje['comparacion'],
+    sinCopia = false,
+  ) {
+    const { documento: anterior, aviso } = progreso.leer();
+    const habiaAlgo = aviso === null && totalDeRegistros(contarRegistros(anterior)) > 0;
+    const resultado = progreso.importar(documento, { sinCopia });
+    if (resultado === 'sin-lugar-para-copia') {
+      // Nada cambió: para seguir sin copia hace falta una confirmación explícita.
+      mostrar({
+        titulo: 'No hay lugar para la copia',
+        mensaje:
+          'No se pudo guardar la copia de tu progreso actual: el almacenamiento del navegador está lleno. Todavía no cambió nada. Si seguís sin copia, tu progreso actual se pierde y no vas a poder volver a él.',
+        notas: ['Para conservarlo, cancelá y exportalo antes.'],
+        ...(comparacion ? { comparacion } : {}),
+        textoDeConfirmar: 'Reemplazar sin copia',
+        confirmar: () => aplicar(documento, descartados, comparacion, true),
+      });
+      return;
+    }
+    if (resultado === 'no-guardado') {
       rechazar('No se pudo guardar: el almacenamiento del navegador está bloqueado o lleno.');
       return;
     }
     publicarCambio(progreso.leer());
+    actualizarRestaurar();
+    const notas = sinCopia
+      ? ['No se guardó copia de tu progreso anterior.']
+      : habiaAlgo
+        ? ['Se guardó una copia de tu progreso anterior. Podés volver a ella con "Restaurar copia anterior".']
+        : ['No había progreso sano para copiar; la copia anterior, si existía, se conserva.'];
     mostrar({
       titulo: 'Progreso importado',
       mensaje: `Registros importados: ${totalDeRegistros(contarRegistros(documento))}. Descartados por id inexistente: ${descartados}.`,
+      notas,
+    });
+  }
+
+  function restaurar() {
+    origen = botonRestaurar;
+    estado.textContent = '';
+    const copia = progreso.copia();
+    if (copia.tipo === 'ninguna') {
+      actualizarRestaurar();
+      rechazar('No hay una copia anterior guardada.');
+      return;
+    }
+    if (copia.tipo === 'ilegible') {
+      rechazar('La copia anterior está dañada o es de otra versión y no se puede restaurar.');
+      return;
+    }
+    const { documento: actual, aviso } = progreso.leer();
+    const notas = [
+      'La copia no se borra: podés restaurarla otra vez. Lo que tenés ahora no se guarda en ningún lado; si querés conservarlo, cancelá y exportalo antes.',
+    ];
+    if (aviso?.tipo === 'ilegible' || aviso?.tipo === 'parcial') {
+      notas.push('Lo guardado que no se pudo leer se copia aparte antes de reemplazarlo; no figura en la columna "Ahora".');
+    }
+    mostrar({
+      titulo: '¿Restaurar la copia anterior?',
+      mensaje: `Todo tu progreso actual se reemplaza por la copia guardada el ${fechaLegible(copia.fecha)}.`,
+      comparacion: { ahora: contarRegistros(actual), archivo: contarRegistros(copia.documento), origen: 'copia' },
+      notas,
+      textoDeConfirmar: 'Restaurar la copia',
+      confirmar: () => {
+        const resultado = progreso.restaurarCopia();
+        if (resultado !== 'ok') {
+          rechazar(
+            resultado === 'no-guardado'
+              ? 'No se pudo guardar: el almacenamiento del navegador está bloqueado o lleno.'
+              : 'La copia anterior ya no se puede restaurar.',
+          );
+          return;
+        }
+        publicarCambio(progreso.leer());
+        mostrar({
+          titulo: 'Copia restaurada',
+          mensaje: `Registros restaurados: ${totalDeRegistros(contarRegistros(copia.documento))}.`,
+          notas: ['La copia sigue guardada.'],
+        });
+      },
     });
   }
 
@@ -129,17 +218,21 @@ function iniciar(caja: HTMLElement) {
     if (aviso?.tipo === 'ilegible' || aviso?.tipo === 'parcial') {
       notas.push('Lo guardado que no se pudo leer se copia antes de reemplazarlo; no figura en la columna "Ahora".');
     }
-    notas.push('Si querés conservar lo que tenés ahora, cancelá y exportalo antes.');
+    notas.push(
+      'Se guarda una copia de tu progreso actual (si está sano) para poder volver con "Restaurar copia anterior". Si querés conservarlo para siempre, cancelá y exportalo antes.',
+    );
+    const comparacion = { ahora: contarRegistros(actual), archivo: nuevos };
     mostrar({
       titulo: '¿Reemplazar tu progreso?',
       mensaje: `Todo tu progreso actual se reemplaza por el del archivo "${elegido.name}".`,
-      comparacion: { ahora: contarRegistros(actual), archivo: nuevos },
+      comparacion,
       notas,
-      confirmar: () => aplicar(documento, descartados),
+      confirmar: () => aplicar(documento, descartados, comparacion),
     });
   }
 
   botonExportar.addEventListener('click', exportar);
+  botonRestaurar.addEventListener('click', restaurar);
   botonImportar.addEventListener('click', () => {
     origen = botonImportar;
     estado.textContent = '';
@@ -162,6 +255,7 @@ function iniciar(caja: HTMLElement) {
     origen.focus();
   });
 
+  actualizarRestaurar();
   caja.hidden = false;
 }
 

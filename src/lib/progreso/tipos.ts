@@ -3,6 +3,9 @@
  * Es lo único que guarda la app; el contenido nunca guarda progreso.
  */
 export const CLAVE_DE_PROGRESO = 'formacion.progreso.v1';
+
+/** Única copia del progreso anterior, que se guarda al importar (ADR 006). */
+export const CLAVE_DE_COPIA = 'formacion.progreso.v1.copia';
 export const VERSION_DE_PROGRESO = 1;
 
 export const ESTADOS_DE_SUBTEMA = ['no-iniciado', 'en-estudio', 'completado'] as const;
