@@ -1,0 +1,57 @@
+# Cuestionario de la unidad. Por ahora, solo las preguntas del primer subtema.
+unidad: e0-terminal
+preguntas:
+  - id: q1
+    subtema: e0-terminal-shell-basico
+    tipo: razonamiento
+    enunciado: "Estás en /usr/share. Escribís cd .., después cd lib y después pwd. ¿Qué se muestra?"
+    correcta: b
+    explicacion: "cd .. sube al directorio padre, /usr. Desde ahí, lib es una ruta relativa y lleva a /usr/lib."
+    opciones:
+      - id: a
+        texto: "/usr/share/lib"
+        error: "Ignora el .. y entra a lib desde donde estaba."
+      - id: b
+        texto: "/usr/lib"
+      - id: c
+        texto: "/usr/share"
+        error: "Cree que ninguno de los dos movimientos cambia el directorio de trabajo."
+      - id: d
+        texto: "/share/lib"
+        error: "Cree que .. quita la primera parte de la ruta en lugar de la última."
+  - id: q2
+    subtema: e0-terminal-shell-basico
+    tipo: razonamiento
+    enunciado: "En Ubuntu escribís cd /Usr/share y aparece «bash: cd: /Usr/share: No such file or directory». ¿Cuál es el problema?"
+    correcta: c
+    explicacion: "Linux distingue mayúsculas de minúsculas: Usr y usr son nombres distintos y solo existe usr."
+    opciones:
+      - id: a
+        texto: "Falta una barra al final de la ruta"
+        error: "Cree que las rutas de directorios necesitan terminar en /."
+      - id: b
+        texto: "El comando cd solo acepta rutas relativas"
+        error: "Cree que cd no admite rutas que empiezan en la raíz."
+      - id: c
+        texto: "El nombre es usr, con la u en minúscula"
+      - id: d
+        texto: 'En la ruta hay que usar \ como en Windows'
+        error: "Traslada a Linux el separador de Windows."
+  - id: q3
+    subtema: e0-terminal-shell-basico
+    tipo: razonamiento
+    enunciado: "Tenés que escribir en un instructivo una sola línea que lleve a /usr/share/doc a alguien que puede estar parado en cualquier directorio. ¿Cuál elegís y por qué?"
+    correcta: a
+    explicacion: "Una ruta absoluta empieza en la raíz, así que no depende de dónde esté parada la persona. Las otras tres dependen del punto de partida o apuntan a otro lugar."
+    opciones:
+      - id: a
+        texto: "cd /usr/share/doc, porque vale desde cualquier directorio"
+      - id: b
+        texto: "cd usr/share/doc, porque es más corta y significa lo mismo"
+        error: "No distingue una ruta relativa de una absoluta."
+      - id: c
+        texto: "cd ../share/doc, porque los dos puntos vuelven a la raíz"
+        error: "Cree que .. lleva a la raíz y no al directorio padre."
+      - id: d
+        texto: "cd ~/usr/share/doc, porque ~ marca el comienzo de todo"
+        error: "Confunde el directorio personal con la raíz."

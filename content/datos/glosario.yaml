@@ -21,3 +21,105 @@
   definicion: Un {{t:programa}} para escribir y modificar el texto guardado en un {{t:archivo}}.
   ejemplo: El Bloc de notas de Windows.
   vease: [archivo, programa]
+
+# Subtema e0-terminal-shell-basico, en orden de aparición. Cada definición usa
+# solo términos anteriores.
+- id: interfaz-grafica
+  termino: interfaz gráfica
+  definicion: La parte de un programa que usás mirando y haciendo clic en botones, menús y ventanas.
+  ejemplo: El botón de tu editor para hacer un commit.
+
+- id: comando
+  termino: comando
+  definicion: Una orden escrita con palabras para que la computadora haga algo.
+  ejemplo: "`echo Hola` pide que se muestre el texto Hola."
+
+- id: ubuntu
+  termino: Ubuntu (Linux)
+  definicion: Una versión de Linux, un sistema operativo distinto de Windows.
+  ejemplo: El sistema en el que vas a practicar en este subtema.
+
+- id: wsl
+  termino: WSL
+  definicion: La parte de Windows que permite usar {{t:ubuntu}} sin reiniciar la computadora.
+  ejemplo: Con WSL abrís Ubuntu mientras seguís usando Windows.
+
+- id: terminal
+  termino: terminal
+  definicion: La ventana donde escribís un {{t:comando}} y leés la respuesta como texto.
+  ejemplo: La ventana que se abre al iniciar Ubuntu.
+
+- id: shell
+  termino: shell
+  definicion: El programa que lee cada {{t:comando}} que escribís y lo hace cumplir; en {{t:ubuntu}} se llama bash.
+  ejemplo: "Si escribís `asdfg`, el shell responde `asdfg: command not found`."
+
+- id: argumento
+  termino: argumento
+  definicion: Cada dato que se escribe después del nombre de un {{t:comando}} para decirle con qué trabajar.
+  ejemplo: "En `echo Hola mundo`, `Hola` y `mundo` son argumentos."
+
+- id: directorio
+  termino: directorio
+  definicion: El nombre que se le da en la {{t:terminal}} a una carpeta.
+  ejemplo: "`home` es un directorio."
+
+- id: directorio-de-trabajo
+  termino: directorio de trabajo
+  definicion: El {{t:directorio}} en el que el {{t:shell}} está parado en este momento.
+  ejemplo: "Si `pwd` muestra `/usr`, ese es tu directorio de trabajo."
+
+- id: ruta
+  termino: ruta
+  definicion: La lista de directorios que hay que recorrer para llegar a un lugar, separados por `/`.
+  ejemplo: "`/home/estudiante`: primero `/`, adentro `home` y adentro `estudiante`."
+
+- id: directorio-raiz
+  termino: directorio raíz
+  definicion: El {{t:directorio}} del que cuelgan todos los demás; se escribe `/`.
+  ejemplo: "`ls /` lista lo que hay en él."
+
+- id: ruta-absoluta
+  termino: ruta absoluta
+  definicion: Una {{t:ruta}} que empieza en el {{t:directorio-raiz}} y vale desde cualquier lugar.
+  ejemplo: "`/usr/share`"
+
+- id: ruta-relativa
+  termino: ruta relativa
+  definicion: Una {{t:ruta}} que se cuenta desde el {{t:directorio-de-trabajo}}; no empieza con `/`.
+  ejemplo: "Estando en `/usr`, `share` lleva a `/usr/share`."
+
+- id: directorio-padre
+  termino: directorio padre (..)
+  definicion: El {{t:directorio}} que contiene a otro; en una {{t:ruta}} se escribe `..` (y un solo punto, `.`, es el actual).
+  ejemplo: "Estando en `/usr/share`, `cd ..` te lleva a `/usr`."
+
+- id: directorio-personal
+  termino: directorio personal (~)
+  definicion: El {{t:directorio}} propio de cada usuario; se abrevia `~`.
+  ejemplo: "`/home/estudiante`; `cd` sin argumentos te lleva ahí."
+
+- id: prompt
+  termino: prompt
+  definicion: El texto que el {{t:shell}} muestra cuando espera un {{t:comando}}.
+  ejemplo: "`estudiante@equipo:~$`"
+
+- id: opcion
+  termino: opción
+  definicion: Un {{t:argumento}} que empieza con `-` y cambia cómo trabaja un {{t:comando}}.
+  ejemplo: "En `ls -a`, `-a` es una opción."
+
+- id: archivo-oculto
+  termino: archivo oculto
+  definicion: Un archivo cuyo nombre empieza con punto y que `ls` no muestra si no se lo pedís.
+  ejemplo: "`.bashrc`, que aparece con `ls -a /etc/skel`."
+
+- id: ayuda
+  termino: ayuda (--help)
+  definicion: La explicación de uso que muchos comandos muestran con la {{t:opcion}} `--help`.
+  ejemplo: "`ls --help`"
+
+- id: manual
+  termino: manual (man)
+  definicion: Las páginas de explicación de los comandos que se abren con `man`.
+  ejemplo: "`man ls` abre la página de `ls`; se sale con `q`."
