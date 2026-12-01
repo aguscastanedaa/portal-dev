@@ -148,6 +148,10 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
     text-decoration: none;
   }
 
+  .lista li:hover {
+    background: color-mix(in srgb, var(--acento-suave) 55%, var(--fondo-tarjeta));
+  }
+
   .lista a.fila:hover .titulo {
     color: var(--acento);
     text-decoration: underline;

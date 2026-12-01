@@ -64,3 +64,31 @@ Se escriben dentro de una diapositiva, de una `Note:` o de una consigna como una
 - **HTML:** `<div class="cuadro cuadro-modelo">` con un rótulo (`<p class="cuadro-rotulo">`) que lleva el ícono SVG (`aria-hidden`, dibujado a mano, no es una imagen externa) y el texto del rótulo, y un cuerpo. No es un punto de referencia (no es `aside`): en una presentación con muchos cuadros llenaría de regiones. El significado está siempre en el rótulo escrito; color e ícono lo refuerzan.
 - **Contraste:** texto del cuadro, rótulo, enlaces y bordes están en `check:contrast` (todos ≥ 4,5 : 1 el texto y ≥ 3 : 1 los bordes; el menor del texto es 6,22 : 1).
 - Implementación: `src/lib/contenido/cuadros.ts` (revisión y conversión, con pruebas) y los estilos `.cuadro` de `global.css`.
+
+## Portada del subtema (B2)
+
+Un bloque con borde lateral de acento que reúne, con campos que ya existían: el nombre de la unidad (enlace a ella), el título, la insignia de profundidad (`nivel`: F, P o C, con los colores de la paleta y el nombre escrito), `minutosEstimados`, la cantidad de diapositivas, BORRADOR u Opcional, y «Requiere» con el estado de cada subtema previo. Cambió el orden de lectura respecto del ADR 004: ahora es portada (con los requisitos), pestañas, presentación, consignas… (antes las pestañas iban entre el título y los requisitos). El marcado de «Requiere» no cambió.
+
+## Tipografía de las diapositivas (B3)
+
+- Texto de 1,125 rem (1,0625 rem a 390 px; 1,375 rem maximizada), interlineado de 1,65, más aire entre párrafos, listas y bloques, y 2 rem de margen interior.
+- El primer título de la diapositiva es de 1,75 rem (2,5 rem maximizada), con una línea suave debajo; la tarjeta lleva un filo de acento arriba.
+- La diapositiva sigue creciendo con su contenido. Maximizada, si el contenido excede la pantalla se desplaza dentro del escenario sin recortar nada (como desde M3). Los atajos no cambiaron.
+
+## Bloques de código (B4)
+
+Cada bloque rotulado es una caja con una barra de rótulo arriba («Comandos», «Salida», «Terminal: comandos y salida»): fondo suave de acento con borde lateral para los comandos, borde de línea cortada y fondo blanco para la salida, fondo violeta suave para una sesión. El rótulo sigue siendo texto; el punto, el borde y el fondo lo refuerzan. Se mantienen el desplazamiento horizontal, la selección de texto y el foco del bloque (la caja no recorta).
+
+## Avance en el visor (B5)
+
+El contador muestra la diapositiva actual en grande («7 de 25») y, al lado y en texto, cuántas faltan («faltan 18», «falta 1» o «última»); la barra de avance pasó de 6 a 10 px. No se quitó nada de lo anterior.
+
+## Borde de los botones secundarios (B6)
+
+Nuevo valor de diseño `--borde-control: #8c8a84` (especificación v1.1.4): se usa solo en el borde de `button.secundario` y `.boton.secundario`. `--borde` no cambió. `check:contrast` valida el nuevo par: 3,45 : 1 sobre blanco y 3,19 : 1 sobre la página.
+
+Los tres pares de «No texto» que siguen por debajo de 3 : 1 son todos `--borde` y **decorativos** (ADR 007, D1): borde de tarjetas, listas, tablas y bloques de código sobre blanco (1,42), esos mismos bordes y los separadores sobre la página (1,31) y la pista de la barra de avance (1,42; la barra es `aria-hidden` y el valor está escrito). Quedan fuera del cambio las pestañas de subtemas no actuales (`.pestanas a`), que también usan `--borde`: hoy el contenido real tiene un solo subtema y no se ven; se anota como duda.
+
+## Pulido del resto del sitio (B7)
+
+Solo CSS, sin cambiar estructura ni textos y sin animaciones nuevas: sombra muy suave en las tarjetas; al pasar el mouse, la fila del Roadmap, de la lista de unidades y de la Bibliografía se tiñe con un tono suave del acento (mezcla de `--acento-suave`), los botones se aclaran y los secundarios toman `--acento-suave`, las opciones de respuesta reaccionan; títulos con un poco más de presencia. Los estados de foco no cambiaron. `prefers-reduced-motion` sigue respetado (no hay transiciones nuevas).

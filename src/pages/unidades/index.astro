@@ -71,6 +71,10 @@ const filas = recorrido.map(({ data }) => {
     text-decoration: none;
   }
 
+  a.fila:hover {
+    background: color-mix(in srgb, var(--acento-suave) 55%, var(--fondo-tarjeta));
+  }
+
   a.fila:hover .nombre {
     color: var(--acento);
     text-decoration: underline;

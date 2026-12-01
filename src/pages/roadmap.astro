@@ -160,6 +160,11 @@ const filas = etapas.map(({ data }) => ({
     border-radius: var(--radio-boton);
   }
 
+  /* Pasar el mouse tiñe toda la fila con un tono suave del acento. */
+  tbody tr:hover :is(th, td) {
+    background: color-mix(in srgb, var(--acento-suave) 55%, var(--fondo-tarjeta));
+  }
+
   tbody tr:hover .nombre a {
     color: var(--acento);
     text-decoration: underline;

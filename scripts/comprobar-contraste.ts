@@ -39,13 +39,15 @@ const NO_TEXTO: [string, string, string][] = [
   ['Anillo de foco sobre página', 'acento', 'fondo-pagina'],
   ['Anillo de foco sobre tarjeta', 'acento', 'fondo-tarjeta'],
   ['Relleno de barra contra su fondo', 'acento', 'borde'],
+  ['Borde de botón secundario sobre tarjeta', 'borde-control', 'fondo-tarjeta'],
+  ['Borde de botón secundario sobre página', 'borde-control', 'fondo-pagina'],
   ['Borde del cuadro modelo mental', 'acento', 'acento-suave'],
   ['Borde del cuadro de error', 'advertencia', 'etiqueta-f-fondo'],
   ['Borde del cuadro de ejemplo', 'etiqueta-c-texto', 'etiqueta-c-fondo'],
   ['Borde del cuadro ojo', 'advertencia', 'fondo-pagina'],
-  ['Borde contra tarjeta', 'borde', 'fondo-tarjeta'],
-  ['Borde contra página', 'borde', 'fondo-pagina'],
-  ['Fondo de barra contra tarjeta', 'borde', 'fondo-tarjeta'],
+  ['Borde decorativo contra tarjeta (tarjetas, listas, tablas)', 'borde', 'fondo-tarjeta'],
+  ['Borde decorativo contra página (separadores y código)', 'borde', 'fondo-pagina'],
+  ['Pista de la barra de avance contra tarjeta (decorativa)', 'borde', 'fondo-tarjeta'],
 ];
 
 const colores = leerColores(await readFile(new URL('../src/styles/global.css', import.meta.url), 'utf8'));

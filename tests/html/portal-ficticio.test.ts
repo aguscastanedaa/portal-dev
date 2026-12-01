@@ -591,3 +591,30 @@ describe('enlaces a las fuentes originales (M5.1)', () => {
     }
   });
 });
+
+describe('portada del subtema y botones (M5.2)', () => {
+  test('la portada reúne la unidad, el título, el nivel, los minutos, las diapositivas y los requisitos', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-segundo');
+    const portada = trozo(html, '<div class="portada">', '<nav class="pestanas"');
+    assert.match(portada, /<p class="portada-unidad"><a href="\/unidades\/e0-alfa">/);
+    assert.match(portada, /<h1>/);
+    assert.match(portada, /class="etiqueta etiqueta-[PFC]"/);
+    assert.match(texto(portada), /Profundidad (profunda|funcional|conceptual)/);
+    assert.match(texto(portada), /\d+ min estimados/);
+    assert.match(texto(portada), /\d+ diapositivas?/);
+    assert.match(portada, /<div class="requiere">/);
+    assert.equal((html.match(/<h1>/g) ?? []).length, 1);
+  });
+
+  test('las pestañas siguen después de la portada y antes de las columnas', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-segundo');
+    assert.ok(html.indexOf('class="portada"') < html.indexOf('<nav class="pestanas"'));
+    assert.ok(html.indexOf('<nav class="pestanas"') < html.indexOf('<div class="columnas"'));
+  });
+
+  test('el visor muestra cuántas diapositivas faltan', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-visor');
+    assert.match(html, /<strong class="visor-actual" data-visor-contador[^>]*>1 de \d+<\/strong>/);
+    assert.match(html, /<span class="visor-faltan" data-visor-faltan[^>]*>faltan \d+<\/span>/);
+  });
+});
