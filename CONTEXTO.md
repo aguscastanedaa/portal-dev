@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-11-30 (M3).
+Última actualización: 2026-12-01 (contenido C1, paso 2).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema) y [ADR 005](docs/adr/005-visor.md) (visor). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2 y la parte A de M2.1 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema) y [ADR 005](docs/adr/005-visor.md) (visor). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -141,7 +141,7 @@ npm run demo:borrar    # borra esa copia
 
 ## Revisar las pantallas con datos ficticios
 
-El contenido real todavía no tiene subtemas. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. La muestra del visor está en <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
+El contenido real tiene un solo subtema, así que la copia ficticia sigue sirviendo para ver los demás casos. `npm run demo` arma una copia en `%TEMP%\portal-demo` con los datos de `tests/datos/portal-ficticio/`, la compila y la sirve; `Ctrl+C` la detiene. No lee ni modifica `content/`. La muestra del visor está en <http://localhost:4330/unidades/e0-alfa/e0-alfa-visor>. Para borrarla usá siempre `npm run demo:borrar`: la carpeta tiene un enlace a `node_modules` del repositorio y no conviene borrarla a mano.
 
 Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, usá un archivo (`git commit -F mensaje.txt`).
 
@@ -170,14 +170,27 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M2 | Unidades, detalle de unidad y subtema | Aprobado |
 | M2.1 | Estado de las unidades `parcial` y segundo selector de estado | Aprobado |
 | C1, paso 1 | [Esquema del subtema `e0-terminal-shell-basico`](docs/contenido/e0-terminal-shell-basico-esquema.md) | Aprobado, con las correcciones del paso 1.1 hechas |
-| M3 | Visor, maximizar, términos en el texto | Hecho; falta la revisión del usuario |
+| M3 | Visor, maximizar, términos en el texto | Aprobado |
+| C1, paso 2 | Texto del subtema `e0-terminal-shell-basico` | Escrito, en borrador; falta la revisión del usuario |
 | M4 | Cuestionario y progreso | Sin empezar |
 | M5 | Glosario, celular y accesibilidad | Sin empezar |
 
 ## Qué sigue
 
-1. Revisión de M3.
-2. Paso 2: texto completo del subtema `e0-terminal-shell-basico`, que se revisa en el visor. La unidad `e0-terminal` pasa a `parcial` (especificación, sección 8). Quedan por confirmar en la máquina del usuario: Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor.
+1. Revisión del subtema `e0-terminal-shell-basico` en el visor (especificación, sección 8: pausa antes de escribir otro).
+2. Confirmar en la máquina del usuario Ctrl+Shift+C y Ctrl+Shift+V, abrir Ubuntu desde Inicio, `wsl ~` en PowerShell y el panel de terminal del editor. Las diapositivas 3, 4 y 13 lo marcan como no probado: al confirmarlo se quita la marca.
+3. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0.
+
+## Estado del contenido
+
+| Qué | Estado |
+|---|---|
+| `e0-terminal` (unidad) | `parcial`, en `borrador` |
+| `e0-terminal-shell-basico` | `borrador`: 25 diapositivas, 20 términos, 5 consignas, 3 preguntas y 3 referencias |
+| Cuestionario de `e0-terminal` | Solo las 3 preguntas del primer subtema; la pantalla llega en M4 |
+| Demás subtemas y unidades | Sin escribir |
+
+Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario conserva tres términos de ejemplo de formato (archivo, programa y editor de texto).
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 

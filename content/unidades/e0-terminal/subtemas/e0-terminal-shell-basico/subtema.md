@@ -72,7 +72,7 @@ consignas:
       **Para darla por resuelta:** las tres predicciones escritas antes de ejecutar, las tres salidas reales y, en particular, una explicación de lo que hizo el último `cd ..`.
   - tipo: romper
     enunciado: |-
-      **Romper y diagnosticar.** Provocá a propósito dos errores distintos: uno en el que el shell diga que no encontró la orden y otro en el que diga que no existe el directorio. Copiá cada mensaje, señalá qué parte del texto indica el problema, corregí la línea y mostrá que funciona.
+      Provocá a propósito dos errores distintos: uno en el que el shell diga que no encontró la orden y otro en el que diga que no existe el directorio. Copiá cada mensaje, señalá qué parte del texto indica el problema, corregí la línea y mostrá que funciona.
 
       **Para darla por resuelta:** dos pares «comando con error y mensaje» y «comando corregido y resultado», con una frase sobre la causa de cada uno. Causas posibles: mayúsculas, un espacio que falta o sobra, o una ruta relativa usada desde el lugar equivocado.
   - tipo: explicar

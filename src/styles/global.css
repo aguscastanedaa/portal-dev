@@ -471,6 +471,17 @@ button:disabled {
   transform: translate(-50%, -50%);
 }
 
+/*
+ * La palabra visible gana siempre: va por encima de la zona ampliada de un
+ * término vecino, que en líneas seguidas llegaría a taparla.
+ */
+.termino::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .definicion {
   width: min(22rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);

@@ -1,7 +1,7 @@
 # ADR 005: Visor de presentaciones (M3)
 
-- Estado: propuesta (falta la revisión del usuario)
-- Fecha: 2026-11-30
+- Estado: aceptada (M3 aprobado)
+- Fecha: 2026-11-30. Corregida el 2026-12-01 la zona de toque de los términos.
 
 ## Contexto
 
@@ -55,7 +55,7 @@ Las líneas no se cortan; el bloque se desplaza en horizontal y recibe el foco.
 - **Explicación ampliada:** cerrada al principio; la elección se recuerda en la pestaña (`sessionStorage`). En pantalla completa empieza cerrada cada vez (especificación 4) y no cambia la elección de afuera.
 - **Pantalla completa:** Fullscreen API; si no existe o el navegador la rechaza, una capa propia como diálogo modal, con el resto de la página inerte. Al salir, el foco vuelve a "Maximizar".
 - **Definiciones:** `popover` del navegador, así funcionan sin script y el navegador resuelve Esc y la vuelta del foco. Con script se ubican junto al término sin tapar los controles.
-- **44 px:** los botones lo miden. Los términos, que van dentro del texto, se ven chicos pero responden al toque en 44 px (una zona invisible); en líneas muy juntas la zona de uno puede cubrir parte de la línea vecina.
+- **44 px:** los botones lo miden. Los términos, que van dentro del texto, se ven chicos pero responden al toque en 44 px (una zona invisible). En líneas seguidas esa zona puede ocupar el espacio entre líneas, pero la palabra visible de cada término va por encima: tocarla abre ese término. Con el primer contenido real, a 390 px, la zona de «ruta absoluta» tapaba el centro de «shell» y abría la definición equivocada.
 - **Sin animaciones**, con o sin `prefers-reduced-motion`.
 - **Sin deslizamiento táctil:** no se pidió y no se puede probar en una pantalla real.
 - **Última diapositiva:** ver ADR 002.

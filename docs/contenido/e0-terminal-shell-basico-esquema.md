@@ -1152,4 +1152,39 @@ Recibidas el 2026-11-30, con la aprobación del esquema.
 5. **Ficha de TLCL:** se actualiza a CC BY-NC-ND en el paso 2, verificando antes la licencia en el PDF.
 6. **TLCL y `--help`:** no se repite la afirmación de TLCL sobre escribir solo en el directorio personal, y las instrucciones sobre `--help` dicen que se mire la ayuda del sistema propio, porque `ls` es de uutils (aplicado en la diapositiva 16 y en la consigna 5).
 
+## Cambios del paso 2
+
+Fecha: 2026-12-01. El contenido está en `content/unidades/e0-terminal/`. Se mantienen las 25 diapositivas, sus títulos y su orden; no hizo falta unir la 22 con la 23 (estimación: 32,4 min de un tope de 37,5). Lo de arriba queda como se aprobó.
+
+### Consignas
+
+| Cambio | Por qué |
+|---|---|
+| La evidencia va como último párrafo del enunciado («Para darla por resuelta») | El esquema de datos solo tiene `tipo` y `enunciado` |
+| Consigna 1: la evidencia no nombra las salidas (`/usr`, `/usr/lib`, `/`) ni que el último `cd ..` no cambia nada | El estudiante la lee antes de predecir |
+| Consigna 3: la evidencia no dice cuál es la terminal y cuál el shell | Era la respuesta |
+| Consigna 5: sin los ejemplos `-r` y `-1` | Resolvían la consigna |
+| Consigna 4: `[…]` entre las dos líneas de `ls` y la aclaración de que el ejemplo muestra la forma | Esas líneas no son seguidas en la salida real |
+| Consigna 2: sin título propio dentro del enunciado | Repetía el nombre del tipo |
+
+### Diapositivas
+
+| Cambio | Dónde | Por qué |
+|---|---|---|
+| Se marca como no probado lo que está «a confirmar por el usuario» | 3, 4 y 13 | La especificación pide marcarlo (sección 8) |
+| Bloques `consola` con el prompt real | 14, 15, 16, 22 y 23 | A partir de la 14 el prompt ya está explicado |
+| `bash` y `salida`, sin prompt | 17 y 19 | En la 17, `man` se capturó con `MANPAGER=cat`; en la 19, el prompt adelantaría la respuesta |
+| Comandos agregados a la `Note:`, con su salida real | 15 (`ls --all`), 18 (`ls -a /etc/skel`) y 22 (`Pwd`) | Cada comando nombrado muestra qué responde |
+| «La clase de Missing Semester es de la edición 2026» en lugar de «Missing Semester 2026, clase 1» | 20 | La referencia ya muestra el título y la parte |
+| Frases agregadas: «`estudiante` y `equipo` son de ejemplo» y «Están debajo del visor» | 14 y 24 | Aviso pedido en el paso 1.1 y ubicación de las consignas |
+
+### Términos, glosario y datos
+
+- `{{t:id}}` marca la primera aparición en cada diapositiva cuando el nombre calza en la frase (en singular). «Ubuntu (Linux)» se marca solo en la 3 y «ayuda (--help)» solo en la 16.
+- La palabra «ayuda», en su sentido común, aparece en las diapositivas 1, 2 y 15, antes de la definición. El término se comprueba por `--help`.
+- Los `ejemplo` del glosario son nuevos (el borrador no los tenía). Las definiciones suman marcas `{{t:id}}` y formato de código.
+- Las preguntas van sin formato de código: la pantalla del cuestionario es de M4.
+- Título del subtema: el de `e0-subtemas.md`. El resumen es nuevo. La descripción de la unidad es la de ese documento.
+- Licencia de TLCL: «CC BY-NC-ND 3.0 US», como dice el PDF 25.12A; la página del libro enlaza la 3.0 genérica.
+
 La duda 6 de la lista anterior (`cd --help` habla de variables) no tiene una respuesta específica: se mantiene como está, solo en una `Note:`.
