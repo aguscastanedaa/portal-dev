@@ -454,3 +454,59 @@ describe('enlaces que M1 dejó sin destino', () => {
     assert.match(roadmap, /E1 .*Sin contenido aún/);
   });
 });
+
+describe('glosario (M5)', () => {
+  const nombres = (html: string) => [...html.matchAll(/<li class="tarjeta termino-glosario" id="([^"]+)"[^>]*>\s*<h2>([^<]*)<\/h2>/g)].map((m) => [m[1]!, m[2]!]);
+
+  test('lista todos los términos en orden alfabético, cada uno con su ancla', async () => {
+    const lista = nombres(await pagina('glosario'));
+    assert.equal(lista.length, 6);
+    const orden = lista.map(([, n]) => n!);
+    assert.deepEqual(orden, [...orden].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })));
+    assert.equal(orden[0], 'Árbol ficticio');
+    assert.ok(orden.indexOf('Ñandú ficticio') < orden.indexOf('Término ficticio'));
+  });
+
+  test('sin JavaScript se ve la lista completa: el buscador nace oculto y los términos no', async () => {
+    const html = await pagina('glosario');
+    assert.match(html, /<form class="buscador" role="search"[^>]* data-buscador hidden>/);
+    assert.doesNotMatch(html, /data-termino[^>]* hidden/);
+    assert.match(html, /<label for="buscar-termino">Buscar en el glosario<\/label>/);
+    assert.match(html, /role="status"[^>]*data-anuncio/);
+  });
+
+  test('definición, ejemplo, véase también, fuentes, otros nombres y "aparece en"', async () => {
+    const html = await pagina('glosario');
+    const arbol = trozo(html, 'id="ficticio-con-alias-y-fuente"', '</li>\n');
+    const t = texto(arbol);
+    assert.match(t, /También: Arbol de prueba, ÁRBOL inventado\./);
+    assert.match(arbol, /<code>código<\/code>/);
+    assert.match(arbol, /href="#termino-ficticio">Término ficticio</);
+    assert.match(arbol, /href="#termino-con-definicion-larga"/);
+    assert.match(arbol, /href="\/bibliografia\?recurso=libro-ficticio"/);
+    assert.match(t, /Todavía no se usa en ninguna unidad ni subtema/);
+  });
+
+  test('"Aparece en" enlaza a los subtemas y unidades que usan el término', async () => {
+    const html = await pagina('glosario');
+    const usado = trozo(html, 'id="termino-ficticio"', '</li>\n');
+    assert.match(usado, /Subtema: <a href="\/unidades\/e0-alfa\/e0-alfa-primero">/);
+    assert.doesNotMatch(usado, /href="\/unidades\/e1-gama/, 'una unidad planificada no se enlaza');
+  });
+
+  test('las marcas {{t:...}} de una definición se ven como el nombre del término', async () => {
+    const larga = texto(trozo(await pagina('glosario'), 'id="termino-con-definicion-larga"', '</li>\n'));
+    assert.match(larga, /otro término, Término ficticio, que se muestra/);
+    assert.doesNotMatch(larga, /\{\{/);
+  });
+
+  test('los símbolos del nombre se ven como texto', async () => {
+    const html = await pagina('glosario');
+    assert.match(html, /<h2>PATH_de_prueba \*literal\* &#60;así&#62;<\/h2>|<h2>PATH_de_prueba \*literal\* &lt;así&gt;<\/h2>/);
+  });
+
+  test('los ids de los términos son únicos en la página', async () => {
+    const ids = [...(await pagina('glosario')).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
+    assert.equal(ids.length, new Set(ids).size);
+  });
+});

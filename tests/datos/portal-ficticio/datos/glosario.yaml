@@ -16,3 +16,18 @@
     oración más, otra oración más, otra oración más, otra oración más, otra oración más, otra
     oración más, otra oración más, otra oración más y una última oración para terminar.
   ejemplo: Ejemplo inventado.
+- id: ficticio-con-alias-y-fuente
+  termino: Árbol ficticio
+  alias: [Arbol de prueba, ÁRBOL inventado]
+  definicion: DATO FICTICIO. Término con otros nombres, fuente y "véase también", para probar el glosario.
+  ejemplo: Ejemplo inventado con `código` en línea.
+  vease: [termino-ficticio, termino-con-definicion-larga]
+  fuentes: [libro-ficticio]
+- id: ficticio-sin-uso
+  termino: Zeta ficticio sin uso
+  definicion: DATO FICTICIO. No lo usa ningún subtema ni unidad, así que "Aparece en" lo indica.
+  ejemplo: Ejemplo inventado.
+- id: ficticio-nandu
+  termino: Ñandú ficticio
+  definicion: DATO FICTICIO. Empieza con una letra con tilde y eñe para comprobar el orden alfabético y la búsqueda sin tildes.
+  ejemplo: Ejemplo inventado.

@@ -1,59 +1,213 @@
 ---
 /**
- * Provisoria: la pantalla completa (buscador, ejemplos, "véase también" y dónde
- * aparece) es de M5. Ya lista los términos para que funcione el enlace desde la
- * definición emergente (`/glosario#id`).
+ * Glosario (especificación 5.8): lista alfabética con buscador; de cada término,
+ * definición, ejemplo, "véase también", fuentes y dónde aparece. `/glosario#id`
+ * lleva a un término y lo resalta.
  */
-import EnConstruccion from '../components/EnConstruccion.astro';
 import Base from '../layouts/Base.astro';
-import { leerMaterial } from '../lib/sitio/contenido.ts';
-import { crearNombrador } from '../lib/sitio/lectura.ts';
+import { leerContenido, leerGlosario, leerMaterial } from '../lib/sitio/contenido.ts';
+import { crearNombrador, rutaDeSubtema, rutaDeUnidad } from '../lib/sitio/lectura.ts';
 import { fragmentoAHtml } from '../lib/sitio/markdown.ts';
 
 const material = await leerMaterial();
+const { unidades, subtemas } = await leerContenido();
+const glosario = await leerGlosario();
 const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
+
+/** Solo las unidades con páginas: una planificada no se muestra ni se enlaza. */
+const abiertas = new Map(unidades.filter((u) => u.data.contenido !== 'planificada').map((u) => [u.data.id, u.data]));
+
 const terminos = await Promise.all(
-  [...material.terminos]
-    .sort(([, a], [, b]) => a.localeCompare(b, 'es'))
-    .map(async ([id, nombre]) => ({
-      id,
-      nombre,
-      html: await fragmentoAHtml(material.definiciones.get(id)!, nombrar, { prefijo: `g-${id}-`, bajar: 2, minimo: 3 }),
-    })),
+  glosario.map(async (t) => {
+    const opciones = (clave: string) => ({ prefijo: `g-${t.id}-${clave}-`, bajar: 2, minimo: 3 });
+    return {
+      ...t,
+      definicionHtml: await fragmentoAHtml(t.definicion, nombrar, opciones('d')),
+      ejemploHtml: await fragmentoAHtml(t.ejemplo, nombrar, opciones('e')),
+      vease: t.vease.map((id) => ({ id, nombre: material.terminos.get(id) ?? id })),
+      fuentes: t.fuentes.map((id) => ({ id, titulo: material.titulosDeRecursos.get(id) ?? id })),
+      enUnidades: [...abiertas.values()].filter((u) => u.terminos?.includes(t.id)),
+      enSubtemas: subtemas
+        .map((s) => s.data)
+        .filter((s) => abiertas.has(s.unidad) && s.terminos.includes(t.id))
+        .map((s) => ({ id: s.id, titulo: s.titulo, unidad: abiertas.get(s.unidad)! })),
+    };
+  }),
 );
 ---
 
 <Base titulo="Glosario" seccion="glosario">
-  <EnConstruccion titulo="Glosario" hito="M5" />
-  {terminos.length > 0 && (
-    <dl class="terminos">
-      {terminos.map((t) => (
-        <div class="tarjeta" id={t.id} tabindex="-1">
-          <dt>{t.nombre}</dt>
-          <dd class="markdown" set:html={t.html} />
+  <h1>Glosario</h1>
+  <p class="bajada">Los términos que usa el portal, en orden alfabético.</p>
+
+  {terminos.length === 0 ? (
+    <p>Todavía no hay términos.</p>
+  ) : (
+    <>
+      <form class="buscador" role="search" aria-label="Glosario" data-buscador hidden>
+        <label for="buscar-termino">Buscar en el glosario</label>
+        <div class="campo">
+          <input id="buscar-termino" type="search" autocomplete="off" enterkeyhint="search" data-consulta />
+          <button type="button" class="secundario" data-limpiar hidden>Limpiar búsqueda</button>
         </div>
-      ))}
-    </dl>
+        <p class="cantidad" data-cantidad>{terminos.length} {terminos.length === 1 ? 'término' : 'términos'}.</p>
+        <p class="solo-lectores" role="status" data-anuncio></p>
+      </form>
+
+      <ul class="terminos" data-lista>
+        {terminos.map((t) => (
+          <li class="tarjeta termino-glosario" id={t.id} tabindex="-1" data-termino>
+            <h2>{t.termino}</h2>
+            {t.alias.length > 0 && <p class="secundario-texto">También: {t.alias.join(', ')}.</p>}
+            <div class="markdown" set:html={t.definicionHtml} />
+            <h3>Ejemplo</h3>
+            <div class="markdown" set:html={t.ejemploHtml} />
+            {t.vease.length > 0 && (
+              <p>
+                <strong>Véase también:</strong>{' '}
+                {t.vease.map((v, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={`#${v.id}`}>{v.nombre}</a>
+                  </>
+                ))}
+              </p>
+            )}
+            {t.fuentes.length > 0 && (
+              <p>
+                <strong>Fuentes:</strong>{' '}
+                {t.fuentes.map((f, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={`/bibliografia?recurso=${f.id}`}>{f.titulo}</a>
+                  </>
+                ))}
+              </p>
+            )}
+            <div class="aparece">
+              <h3>Aparece en</h3>
+              {t.enUnidades.length === 0 && t.enSubtemas.length === 0 ? (
+                <p class="secundario-texto">Todavía no se usa en ninguna unidad ni subtema.</p>
+              ) : (
+                <ul>
+                  {t.enUnidades.map((u) => (
+                    <li>
+                      Unidad: <a href={rutaDeUnidad(u.id)}>{u.titulo}</a>
+                    </li>
+                  ))}
+                  {t.enSubtemas.map((s) => (
+                    <li>
+                      Subtema: <a href={rutaDeSubtema(s.unidad.id, s.id)}>{s.titulo}</a>
+                      <span class="secundario-texto"> ({s.unidad.titulo})</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="sin-resultados" data-sin-resultados hidden>Ningún término coincide con la búsqueda.</p>
+    </>
   )}
 </Base>
 
+<script>
+  import '../scripts/glosario.ts';
+</script>
+
 <style>
+  .buscador {
+    max-width: 48rem;
+    margin-bottom: 1rem;
+  }
+
+  .buscador label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  .campo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  input[type='search'] {
+    flex: 1 1 14rem;
+    min-width: 0;
+    min-height: var(--alto-control);
+    padding: 0 0.75rem;
+    border: 1px solid var(--texto-secundario);
+    border-radius: var(--radio-boton);
+    background: var(--fondo-tarjeta);
+    color: var(--texto);
+    font: inherit;
+  }
+
+  .cantidad {
+    margin: 0.375rem 0 0;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+  }
+
   .terminos {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     max-width: 48rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
   }
 
-  .tarjeta:target {
-    border: 2px solid var(--acento);
+  .termino-glosario {
+    scroll-margin-top: 1rem;
   }
 
-  dt {
-    font-weight: 700;
+  .termino-glosario h2 {
+    margin: 0 0 0.375rem;
   }
 
-  dd {
-    margin: 0.25rem 0 0;
+  .termino-glosario h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .termino-glosario p {
+    margin: 0.375rem 0;
+  }
+
+  .aparece ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  /* Destacado por borde grueso, fondo y marca, no solo por color. */
+  .termino-glosario:target {
+    border: 3px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .termino-glosario:target h2::before {
+    content: '▶ ';
+  }
+
+  .termino-glosario:focus {
+    outline: none;
+  }
+
+  .termino-glosario:focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .sin-resultados {
+    max-width: 48rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--texto-secundario);
+    border-radius: var(--radio-tarjeta);
   }
 </style>

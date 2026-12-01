@@ -51,3 +51,9 @@ export async function leerMaterial() {
     definiciones: new Map(glosario.map((t) => [t.data.id, t.data.definicion])),
   };
 }
+
+/** Los términos del glosario completos, en orden alfabético (sin distinguir tildes ni mayúsculas). */
+export async function leerGlosario() {
+  const glosario = await getCollection('glosario');
+  return glosario.map((t) => t.data).sort((a, b) => a.termino.localeCompare(b.termino, 'es', { sensitivity: 'base' }));
+}
