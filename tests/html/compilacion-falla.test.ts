@@ -54,6 +54,12 @@ describe('una marca sin destino detiene la compilación', () => {
       /Usa \{\{ref:parte-inventada\}\}, pero "parte-inventada" no está en las referencias del subtema/,
       /usa \{\{ref:parte-inventada\}\}, que no está en las referencias del subtema/,
     ],
+    [
+      'cuadro destacado con un tipo que no existe',
+      'x.\n\n> [!NOTA]\n> y\n\nz',
+      /Línea \d+: Tipo de cuadro desconocido "\[!NOTA\]"\. Los tipos son MODELO, ERROR, EJEMPLO, OJO/,
+      /Subtema "e0-alfa-primero", diapositiva \d+: cuadro destacado mal formado\. línea \d+ de ese texto: Tipo de cuadro desconocido/,
+    ],
   ] as const) {
     test(caso, async () => {
       await writeFile(presentacion, original.replace('Resumen ficticio en pocas líneas.', `Resumen ${marca}.`));

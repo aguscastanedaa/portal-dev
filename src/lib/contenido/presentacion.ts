@@ -41,13 +41,13 @@ export const PALABRAS_POR_MINUTO = 130;
 
 const CERCA = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
-interface Linea {
+export interface Linea {
   texto: string;
   numero: number;
   enCodigo: boolean;
 }
 
-function clasificarLineas(markdown: string): { lineas: Linea[]; codigoSinCerrar: number | null } {
+export function clasificarLineas(markdown: string): { lineas: Linea[]; codigoSinCerrar: number | null } {
   let cerca: { marca: string; numero: number } | null = null;
   const lineas = markdown.split(/\r?\n/).map((texto, indice): Linea => {
     const numero = indice + 1;

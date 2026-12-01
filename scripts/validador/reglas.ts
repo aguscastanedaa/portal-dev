@@ -15,6 +15,7 @@ import {
   extraerMarcas,
   MINIMO_DE_DIAPOSITIVAS,
 } from '../../src/lib/contenido/presentacion.ts';
+import { analizarCuadros } from '../../src/lib/contenido/cuadros.ts';
 import { claveDeReferencia } from '../../src/lib/contenido/referencias.ts';
 import type {
   Contenido,
@@ -695,6 +696,9 @@ export function reglasDeFormato(c: Contenido): Problema[] {
       p.push(
         problema(ERROR, 'formato', archivo, carpeta, `El bloque de código que empieza en la línea ${codigoSinCerrar} no se cierra.`),
       );
+    }
+    for (const { linea, mensaje } of analizarCuadros(texto).problemas) {
+      p.push(problema(ERROR, 'formato', archivo, carpeta, `Línea ${linea}: ${mensaje}`));
     }
   }
   return p;

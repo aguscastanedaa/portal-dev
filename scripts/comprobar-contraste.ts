@@ -27,6 +27,11 @@ const TEXTO: [string, string, string][] = [
   ['Advertencia sobre tarjeta', 'advertencia', 'fondo-tarjeta'],
   ['Advertencia sobre página', 'advertencia', 'fondo-pagina'],
   ['Advertencia sobre acento suave', 'advertencia', 'acento-suave'],
+  ['Texto sobre cuadro de error (ámbar)', 'texto', 'etiqueta-f-fondo'],
+  ['Texto sobre cuadro de ejemplo (violeta)', 'texto', 'etiqueta-c-fondo'],
+  ['Rótulo del cuadro de error', 'advertencia', 'etiqueta-f-fondo'],
+  ['Enlace dentro del cuadro de error', 'acento', 'etiqueta-f-fondo'],
+  ['Enlace dentro del cuadro de ejemplo', 'acento', 'etiqueta-c-fondo'],
 ];
 
 /** WCAG 1.4.11 pide 3 : 1 a lo que hace falta ver para identificar un control o un gráfico. */
@@ -34,6 +39,10 @@ const NO_TEXTO: [string, string, string][] = [
   ['Anillo de foco sobre página', 'acento', 'fondo-pagina'],
   ['Anillo de foco sobre tarjeta', 'acento', 'fondo-tarjeta'],
   ['Relleno de barra contra su fondo', 'acento', 'borde'],
+  ['Borde del cuadro modelo mental', 'acento', 'acento-suave'],
+  ['Borde del cuadro de error', 'advertencia', 'etiqueta-f-fondo'],
+  ['Borde del cuadro de ejemplo', 'etiqueta-c-texto', 'etiqueta-c-fondo'],
+  ['Borde del cuadro ojo', 'advertencia', 'fondo-pagina'],
   ['Borde contra tarjeta', 'borde', 'fondo-tarjeta'],
   ['Borde contra página', 'borde', 'fondo-pagina'],
   ['Fondo de barra contra tarjeta', 'borde', 'fondo-tarjeta'],

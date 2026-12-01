@@ -32,3 +32,35 @@ Tras leer el subtema real en el visor, el usuario pidió (especificación v1.1.4
 | Glosario | Cada fuente de un término tiene su enlace a la ficha y «Abrir la fuente». |
 
 **Revisión automática.** `check:site` exige ahora que todo enlace con `target="_blank"` tenga `rel="noopener noreferrer"` y un nombre que avise de la pestaña nueva. `check:links` ya comprueba las `url` del catálogo (son las mismas direcciones de estos enlaces).
+
+## Cuadros destacados (B1)
+
+Se escriben dentro de una diapositiva, de una `Note:` o de una consigna como una **cita de Markdown** cuya primera línea es solo la marca del tipo. La sintaxis se eligió porque se lee bien sin CSS: en cualquier visor de Markdown se ve como una cita con su rótulo entre corchetes.
+
+````markdown
+> [!MODELO]
+> La terminal es como un explorador de archivos que se maneja con palabras:
+> siempre estás parado en una carpeta.
+
+> [!ERROR]
+> Escribir `Ls` con mayúscula: el shell distingue mayúsculas de minúsculas.
+
+> [!EJEMPLO]
+> Si estás en `/usr` y escribís `cd lib`, quedás en `/usr/lib`.
+
+> [!OJO]
+> Un comando no te pregunta si estás seguro: hace lo que pediste.
+````
+
+| Marca | Rótulo que se ve | Color (de la paleta) | Ícono |
+|---|---|---|---|
+| `[!MODELO]` | Modelo mental | Acento suave y borde de acento | Lamparita |
+| `[!ERROR]` | Error típico | Fondo de la etiqueta F (ámbar) y borde de advertencia | Círculo con una X |
+| `[!EJEMPLO]` | Ejemplo | Fondo de la etiqueta C (violeta) y su texto como borde | Ventana de terminal |
+| `[!OJO]` | Ojo | Fondo de página y borde grueso de advertencia | Triángulo de aviso |
+
+- **Reglas:** la marca va sola en la primera línea de la cita (`[!TIPO]` en mayúsculas, uno de los cuatro tipos); el texto empieza en la línea siguiente y también lleva `>`; el cuadro no puede estar vacío ni tener otra cita adentro. Adentro valen párrafos, listas, código, términos `{{t:id}}` y referencias `{{ref:id}}`. Una cita común (sin `[!`) sigue siendo una cita. Dentro de un bloque de código nada de esto se interpreta.
+- **Marca mal formada:** `npm run validate` da un error con el número de línea («Línea 14: Tipo de cuadro desconocido "[!NOTA]". Los tipos son MODELO, ERROR, EJEMPLO, OJO, en mayúsculas…») y la compilación se detiene con el origen («Subtema "…", diapositiva 7: cuadro destacado mal formado. línea 3 de ese texto: …»). Una marca mal escrita nunca queda a la vista como texto suelto.
+- **HTML:** `<div class="cuadro cuadro-modelo">` con un rótulo (`<p class="cuadro-rotulo">`) que lleva el ícono SVG (`aria-hidden`, dibujado a mano, no es una imagen externa) y el texto del rótulo, y un cuerpo. No es un punto de referencia (no es `aside`): en una presentación con muchos cuadros llenaría de regiones. El significado está siempre en el rótulo escrito; color e ícono lo refuerzan.
+- **Contraste:** texto del cuadro, rótulo, enlaces y bordes están en `check:contrast` (todos ≥ 4,5 : 1 el texto y ≥ 3 : 1 los bordes; el menor del texto es 6,22 : 1).
+- Implementación: `src/lib/contenido/cuadros.ts` (revisión y conversión, con pruebas) y los estilos `.cuadro` de `global.css`.
