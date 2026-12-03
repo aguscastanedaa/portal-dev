@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-01 (M5.1, M5.2 y paso 3).
+Última actualización: 2026-12-02 (C2: subtemas 2 y 3 de E0).
 
 ## Qué es
 
@@ -180,23 +180,27 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M5.1 | Enlaces a las fuentes originales | Hecho; falta la revisión del usuario |
 | M5.2 | Cuadros destacados, portada, tipografía de diapositivas, bloques de código, `--borde-control` y pulido | Hecho; falta la revisión del usuario |
 | C1, paso 3 | Correcciones y profundidad del subtema `e0-terminal-shell-basico` (100 min) | Hecho; falta la lectura del usuario |
+| C2 | Subtemas 2 y 3 de E0 (`e0-terminal-archivos-comandos` y `e0-terminal-redireccion-pipes`), con su esquema y texto en el mismo paso, y ajustes chicos | Hecho; falta la lectura del usuario |
 
 ## Qué sigue
 
-1. Revisión de M4, M5, M5.1, M5.2 y de la lectura del subtema con la profundidad nueva.
-2. Decidir si E0 sigue en 15 horas (ver el reporte del paso 3: con subtemas de unos 100 minutos el núcleo de 9 subtemas serían 15 h, y con la prueba y el repaso, 18 h).
-3. Con el formato aprobado: los subtemas 2, 3, 6 y 7 de E0, ya con la profundidad y los cuadros de este paso.
+1. Lectura de los tres subtemas escritos de `e0-terminal` en el visor y de la propuesta de contraste ya aplicada (`--borde-control`).
+2. Decidir si E0 sigue en 15 horas: con tres subtemas de unos 100 minutos y seis más, el núcleo de 9 subtemas serían unos 15 h y, con la prueba y el repaso, 18 h. Se recalcula al final, como se pidió.
+3. Faltan de E0 los subtemas 4 y 5 de `e0-terminal` (permisos y procesos; entorno y scripts) y los 4 de `e0-git` (6 a 9). Cada uno se escribe con su esquema y su texto en el mismo paso.
+4. Después: la prueba de la etapa E0, el resto del cuestionario de cada unidad y `contenido: escrita` en las unidades terminadas.
 
 ## Estado del contenido
 
 | Qué | Estado |
 |---|---|
-| `e0-terminal` (unidad) | `parcial`, en `borrador` |
+| `e0-terminal` (unidad) | `parcial`, en `borrador`; 3 de sus 5 subtemas escritos |
 | `e0-terminal-shell-basico` | `borrador`: «La terminal y el shell: navegar y pedir ayuda», 100 minutos, 25 diapositivas (4360 palabras, 46,0 min con la fórmula del validador), 20 términos, 5 consignas, 3 preguntas y 3 referencias |
-| Cuestionario de `e0-terminal` | Solo las 3 preguntas del primer subtema |
-| Demás subtemas y unidades | Sin escribir |
+| `e0-terminal-archivos-comandos` | `borrador`: «Archivos y comandos: explorar, crear, mover, borrar y encontrar programas», 100 minutos, 26 diapositivas (42,9 min con la fórmula del validador), 4 términos nuevos, 5 consignas, 3 preguntas y 5 referencias. [Esquema](docs/contenido/e0-terminal-archivos-comandos-esquema.md) |
+| `e0-terminal-redireccion-pipes` | `borrador`: «Redirección y tuberías: guardar y combinar la salida de los comandos», 100 minutos, 27 diapositivas (43,6 min), 7 términos nuevos, 5 consignas, 3 preguntas y 3 referencias. [Esquema](docs/contenido/e0-terminal-redireccion-pipes-esquema.md) |
+| Cuestionario de `e0-terminal` | 9 preguntas: 3 de cada subtema escrito. La unidad es `parcial`: no se rellena hasta 8 a 12 |
+| Demás subtemas y unidades | Sin escribir (`e0-terminal-permisos-procesos`, `e0-terminal-entorno-scripts` y los 4 de `e0-git`) |
 
-Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario conserva tres términos de ejemplo de formato (archivo, programa y editor de texto).
+Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario tiene 34 términos: 20 del primer subtema, 4 del segundo y 7 del tercero, más `archivo`, `programa` (que desde el segundo subtema se usan de verdad) y `editor de texto` (todavía sin usar).
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 
