@@ -3,8 +3,9 @@
 # En definicion y ejemplo, otro término del glosario se escribe {{t:id}}.
 # Una definición no puede depender de un término que no esté acá.
 
-# EJEMPLO: los tres términos que siguen solo muestran el formato.
-# No son el glosario de E0, que se escribe junto con cada subtema.
+# Los tres términos que siguen mostraban el formato. `archivo` y `programa` se
+# definen desde el subtema e0-terminal-archivos-comandos; el glosario de E0 se
+# escribe junto con cada subtema.
 - id: archivo
   termino: Archivo
   definicion: Un conjunto de información guardado con un nombre en la computadora.
@@ -123,3 +124,26 @@
   termino: manual (man)
   definicion: Las páginas de explicación de los comandos que se abren con `man`.
   ejemplo: "`man ls` abre la página de `ls`; se sale con `q`."
+
+# Subtema e0-terminal-archivos-comandos, en orden de aparición (archivo y programa
+# están al principio de este archivo). Cada definición usa solo términos anteriores.
+- id: archivo-de-texto
+  termino: archivo de texto
+  definicion: Un {{t:archivo}} cuyo contenido son letras, números y símbolos que se pueden leer.
+  ejemplo: "`/usr/lib/os-release`, que `file` describe como `ASCII text`."
+
+- id: comodin
+  termino: comodín
+  definicion: Un símbolo, como `*` o `?`, que el {{t:shell}} reemplaza por los nombres de {{t:archivo}} que coinciden con un patrón.
+  ejemplo: "`*.txt` se reemplaza por todos los nombres que terminan en `.txt`."
+
+- id: comando-interno
+  termino: comando interno
+  definicion: Un {{t:comando}} que forma parte del {{t:shell}} y no es un {{t:programa}} aparte.
+  ejemplo: "`cd` es un comando interno; `ls` es un programa."
+
+- id: path
+  termino: PATH
+  definicion: La lista de directorios donde el {{t:shell}} busca el {{t:programa}} de cada {{t:comando}}; se separan con `:`.
+  ejemplo: "`echo $PATH` muestra esa lista."
+

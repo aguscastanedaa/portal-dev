@@ -55,3 +55,57 @@ preguntas:
       - id: d
         texto: "cd ~/usr/share/doc, porque ~ marca el comienzo de todo"
         error: "Confunde el directorio personal con la raíz."
+  - id: q4
+    subtema: e0-terminal-archivos-comandos
+    tipo: razonamiento
+    enunciado: "En tu carpeta de práctica hay datos.txt, con varias líneas de texto, y vacio.txt, que está vacío. Escribís mv vacio.txt datos.txt y después cat datos.txt. ¿Qué pasa?"
+    correcta: c
+    explicacion: "mv no avisa cuando el destino ya existe: lo reemplaza. datos.txt pasa a ser el archivo vacío, y cat no tiene nada para mostrar. El texto original se perdió."
+    opciones:
+      - id: a
+        texto: "Muestra las líneas de datos.txt, porque mv no toca un destino que ya existe"
+        error: "Cree que mv se frena o conserva el destino cuando el nombre ya existe."
+      - id: b
+        texto: "Aparece un error: mv no permite un destino que ya existe"
+        error: "Cree que mv avisa o rechaza un nombre repetido, como hace mkdir."
+      - id: c
+        texto: "No muestra nada: datos.txt ahora es el archivo vacío"
+      - id: d
+        texto: "Muestra las líneas de datos.txt dos veces, porque mv junta los dos archivos"
+        error: "Confunde mover con combinar el contenido de dos archivos."
+  - id: q5
+    subtema: e0-terminal-archivos-comandos
+    tipo: razonamiento
+    enunciado: "Hay un programa en /opt/herramientas/saludar. Si escribís saludar, el shell responde «command not found», pero si escribís /opt/herramientas/saludar, funciona. ¿Cuál es la explicación más probable?"
+    correcta: d
+    explicacion: "Con el nombre solo, el shell busca el programa en los directorios de PATH; /opt/herramientas no está en esa lista. Con la ruta completa no hace falta buscar."
+    opciones:
+      - id: a
+        texto: "Los programas solo se ejecutan si se escriben con una ruta relativa, como ./saludar"
+        error: "Cree que una ruta relativa es la única forma de ejecutar un programa."
+      - id: b
+        texto: "El nombre saludar tiene que escribirse con mayúscula"
+        error: "Atribuye a las mayúsculas un error que habla de un nombre no encontrado."
+      - id: c
+        texto: "saludar es un comando interno del shell y no un programa aparte"
+        error: "Confunde un programa que existe como archivo con un comando interno del shell."
+      - id: d
+        texto: "/opt/herramientas no está en la lista de PATH"
+  - id: q6
+    subtema: e0-terminal-archivos-comandos
+    tipo: razonamiento
+    enunciado: "En practica querés borrar todos los archivos .txt y conservar nota.md. ¿Qué secuencia es la más segura y por qué?"
+    correcta: b
+    explicacion: "ls *.txt muestra la lista que armaría el shell con el mismo patrón. Si es la esperada, repetir la línea con rm borra exactamente eso. Un espacio de más en rm * .txt borraría todo."
+    opciones:
+      - id: a
+        texto: "rm * .txt, porque el espacio separa un patrón del otro y borra solo los .txt"
+        error: "Cree que el espacio ordena los patrones; en realidad * borra todo lo que hay."
+      - id: b
+        texto: "ls *.txt para ver la lista y, si es la esperada, rm *.txt"
+      - id: c
+        texto: "rm -r *.txt, porque la opción -r asegura que se borre todo lo que coincide"
+        error: "Cree que -r hace más seguro el borrado; sirve para directorios y no cuida nada."
+      - id: d
+        texto: "rm * y recuperar nota.md después desde la papelera si hiciera falta"
+        error: "Supone una papelera que rm no usa: lo borrado no se recupera con facilidad."
