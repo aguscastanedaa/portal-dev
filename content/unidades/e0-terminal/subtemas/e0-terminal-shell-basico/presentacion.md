@@ -324,7 +324,7 @@ La misma idea sirve con `ls`: estando en la raíz, `ls usr` lista `usr`, porque 
 
 El {{t:directorio-padre}} es el que contiene al actual, y su nombre en una ruta es `..`. El {{t:directorio}} actual se escribe `.`.
 
-Los dos se usan dentro de una {{t:ruta-relativa}}, y sirven con cualquier comando que reciba un lugar. Subir con `..` es lo mismo que el botón «subir un nivel» de un explorador de archivos.
+Los dos se usan dentro de una {{t:ruta-relativa}}, y sirven con cualquier comando que reciba un lugar. Como analogía: subir con `..` se parece al botón «subir un nivel» que tienen muchos exploradores de archivos.
 
 ```bash
 cd /usr/share

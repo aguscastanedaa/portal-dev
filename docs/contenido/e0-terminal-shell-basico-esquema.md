@@ -1207,3 +1207,10 @@ Fecha: 2026-12-01 (especificación v1.1.4). Se mantienen las 25 diapositivas, su
 Duración (fórmula del validador): 25 diapositivas y 4360 palabras, **46,0 minutos** (tope: 50). Las dos mediciones de este paso, el orden de los conceptos y los comandos nuevos están en el [ADR 008](../adr/008-cuadros-portada-enlaces-y-tipografia.md).
 
 **E0 y las horas:** la hipótesis de E0 (15 h) sale de 720 minutos de subtemas más 2 h de prueba y 1 h de repaso. Este subtema pasó de 75 a 100 minutos (los 9 subtemas suman 745 min, 12,4 h, con los demás sin cambio). Si los 9 subtemas fueran de unos 100 minutos, el núcleo sería de 15 h y E0, de 18 h: **no cierra con 15 h** y queda para decidir.
+
+## Verificaciones del paso C2 (ajustes A3)
+
+Fecha: 2026-12-02.
+
+- **«`home` guarda los directorios personales»** (diapositiva 9, nota). Verificado con la fuente oficial, el Filesystem Hierarchy Standard 3.0, sección 3.8: «/home : User home directories (optional)» (<https://refspecs.linuxfoundation.org/FHS_3.0/fhs/ch03s08.html>), y con `ls /home` en Ubuntu (WSL2, solo lectura): lista una única entrada, el directorio personal del usuario de la sesión. La afirmación se mantiene.
+- **«`..` equivale al botón de subir un nivel del explorador»** (diapositiva 12, nota). Era una equivalencia; ahora se presenta como analogía: «Como analogía: subir con `..` se parece al botón «subir un nivel» que tienen muchos exploradores de archivos.»

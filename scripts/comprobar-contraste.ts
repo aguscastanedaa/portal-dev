@@ -40,7 +40,7 @@ const NO_TEXTO: [string, string, string][] = [
   ['Anillo de foco sobre tarjeta', 'acento', 'fondo-tarjeta'],
   ['Relleno de barra contra su fondo', 'acento', 'borde'],
   ['Borde de botón secundario sobre tarjeta', 'borde-control', 'fondo-tarjeta'],
-  ['Borde de botón secundario sobre página', 'borde-control', 'fondo-pagina'],
+  ['Borde de botón secundario y de pestaña sobre página', 'borde-control', 'fondo-pagina'],
   ['Borde del cuadro modelo mental', 'acento', 'acento-suave'],
   ['Borde del cuadro de error', 'advertencia', 'etiqueta-f-fondo'],
   ['Borde del cuadro de ejemplo', 'etiqueta-c-texto', 'etiqueta-c-fondo'],
