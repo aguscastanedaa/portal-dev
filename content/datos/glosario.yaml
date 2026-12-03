@@ -147,3 +147,39 @@
   definicion: La lista de directorios donde el {{t:shell}} busca el {{t:programa}} de cada {{t:comando}}; se separan con `:`.
   ejemplo: "`echo $PATH` muestra esa lista."
 
+# Subtema e0-terminal-redireccion-pipes, en orden de aparición. Cada definición usa
+# solo términos anteriores.
+- id: salida-estandar
+  termino: salida estándar
+  definicion: El lugar adonde un {{t:programa}} envía sus resultados; por defecto, la {{t:terminal}}.
+  ejemplo: "La lista que muestra `ls /usr` va a la salida estándar."
+
+- id: error-estandar
+  termino: error estándar
+  definicion: El lugar adonde un {{t:programa}} envía sus mensajes de error; por defecto, también la {{t:terminal}}.
+  ejemplo: "El mensaje de `ls /noexiste` va al error estándar."
+
+- id: redireccion
+  termino: redirección
+  definicion: Hacer que el {{t:shell}} cambie adónde van la {{t:salida-estandar}} o el {{t:error-estandar}} de un {{t:comando}}, o de dónde viene su entrada.
+  ejemplo: "`echo Hola > saludo.txt` guarda la salida de `echo` en un {{t:archivo}}."
+
+- id: entrada-estandar
+  termino: entrada estándar
+  definicion: De donde un {{t:programa}} lee lo que recibe; por defecto, el teclado.
+  ejemplo: "`wc -l < lista.txt` hace que `wc` lea la entrada desde un {{t:archivo}}."
+
+- id: tuberia
+  termino: tubería
+  definicion: El símbolo `|`, que conecta la {{t:salida-estandar}} de un {{t:comando}} con la {{t:entrada-estandar}} del siguiente.
+  ejemplo: "`ls /usr | wc -l` cuenta las líneas que produce `ls /usr`."
+
+- id: filtro
+  termino: filtro
+  definicion: Un {{t:programa}} que lee texto de la {{t:entrada-estandar}}, lo ordena, lo resume o lo selecciona y lo escribe en la {{t:salida-estandar}}.
+  ejemplo: "`sort` ordena las líneas que recibe."
+
+- id: codigo-de-salida
+  termino: código de salida
+  definicion: "El número con que un {{t:comando}} avisa cómo terminó: 0 si salió bien y otro número si falló."
+  ejemplo: "`echo $?` muestra el código de salida del último comando."

@@ -109,3 +109,57 @@ preguntas:
       - id: d
         texto: "rm * y recuperar nota.md después desde la papelera si hiciera falta"
         error: "Supone una papelera que rm no usa: lo borrado no se recupera con facilidad."
+  - id: q7
+    subtema: e0-terminal-redireccion-pipes
+    tipo: razonamiento
+    enunciado: "En practica ejecutás echo uno > datos.txt, echo dos >> datos.txt, echo tres > datos.txt y después cat datos.txt. ¿Qué muestra cat?"
+    correcta: b
+    explicacion: "La primera línea crea datos.txt con uno, la segunda agrega dos, y la tercera usa > y reemplaza todo el contenido. Queda solo tres."
+    opciones:
+      - id: a
+        texto: "uno, dos y tres, porque cada línea suma su texto"
+        error: "Cree que > agrega al final, como hace >>."
+      - id: b
+        texto: "Solo tres, porque la última > pisa lo anterior"
+      - id: c
+        texto: "dos y tres, porque solo la primera línea pisa el archivo"
+        error: "Cree que > pisa únicamente cuando el archivo se crea por primera vez."
+      - id: d
+        texto: "uno y tres, porque >> conserva siempre la primera línea"
+        error: "Cree que >> protege lo que había antes de la siguiente redirección."
+  - id: q8
+    subtema: e0-terminal-redireccion-pipes
+    tipo: razonamiento
+    enunciado: "Ejecutás ls /noexiste > resultado.txt. En la pantalla aparece «ls: cannot access '/noexiste': No such file or directory» y resultado.txt queda vacío. ¿Por qué?"
+    correcta: a
+    explicacion: "El mensaje de error va al error estándar, y > solo redirige la salida estándar. Por eso el mensaje se ve en la pantalla y el archivo, que se creó, no recibe nada."
+    opciones:
+      - id: a
+        texto: "El mensaje va al error estándar y > redirige solo la salida"
+      - id: b
+        texto: "ls no puede escribir en un archivo si el directorio no existe, así que resultado.txt quedó sin crear"
+        error: "Cree que el archivo no se crea; el shell lo crea antes de ejecutar ls."
+      - id: c
+        texto: "Falta una segunda > para que también se guarden los mensajes de error"
+        error: "Cree que repetir el símbolo hace que alcance a los dos canales."
+      - id: d
+        texto: "El archivo resultado.txt ya existía y > no puede pisar un archivo existente"
+        error: "Cree que > no pisa; en realidad siempre reemplaza lo que había."
+  - id: q9
+    subtema: e0-terminal-redireccion-pipes
+    tipo: razonamiento
+    enunciado: "Querés saber cuántos nombres hay en /usr sin dejar ningún archivo nuevo en tu carpeta. ¿Qué elegís y por qué?"
+    correcta: d
+    explicacion: "La tubería pasa lo que lista ls a wc -l, que cuenta las líneas, sin guardar nada. Con > se escribiría un archivo, y con < el comando recibiría un archivo y no el resultado de ls."
+    opciones:
+      - id: a
+        texto: "ls /usr > wc -l, porque > manda el resultado al comando wc"
+        error: "Confunde la redirección con la tubería: así se crea un archivo llamado wc, y nada se cuenta."
+      - id: b
+        texto: "wc -l < /usr, porque < hace que wc lea el directorio"
+        error: "< lee de un archivo, y /usr es un directorio: wc no cuenta lo que lista ls."
+      - id: c
+        texto: "ls /usr 2> /dev/null, porque descarta lo que sobra y deja el número"
+        error: "Descarta el error y no cuenta nada: el resultado de ls igual se muestra."
+      - id: d
+        texto: "ls /usr | wc -l, porque la tubería no guarda nada"
