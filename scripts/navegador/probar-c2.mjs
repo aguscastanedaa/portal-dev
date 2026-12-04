@@ -42,7 +42,7 @@ try {
       if (ancho === 1280) {
         const portada = await evaluar(`(() => { const q = document.querySelector('.portada'); return { titulo: q.querySelector('h1').textContent, datos: q.querySelector('.portada-datos').innerText.replace(/\\s+/g, ' '), requiere: q.querySelector('.requiere').innerText.replace(/\\s+/g, ' '), pestanas: [...document.querySelectorAll('.pestanas a')].length, borde: [...document.querySelectorAll('.pestanas a:not([aria-current])')].map((a) => getComputedStyle(a).borderTopColor) }; })()`);
         comprobar('portada: título, minutos, diapositivas y requisitos', portada.titulo === st.titulo && portada.datos.includes(st.min) && portada.datos.includes(`${total} diapositivas`) && /Requiere:/.test(portada.requiere) && !/ningún/.test(portada.requiere), JSON.stringify(portada).slice(0, 300));
-        comprobar('las pestañas de subtemas no actuales usan --borde-control (rgb 140,138,132)', portada.pestanas === 3 && portada.borde.length === 2 && portada.borde.every((c) => c === 'rgb(140, 138, 132)'), JSON.stringify(portada.borde));
+        comprobar('las pestañas de subtemas no actuales usan --borde-control (rgb 140,138,132)', portada.pestanas === 5 && portada.borde.length === 4 && portada.borde.every((c) => c === 'rgb(140, 138, 132)'), JSON.stringify(portada.borde));
         await captura(`${capturas}/${st.id}-portada-1280.png`);
       } else await captura(`${capturas}/${st.id}-portada-390.png`);
       const malos = { contador: [], cuadros: [], nota: [], desborde: [], marcas: [], terminos: [], refs: [] };
@@ -105,7 +105,7 @@ try {
     comprobar('sin JavaScript: se ven todas las diapositivas, cada término tiene su ventana y no hay desborde', sj.diap === total && sj.botones && sj.desborde <= 0, JSON.stringify(sj));
   }
 
-  console.log('\n######## Cuestionario real (9 preguntas)');
+  console.log('\n######## Cuestionario real (15 preguntas)');
   for (const ancho of [1280, 390]) {
     await tamano(ancho, ancho === 390 ? 844 : 800);
     const QUIZ = `${sitio.url}/unidades/e0-terminal/cuestionario?desde=e0-terminal-redireccion-pipes`;
@@ -114,12 +114,12 @@ try {
     await ir(QUIZ);
     await empezar();
     const { preguntas } = await evaluar(`JSON.parse(document.querySelector('[data-datos]').textContent)`);
-    comprobar(`${ancho} px: el cuestionario carga con 9 preguntas de los tres subtemas`, preguntas.length === 9, preguntas.length);
+    comprobar(`${ancho} px: el cuestionario carga con 15 preguntas de los cinco subtemas`, preguntas.length === 15, preguntas.length);
     let aciertos = 0;
     const desbordes = [];
-    for (let n = 1; n <= 9; n++) {
+    for (let n = 1; n <= 15; n++) {
       const q = preguntas[n - 1];
-      const acierta = n % 3 !== 0; // 6 de 9
+      const acierta = n % 3 !== 0; // 10 de 15
       const elegida = acierta ? q.correcta : q.opciones.find((o) => o.id !== q.correcta).id;
       if (acierta) aciertos += 1;
       await evaluar(`document.querySelector('[data-opciones] input[value="${elegida}"]').click(); document.querySelector('[data-confirmar]').click()`);
@@ -128,7 +128,7 @@ try {
       await evaluar(`document.querySelector('[data-continuar]').click()`);
     }
     const r = await evaluar(`({ puntaje: document.querySelector('[data-puntaje]').textContent, fallas: document.querySelectorAll('[data-fallas] li, [data-fallas] > *').length, guardado: document.querySelector('[data-guardado]').textContent, volver: [...document.querySelectorAll('a')].some((a) => /Volver al subtema/.test(a.textContent)) })`);
-    comprobar(`${ancho} px: se responde todo y el resultado dice ${aciertos} de 9`, r.puntaje.includes(`${aciertos} de 9`) && r.guardado === 'Intento guardado en tu historial.', JSON.stringify(r).slice(0, 220));
+    comprobar(`${ancho} px: se responde todo y el resultado dice ${aciertos} de 15`, r.puntaje.includes(`${aciertos} de 15`) && r.guardado === 'Intento guardado en tu historial.', JSON.stringify(r).slice(0, 220));
     comprobar(`${ancho} px: sin desplazamiento horizontal durante el cuestionario`, desbordes.every((d) => d <= 0), desbordes.join());
     if (ancho === 1280) await captura(`${capturas}/cuestionario-resultado-1280.png`, true);
   }
@@ -137,7 +137,7 @@ try {
   await tamano(1280, 800);
   await ir(`${sitio.url}/unidades/e0-terminal`);
   const u = await evaluar(`(() => ({ tarjetas: [...document.querySelectorAll('ol > li h2, ol > li h3')].length, enlaces: [...document.querySelectorAll('a[href^="/unidades/e0-terminal/e0-terminal-"]')].map((a) => a.getAttribute('href')), cuestionario: document.body.innerText.match(/\\d+ preguntas/)?.[0], fuentes: document.querySelectorAll('a.fuente').length, desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth }))()`);
-  comprobar('la unidad enlaza a los tres subtemas y dice 9 preguntas', ['e0-terminal-shell-basico', 'e0-terminal-archivos-comandos', 'e0-terminal-redireccion-pipes'].every((id) => u.enlaces.some((h) => h.includes(id))) && u.cuestionario === '9 preguntas' && u.fuentes >= 6 && u.desborde <= 0, JSON.stringify(u));
+  comprobar('la unidad enlaza a los tres subtemas y dice 9 preguntas', ['e0-terminal-shell-basico', 'e0-terminal-archivos-comandos', 'e0-terminal-redireccion-pipes'].every((id) => u.enlaces.some((h) => h.includes(id))) && u.cuestionario === '15 preguntas' && u.fuentes >= 6 && u.desborde <= 0, JSON.stringify(u));
   await captura(`${capturas}/unidad-1280.png`, true);
 
   comprobar('sin errores de consola ni de red', p.errores.length === 0, p.errores.join(' | '));

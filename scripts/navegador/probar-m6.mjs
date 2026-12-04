@@ -88,9 +88,9 @@ try {
       comprobar(`${etiqueta}: las navegaciones tienen nombres distintos`, new Set(r.landmarks).size === r.landmarks.length, r.landmarks.join(' | '));
       comprobar(`${etiqueta}: sin desborde horizontal (subtema)`, !r.desborde);
       // El último escrito no enlaza al siguiente (por escribir).
-      await ir(`${real.url}/unidades/e0-terminal/e0-terminal-redireccion-pipes`, w, js);
+      await ir(`${real.url}/unidades/e0-git/e0-git-commits-historial`, w, js);
       r = await ev(`(() => { const n = document.querySelector('nav.navegacion'); return { next: n.querySelector('[rel=next]'), texto: n.innerText.replace(/\\s+/g, ' ') }; })()`);
-      comprobar(`${etiqueta}: el siguiente por escribir se nombra y no es enlace`, r.next === null && /Siguiente: 4\. .*\(por escribir\)/.test(r.texto), r.texto);
+      comprobar(`${etiqueta}: el siguiente por escribir se nombra y no es enlace`, r.next === null && /Siguiente: 8\. .*\(por escribir\)/.test(r.texto), r.texto);
       if (w === 1280 && js) await p.captura(`${capturas}/subtema-nav-${w}.png`, true);
 
       // Roadmap

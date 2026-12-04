@@ -134,7 +134,7 @@ try {
 
   console.log('\n== Unidad, unidades, etapa y glosario');
   for (const [ruta, textos] of [
-    ['/unidades/e0-terminal', ['En construcción', 'La terminal y el shell: navegar y pedir ayuda', 'Cómo funciona el shell']],
+    ['/unidades/e0-terminal', ['La terminal y el shell: navegar y pedir ayuda', 'Cómo funciona el shell']],
     ['/unidades', ['Terminal y Linux', 'En construcción']],
     ['/etapas/e0', ['0 de 9 subtemas']],
     ['/glosario', ['interfaz gráfica', 'manual (man)']],
@@ -148,7 +148,7 @@ try {
     }
   }
   await ir(sitio.url + '/glosario');
-  comprobar('el glosario lista 46 términos', await evaluar(`document.querySelectorAll('ul.terminos > li').length === 46`));
+  comprobar('el glosario lista 62 términos', await evaluar(`document.querySelectorAll('ul.terminos > li').length === 62`));
   comprobar('las definiciones no muestran marcas ni guiones largos', await evaluar(`!/\\{\\{|–help/.test(document.querySelector('ul.terminos').innerText)`));
 
   console.log('\n== Toque en la palabra de cada término (qué elemento hay en su centro y en sus bordes)');

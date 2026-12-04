@@ -46,6 +46,7 @@ const PRUEBAS: Prueba[] = [
   { nombre: 'c2', script: 'probar-c2.mjs', args: [] },
   { nombre: 'c3', script: 'probar-c3.mjs', args: [] },
   { nombre: 'c4', script: 'probar-c4.mjs', args: [] },
+  { nombre: 'c4t', script: 'probar-c4t.mjs', args: [] },
   { nombre: 'r1', script: 'probar-r1.mjs', args: [COPIA] },
   { nombre: 'm6', script: 'probar-m6.mjs', args: [COPIA] },
 ];
