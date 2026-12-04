@@ -15,7 +15,7 @@ Note: **Por qué importa:** casi todo el trabajo real con Git ocurre en versione
 
 **Qué necesitás saber:** el subtema anterior (`git init`, `git status`, `git add`, `git commit`, `git log`, `git diff` y `git restore`) y, de la terminal, `echo` con `>` y `>>`, `cat` y `ls`. Se da por hecho que tu identidad ya está configurada (subtema 6); si no, ponela solo en cada repositorio con `git config user.name` y `git config user.email`, sin `--global`.
 
-**Tiempo previsto:** unos 90 minutos entre presentación, lectura y consignas.
+**Tiempo previsto:** unos 100 minutos entre presentación, lectura y consignas.
 
 > [!OJO]
 > Todo se practica en repositorios nuevos dentro de tu carpeta de práctica. Nunca lo hagas en una carpeta con trabajo importante.
