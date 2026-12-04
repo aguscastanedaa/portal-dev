@@ -163,3 +163,57 @@ preguntas:
         error: "Inventa un permiso especial; Git no pide privilegios, solo protege tu cambio sin guardar."
       - id: d
         texto: "Tu cambio sin guardar se perdería porque receta.txt es distinto en pruebas: hay que guardarlo o descartarlo primero"
+  - id: q10
+    subtema: e0-git-remotos
+    tipo: razonamiento
+    enunciado: "Ana tiene un commit nuevo en su copia y escribe git push. Git responde «! [rejected] main -> main (fetch first)». ¿Qué pasó?"
+    correcta: a
+    explicacion: "Otra persona mandó antes un commit que Ana no tiene. Git protege la historia compartida y no deja enviar hasta que Ana lo traiga e integre (git fetch y git merge, o git pull). Su commit sigue en su copia."
+    opciones:
+      - id: a
+        texto: "El remoto tiene un commit que Ana no tiene: Git no deja enviar hasta que lo traiga e integre, y su commit sigue a salvo en su copia"
+      - id: b
+        texto: "El repositorio remoto está dañado y hay que volver a crearlo desde cero antes de poder enviar cualquier commit nuevo desde las copias"
+        error: "Cree que un rechazo es una rotura del remoto; es una protección y el remoto está sano."
+      - id: c
+        texto: "Ana no configuró su clave SSH y el servicio no sabe quién es, por eso rechaza cualquier envío que ella intente hacer desde su copia"
+        error: "Confunde el rechazo con un problema de autenticación; el mensaje habla de trabajo que Ana no tiene, no de quién es ella."
+      - id: d
+        texto: "El commit de Ana quedó mal escrito y Git lo descartó, así que tiene que repetirlo desde cero y volver a intentar el envío"
+        error: "Cree que Git descartó su commit; el commit sigue en su rama, lo que falta es traer lo que mandó la otra persona."
+  - id: q11
+    subtema: e0-git-remotos
+    tipo: razonamiento
+    enunciado: "Beto escribe git fetch y después git status dice «Your branch is behind 'origin/main' by 1 commit». ¿Qué significa?"
+    correcta: b
+    explicacion: "git fetch trajo un commit nuevo a origin/main, pero la rama main de Beto todavía no lo incorporó. «Behind» quiere decir que falta traer e integrar, por ejemplo con git pull; no hay nada sin enviar."
+    opciones:
+      - id: a
+        texto: "Su rama main tiene un commit que todavía no se envió al remoto, y hay que usar git push para mandarlo antes de seguir trabajando"
+        error: "Invierte el sentido: «behind» (atrás) quiere decir que falta traer, no que falte enviar."
+      - id: b
+        texto: "Hay un commit nuevo que origin/main ya registra pero que su main no incorporó aún; falta integrarlo, por ejemplo con git pull"
+      - id: c
+        texto: "El fetch falló y no trajo nada del remoto, así que tiene que repetirlo varias veces hasta que el mensaje diga que está al día"
+        error: "Cree que el fetch falló; sí trajo el commit a origin/main, lo que falta es integrarlo en main."
+      - id: d
+        texto: "El fetch ya cambió los archivos de su carpeta y los mezcló con los suyos, así que solo le falta revisar el resultado final"
+        error: "Cree que fetch integra; fetch solo mueve origin/main y no toca los archivos ni la rama."
+  - id: q12
+    subtema: e0-git-remotos
+    tipo: razonamiento
+    enunciado: "Creaste un par de claves con ssh-keygen y querés que GitHub te reconozca por SSH. ¿Qué archivo cargás en tu cuenta y qué hacés con el otro?"
+    correcta: c
+    explicacion: "Se carga la clave pública, el archivo que termina en .pub. La clave privada se queda en tu computadora y no se comparte nunca: quien la tenga puede hacerse pasar por vos."
+    opciones:
+      - id: a
+        texto: "Cargás la clave privada, porque es la que prueba quién sos, y guardás la pública en tu computadora por si la necesitás"
+        error: "Invierte los papeles: la privada nunca se sube ni se comparte con ningún servicio."
+      - id: b
+        texto: "Cargás los dos archivos juntos, así el servicio puede verificar el par completo antes de aceptar cada una de tus conexiones"
+        error: "Cree que el servicio necesita las dos mitades; con la privada subida, cualquiera podría hacerse pasar por vos."
+      - id: c
+        texto: "Cargás el archivo que termina en .pub, la clave pública, y la privada queda en tu computadora sin compartirse con nadie"
+      - id: d
+        texto: "No cargás ninguno: GitHub crea el par por su cuenta y te manda por correo el archivo que tenés que guardar"
+        error: "Cree que el servicio crea las claves; el par lo crea quien se identifica, con ssh-keygen, en su propia computadora."

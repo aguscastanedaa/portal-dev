@@ -1,13 +1,46 @@
 ---
-# Listado orientativo: se ajusta al armar el contenido.
+# Unidad completa: sus cuatro subtemas están escritos.
 id: e0-git
 etapa: e0
 titulo: "Git y flujos de trabajo"
 orden: 2
-contenido: parcial
+contenido: escrita
+terminos:
+  - control-de-versiones
+  - repositorio
+  - git
+  - instantanea
+  - hash
+  - commit
+  - area-de-preparacion
+  - nivel-de-configuracion
+  - programa
+  - argumento
+  - manual
+  - seguimiento
+  - mensaje-de-commit
+  - historial
+  - diferencia
+  - rama
+  - head
+  - fusion
+  - avance-rapido
+  - commit-de-fusion
+  - conflicto
+  - marcadores-de-conflicto
+  - repositorio-remoto
+  - repositorio-desnudo
+  - clon
+  - origin
+  - rama-remota
+  - autenticacion
+  - ssh
+  - par-de-claves
+  - clave-privada
+  - clave-publica
 estadoRevision: borrador
-# Plan de subtemas (docs/referencia/e0-subtemas.md). Los títulos y alcances de los subtemas todavía no escritos son PROVISORIOS:
-# usan solo palabras de la tabla de ese documento y se reemplazan al escribirlos. «lectura» es la lectura prevista de su tabla de referencias.
+# Plan de subtemas (docs/referencia/e0-subtemas.md). Los cuatro subtemas están escritos; el plan coincide con ellos.
+# «lectura» es la lectura prevista de su tabla de referencias.
 subtemasPlan:
   - id: e0-git-concepto-config
     titulo: "Control de versiones, Git y configuración inicial"
@@ -30,10 +63,10 @@ subtemasPlan:
     requiere: [e0-git-commits-historial]
   - id: e0-git-remotos
     titulo: "Repositorios remotos"
-    alcance: "Repositorios remotos, ramas remotas y flujo de trabajo con otras personas; SSH mínimo: par de claves (pública y privada) y autenticarse en GitHub."
+    alcance: "Repositorios remotos y ramas remotas, clonar, enviar y traer cambios, resolver un envío rechazado y trabajar con otras personas; SSH mínimo: crear un par de claves (pública y privada) y entender cómo se usa para autenticarse en GitHub."
     lectura: "Pro Git, cap. 3 (ramas remotas) y cap. 5."
     nivel: F
-    minutos: 90
+    minutos: 100
     requiere: [e0-git-ramas-merge]
 ---
 

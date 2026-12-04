@@ -611,3 +611,50 @@
     índice de cursos con los títulos exactos. No se leyó ninguna lección: se declara lo que dice el índice.
     La página no declara licencia (dice «open-source» y enlaza un repositorio que no se abrió). Uso
     propuesto: E0, «Command Line» y «Text-Fu»; el sitio ya no es el de la autora original.
+
+- id: github-docs-ssh
+  titulo: "GitHub Docs: Connecting to GitHub with SSH"
+  autor: GitHub
+  tipo: documentacion
+  url: https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh
+  idioma: en
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-04: las páginas de documentación se leen sin cuenta ni pago. Seguir los pasos de «agregar la clave a tu cuenta» sí requiere una cuenta de GitHub."
+  nivel: Introductorio
+  cubre:
+    - "Qué es SSH y para qué lo usa GitHub (About SSH)"
+    - "Crear una clave nueva con ssh-keygen y frases de contraseña (Generating a new SSH key and adding it to the ssh-agent)"
+    - "Cargar la clave pública en la cuenta (Adding a new SSH key to your GitHub account)"
+    - "Probar la conexión (Testing your SSH connection)"
+  noCubre:
+    - "Las demás páginas de la sección (claves existentes, claves de seguridad, llaves de despliegue): no se leyeron"
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-04
+  notas: >-
+    Se leyeron las cuatro páginas nombradas arriba. Los ejemplos escriben en la carpeta .ssh del
+    usuario y usan ssh-agent: el curso no hace ninguna de las dos cosas, y lo avisa en cada
+    referencia. Las páginas pueden cambiar sin aviso; no declaran licencia en el texto leído.
+
+- id: openssh-ssh-keygen
+  titulo: ssh-keygen(1), manual de OpenSSH
+  autor: Proyecto OpenBSD / OpenSSH
+  tipo: documentacion
+  url: https://man.openbsd.org/ssh-keygen
+  idioma: en
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-04: página de manual abierta, sin cuenta ni pago."
+  nivel: Referencia
+  cubre:
+    - "Descripción de ssh-keygen y de los tipos de clave"
+    - "Opciones -t, -f, -C y -N"
+    - "Archivos que crea: la clave privada y el archivo .pub"
+  noCubre:
+    - "Certificados, claves de seguridad y firmas: no se leyeron"
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-04
+  notas: >-
+    Es un manual de referencia, no un tutorial: describe todas las opciones y es largo. Se leyeron
+    las partes nombradas arriba. La versión de la página es la de OpenBSD; la de tu Ubuntu es
+    OpenSSH 10.2 y puede diferir en detalles menores.

@@ -391,3 +391,72 @@
   definicion: "Las líneas <<<<<<<, ======= y >>>>>>> que {{t:git}} escribe dentro de un {{t:archivo}} en {{t:conflicto}} para separar las dos versiones; hay que borrarlas al resolver."
   ejemplo: "Entre <<<<<<< HEAD y ======= está la versión de tu rama; entre ======= y >>>>>>> otra, la de la otra rama."
   vease: [conflicto, archivo]
+
+# Subtema e0-git-remotos
+- id: repositorio-remoto
+  termino: repositorio remoto
+  definicion: "Un {{t:repositorio}} que está en otro lugar (otra carpeta, otra computadora o un servicio como GitHub) y con el que otras copias intercambian {{t:commit}}s."
+  ejemplo: "El repositorio de un proyecto en GitHub es un repositorio remoto de la copia que tenés en tu máquina."
+  vease: [repositorio, commit]
+  alias: [remoto, remote]
+
+- id: repositorio-desnudo
+  termino: repositorio desnudo
+  definicion: "Un {{t:repositorio}} que guarda la historia pero no tiene carpeta de trabajo: sirve de lugar común, porque nadie edita archivos en él. Se crea con git init --bare."
+  ejemplo: "remoto.git, creado con git init --bare -b main remoto.git, recibe y entrega commits pero no tiene archivos para editar."
+  vease: [repositorio, repositorio-remoto]
+  alias: [bare repository]
+
+- id: clon
+  termino: clon
+  definicion: "Una copia completa de un {{t:repositorio}}, con toda su {{t:historial}}, que se obtiene con git clone y recuerda de dónde vino."
+  ejemplo: "git clone remoto.git ana crea la carpeta ana con una copia completa del repositorio remoto.git."
+  vease: [repositorio, historial, repositorio-remoto]
+  alias: [clonar, clone]
+
+- id: origin
+  termino: origin
+  definicion: "El nombre que {{t:git}} le pone por defecto al {{t:repositorio-remoto}} del que clonaste. Es solo un nombre que apunta a una dirección guardada."
+  ejemplo: "git push origin main manda la rama main al remoto llamado origin."
+  vease: [repositorio-remoto, clon]
+
+- id: rama-remota
+  termino: rama remota
+  definicion: "Un nombre de solo lectura, como origin/main, que recuerda dónde estaba una {{t:rama}} en el {{t:repositorio-remoto}} la última vez que te comunicaste con él."
+  ejemplo: "Después de git fetch, origin/main apunta al commit más nuevo del remoto aunque tu main siga atrás."
+  vease: [rama, repositorio-remoto]
+  alias: [rama de seguimiento remoto, remote-tracking branch]
+
+- id: autenticacion
+  termino: autenticación
+  definicion: "Demostrar a un servicio quién sos antes de que te deje hacer algo, como enviar cambios a un repositorio."
+  ejemplo: "GitHub comprueba con tu clave quién sos antes de aceptar un envío."
+  alias: [autenticarse]
+
+- id: ssh
+  termino: SSH
+  definicion: "Un protocolo para conectarte de forma segura a otra computadora o a un servicio. Permite identificarte con dos archivos que creás una sola vez, en vez de escribir una contraseña cada vez."
+  ejemplo: "ssh -V muestra la versión de OpenSSH que trae tu Ubuntu."
+  vease: [autenticacion]
+  alias: [Secure Shell]
+
+- id: par-de-claves
+  termino: par de claves
+  definicion: "Dos archivos que se crean juntos y solo funcionan como pareja: uno que se guarda en secreto y otro que se puede compartir. Sirven para demostrar quién sos sin enviar tu secreto."
+  ejemplo: "ssh-keygen -f claves/mi_clave crea el par: los archivos mi_clave y mi_clave.pub."
+  vease: [ssh, autenticacion]
+  alias: [key pair]
+
+- id: clave-privada
+  termino: clave privada
+  definicion: "El archivo secreto de un {{t:par-de-claves}}. Se queda en tu computadora y no se comparte ni se muestra: quien la tenga puede hacerse pasar por vos."
+  ejemplo: "En la carpeta claves, el archivo mi_clave (sin .pub) es la clave privada y tiene permisos rw-------."
+  vease: [par-de-claves, clave-publica]
+  alias: [private key]
+
+- id: clave-publica
+  termino: clave pública
+  definicion: "El archivo de un {{t:par-de-claves}} que se puede compartir: el servicio lo guarda para reconocer a quien tenga la {{t:clave-privada}}. Es una línea de texto y su archivo termina en .pub."
+  ejemplo: "claves/mi_clave.pub es la clave pública y se puede mostrar con cat."
+  vease: [par-de-claves, clave-privada]
+  alias: [public key]
