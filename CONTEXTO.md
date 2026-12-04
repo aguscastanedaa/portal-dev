@@ -159,6 +159,7 @@ Para pasar comillas dentro de un mensaje de `git commit` desde PowerShell 5.1, u
 | `/unidades`, `/unidades/<unidad>`, `/unidades/<unidad>/<subtema>` | Funcionan (M2). Visor de presentaciones (M3) |
 | `/unidades/<unidad>/cuestionario` | Funciona (M4), para las unidades con preguntas |
 | `/glosario` | Funciona (M5): alfabético, con buscador y `#id` que resalta el término |
+| Índice de subtemas (M6) | En `/etapas/<id>` (cada unidad con su índice), `/unidades/<unidad>` (índice de la unidad, `#indice`), `/unidades` y `/roadmap` (resumen «N subtemas: x escritos, y por escribir», calculado de los datos), en el subtema (lugar, Anterior/Siguiente), en la barra lateral (índice de etapas) y la caja «Cómo está organizado» (`/roadmap#como-se-organiza`). Una unidad `planificada` con plan se ve solo en su etapa: no tiene página propia hasta que pasa a `parcial` |
 
 El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por dirección: `localhost:4321` (`dev`) y otro puerto no comparten datos. Se exporta e importa desde el pie de la barra lateral (en el celular, dentro del menú). Al importar se guarda una copia del progreso anterior (`formacion.progreso.v1.copia`) y "Restaurar copia anterior" vuelve a ella.
 
@@ -182,6 +183,7 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | M5.1 | Enlaces a las fuentes originales | Hecho; falta la revisión del usuario |
 | M5.2 | Cuadros destacados, portada, tipografía de diapositivas, bloques de código, `--borde-control` y pulido | Hecho; falta la revisión del usuario |
 | C1, paso 3 | Correcciones y profundidad del subtema `e0-terminal-shell-basico` (100 min) | Hecho; falta la lectura del usuario |
+| M6 | Índice de subtemas como índice de libro (plan en los datos, regla C16, pantallas, `npm run test:navegador`) | Hecho; falta la revisión del usuario |
 | C2 | Subtemas 2 y 3 de E0 (`e0-terminal-archivos-comandos` y `e0-terminal-redireccion-pipes`), con su esquema y texto en el mismo paso, y ajustes chicos | Hecho; falta la lectura del usuario |
 
 ## Qué sigue
@@ -190,6 +192,10 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 2. Decidir si E0 sigue en 15 horas: con tres subtemas de unos 100 minutos y seis más, el núcleo de 9 subtemas serían unos 15 h y, con la prueba y el repaso, 18 h. Se recalcula al final, como se pidió.
 3. Faltan de E0 los subtemas 4 y 5 de `e0-terminal` (permisos y procesos; entorno y scripts) y los 4 de `e0-git` (6 a 9). Cada uno se escribe con su esquema y su texto en el mismo paso.
 4. Después: la prueba de la etapa E0, el resto del cuestionario de cada unidad y `contenido: escrita` en las unidades terminadas.
+
+## Pruebas
+
+`npm test` (unitarias y de HTML), `npm run check:site` (después de `build`) y `npm run test:navegador` (Edge sin ventana; ver [scripts/navegador/README.md](scripts/navegador/README.md)). La batería de navegador vive en el repositorio desde M6.
 
 ## Estado del contenido
 

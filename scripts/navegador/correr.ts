@@ -45,6 +45,7 @@ const PRUEBAS: Prueba[] = [
   { nombre: 'paso2', script: 'probar-paso2.mjs', args: [] },
   { nombre: 'c2', script: 'probar-c2.mjs', args: [] },
   { nombre: 'r1', script: 'probar-r1.mjs', args: [COPIA] },
+  { nombre: 'm6', script: 'probar-m6.mjs', args: [COPIA] },
 ];
 
 function ejecutar(args: string[], opciones: { cwd?: string; mostrar?: boolean } = {}) {

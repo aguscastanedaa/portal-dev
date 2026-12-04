@@ -107,7 +107,7 @@ try {
   titulo('Restaurar: con teclado');
   let llego = false;
   await p.evaluar(`document.activeElement.blur(); window.scrollTo(0,0)`);
-  for (let i = 0; i < 25 && !llego; i++) { await p.tecla('Tab'); llego = await p.evaluar(`document.activeElement?.dataset?.portatilAccion === 'restaurar'`); }
+  for (let i = 0; i < 40 && !llego; i++) { await p.tecla('Tab'); llego = await p.evaluar(`document.activeElement?.dataset?.portatilAccion === 'restaurar'`); }
   comprobar('se llega al botón con Tab', llego);
   await p.tecla('Enter');
   d = await esperarDialogo(p);

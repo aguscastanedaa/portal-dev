@@ -64,7 +64,7 @@ try {
         altos: [...p.querySelectorAll('a, button')].filter((x) => x.getClientRects().length).map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().height)]).filter(([, h]) => h < 44),
         ancho: p.getBoundingClientRect().width,
       }; })()`);
-      comprobar('contiene los 4 enlaces', JSON.stringify(contenido.enlaces) === JSON.stringify(['Roadmap', 'Bibliografía', 'Unidades', 'Glosario']), contenido.enlaces.join(','));
+      comprobar('contiene los 4 enlaces principales y, después, los de las etapas (M6)', JSON.stringify(contenido.enlaces.slice(0, 4)) === JSON.stringify(['Roadmap', 'Bibliografía', 'Unidades', 'Glosario']) && contenido.enlaces.slice(4).length === 11 && contenido.enlaces.slice(4).every((x) => /^E[0-9]/.test(x)), contenido.enlaces.join(','));
       comprobar('contiene el avance global y exportar / importar', contenido.avance && contenido.exportar && contenido.importar);
       comprobar('todos los controles del menú miden ≥ 44 px de alto', contenido.altos.length === 0, JSON.stringify(contenido.altos));
       comprobar('el cajón no ocupa toda la pantalla (queda fondo para tocar)', contenido.ancho < ancho, `${contenido.ancho}`);
@@ -137,8 +137,8 @@ try {
   comprobar('barra lateral de 208 px, pegajosa, con avance y botones; sin "Menú" ni "Cerrar menú"', lat.ancho === 208 && lat.sticky === 'sticky' && lat.vis && !e.boton && lat.cerrar === 0, JSON.stringify(lat));
   await captura(`${capturas}/menu-1280.png`);
   let tabsVistos = [];
-  for (let i = 0; i < 8; i++) { await tecla('Tab'); tabsVistos.push((await estado()).foco); }
-  comprobar('orden de Tab en escritorio: saltar, 4 enlaces, exportar, importar', tabsVistos.slice(0, 7).join('|') === 'Saltar al contenido|Roadmap|Bibliografía|Unidades|Glosario|Exportar progreso|Importar progreso', tabsVistos.join('|'));
+  for (let i = 0; i < 9; i++) { await tecla('Tab'); tabsVistos.push((await estado()).foco); }
+  comprobar('orden de Tab en escritorio: saltar, 4 enlaces, índice de etapas, cómo se organiza, exportar, importar (M6)', tabsVistos.slice(0, 9).join('|') === 'Saltar al contenido|Roadmap|Bibliografía|Unidades|Glosario|Índice de etapas|¿Cómo se organiza?|Exportar progreso|Importar progreso', tabsVistos.join('|'));
 
   console.log('\n== Sin JavaScript a 390 px');
   await tamano(390, 844);
@@ -157,7 +157,7 @@ try {
     alto: l.getBoundingClientRect().height,
     desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   }; })()`);
-  comprobar('sin JS: los 4 enlaces se ven como lista al principio, antes del contenido', sj.enlaces.length === 4 && sj.primero === 'antes del contenido' && sj.panel, JSON.stringify(sj));
+  comprobar('sin JS: los 4 enlaces principales (y los de las etapas, M6) se ven como lista al principio, antes del contenido', sj.enlaces.length === 15 && sj.enlaces.slice(0, 4).join() === 'Roadmap,Bibliografía,Unidades,Glosario' && sj.primero === 'antes del contenido' && sj.panel, JSON.stringify(sj));
   comprobar('sin JS: no hay botón "Menú", ni "Cerrar menú", ni exportar/importar', sj.boton === 0 && sj.cerrar === 0 && sj.portatil === 0 && !sj.js);
   comprobar('sin JS: sin desplazamiento horizontal', sj.desborde <= 0, sj.desborde);
   await captura(`${capturas}/menu-sin-js-390.png`);

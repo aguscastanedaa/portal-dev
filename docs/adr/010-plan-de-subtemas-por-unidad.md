@@ -11,7 +11,7 @@ Hasta M5 el portal solo conocía los subtemas **escritos**. Una persona que entr
 
 Cada unidad declara en su `unidad.md` un `subtemasPlan`: la lista ordenada de **todos** sus subtemas, escritos o no. Cada elemento lleva `id`, `titulo`, `alcance` (una o dos frases), `nivel` (P, F o C), `minutos` (estimación hasta que se escribe) y `requiere` (ids de otros subtemas). El orden de la lista es el orden del índice. Es opcional: sin plan, la unidad muestra «Subtemas por definir».
 
-Los cantidades («3 escritos de 9») **se calculan** de los datos; no se escriben a mano.
+Las cantidades («3 escritos de 9») **se calculan** de los datos; no se escriben a mano.
 
 ## Regla C16 (validador)
 
@@ -26,3 +26,18 @@ Los cantidades («3 escritos de 9») **se calculan** de los datos; no se escribe
 - Los títulos de subtemas aún no escritos son **provisionales** (salen de `docs/referencia/e0-subtemas.md`) y pueden cambiar al escribirlos.
 - C12 sigue contando solo subtemas obligatorios; con plan completo, C16(c) es más estricta que «escritos ≤ planificados».
 - El cálculo de avance (ADR 002) no cambia: los subtemas planificados no escritos no cuentan para el avance de la unidad hasta existir.
+
+## Pantallas (partes B)
+
+- **Unidad**: «Índice de la unidad» (lista ordenada) antes de las tarjetas de los subtemas escritos.
+- **Etapa**: «Índice de la etapa»: cada unidad con su resumen y su índice.
+- **/unidades y /roadmap**: resumen calculado «N subtemas: x escritos, y por escribir»; «Subtemas por definir» si no hay plan.
+- **Subtema**: migas con la etapa, «Subtema n de N», requisitos con número y, al pie, Anterior y Siguiente (los por escribir se nombran sin enlace).
+- **Barra lateral y menú del celular**: «Índice de etapas» plegable (`details`, funciona sin JavaScript) y el enlace «¿Cómo se organiza?».
+- **Caja «Cómo está organizado»** en el roadmap: tres niveles con cajas HTML/CSS y flechas SVG decorativas.
+- Cada estado se dice con texto («Escrito», «Por escribir»), nunca solo con símbolo o color; los por escribir llevan además borde punteado.
+
+## Decisiones
+
+- Una unidad `planificada` con plan se muestra solo en la página de su etapa; no tiene página propia hasta pasar a `parcial`.
+- `check:site` exige que cada subtema del plan figure en el índice de su etapa y de su unidad, y que cada escrito tenga su enlace.
