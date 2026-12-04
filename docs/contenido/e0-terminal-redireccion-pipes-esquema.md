@@ -641,3 +641,53 @@ historial antes: 998 1796166860 ; despues: 998 1796166860
 2. **`tail` y `tee`.** Quedaron afuera. Si querés `tail` (muy usado con registros), cabe sacando la diapositiva 17 o sumando un concepto a la 15.
 3. **Densidad.** 27 diapositivas y unos 44 minutos con la fórmula. Se puede recortar la 20 (recorrido completo) o la 23 (cuándo redirigir).
 4. **Código de salida con tuberías.** Se muestra que vale el del último comando y no se menciona `pipefail`, que es del subtema 5. ¿Está bien?
+
+## Cambios de C3, parte A (2026-12-04)
+
+- **Diapositiva 2, modelo mental.** La analogía «cartel con dos salidas del mismo tubo» confundía. Ahora es «un caño con dos salidas»: por una sale lo que pediste (resultados), por la otra los avisos de falla (errores), y las dos descargan en la misma pileta, la pantalla. No contradice nada posterior: las redirecciones llevan cada salida a otro lugar.
+- **Diapositiva 8 (`&>`).** Se agregó un cuadro «Ejemplo» con `ls /usr /noexiste > todo2.txt 2>&1`, leído como «guardá la salida en el archivo y mandá el error (2) adonde va la salida (1)», que deja el mismo contenido que `&>`. La nota explica que el orden importa y muestra el caso al revés. Sin diapositiva nueva; conceptos nuevos de la diapositiva: `&>` y `2>&1` (dos).
+- **Diapositiva 15 (`head`).** La nota suma una línea: existe `tail`, que muestra el final; no se usa ni se da ejemplo.
+- **Duración:** 27 diapositivas, 4045 palabras, **44,6 minutos** con la fórmula del validador (antes 43,6; límite 50).
+- Con estos cambios se resuelven las dudas 1 (`2>&1`, ahora aparece en un cuadro sin diapositiva propia) y 2 (`tail`, mencionado, sin ejemplo).
+
+### Transcripción real de la parte A
+
+Ejecutada el 2026-12-04 en Ubuntu 26.04.1 LTS (WSL2), carpeta temporal en `/tmp` con `HOME` adentro, sin leer ni escribir la configuración de Git real.
+
+```
+estudiante@equipo:~/practica$ ls /usr /noexiste > todo2.txt 2>&1
+estudiante@equipo:~/practica$ cat todo2.txt
+ls: cannot access '/noexiste': No such file or directory
+/usr:
+bin
+games
+include
+lib
+lib64
+libexec
+local
+sbin
+share
+src
+estudiante@equipo:~/practica$ ls /usr /noexiste &> todo.txt
+estudiante@equipo:~/practica$ cmp todo.txt todo2.txt && echo iguales
+iguales
+estudiante@equipo:~/practica$ echo banana >> frutas.txt
+estudiante@equipo:~/practica$ echo manzana >> frutas.txt
+estudiante@equipo:~/practica$ echo pera >> frutas.txt
+estudiante@equipo:~/practica$ head -n 2 frutas.txt
+banana
+manzana
+estudiante@equipo:~/practica$ tail -n 2 frutas.txt
+manzana
+pera
+estudiante@equipo:~/practica$ ls /usr /noexiste 2>&1 > todo3.txt
+ls: cannot access '/noexiste': No such file or directory
+estudiante@equipo:~/practica$ cat todo3.txt | head -n 3
+/usr:
+bin
+games
+## carpeta temporal eliminada: /tmp/verif-c3.l6ngwy ya no existe
+## (segunda sesión) carpeta temporal eliminada: /tmp/verif-c3.ZX96Nb ya no existe
+historial antes y después: 998 1796166860 / 1c44e2f5ee1fe5b0b28e99537c2ee7df (sin cambios)
+```

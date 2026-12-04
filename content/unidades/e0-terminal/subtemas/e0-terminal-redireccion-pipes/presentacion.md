@@ -43,7 +43,7 @@ bin  games  include  lib  lib64  libexec  local  sbin  share  src
 ```
 
 > [!MODELO]
-> Es como un cartel con dos salidas del mismo tubo: una para lo que salió bien y otra para los avisos. Ahora las dos desembocan en la misma pantalla.
+> Es como un caño con dos salidas. Por una sale lo que pediste (los resultados) y por la otra, los avisos de que algo falló (los errores). Ahora las dos descargan en la misma pileta, la pantalla, y por eso se ven mezclados; más adelante vas a poder llevar cada salida a un lugar distinto.
 
 Note: En la pantalla no se nota la diferencia, pero existe, y todo lo que sigue depende de ella: se puede mandar cada canal a un lugar distinto.
 
@@ -224,11 +224,20 @@ share
 src
 ```
 
+> [!EJEMPLO]
+> Las fuentes de lectura escriben lo mismo de otra forma, con `2>&1`:
+>
+> ```bash
+> ls /usr /noexiste > todo2.txt 2>&1
+> ```
+>
+> Se lee: «guardá la salida en `todo2.txt` y mandá el error (2) adonde va la salida (1)». Dejó `todo2.txt` con el mismo contenido que `&>` dejó en `todo.txt`.
+
 Note: En el archivo, la lista queda con un nombre por línea, no en columnas: las columnas son solo para la pantalla, y `ls` las deja cuando su salida va a un archivo.
 
-Las fuentes de lectura escriben lo mismo como `> todo.txt 2>&1`: salida al archivo, y el error (2) adonde va la salida (1). Probamos las dos formas con este comando y el archivo quedó igual.
+Probamos las dos formas con este comando y los dos archivos quedaron iguales; el orden importa en `2>&1`. Se lee de izquierda a derecha: primero la salida va al archivo y después el error va adonde va la salida, o sea, al archivo. Escrito al revés (`2>&1 > todo3.txt`), el error va adonde la salida iba antes, la pantalla, y solo la lista llega al archivo.
 
-Para recordar: `&>` es la forma corta de bash.
+Para recordar: `&>` es la forma corta de bash, y `2>&1` es la que vas a ver en la mayoría de los libros y los tutoriales.
 
 ---
 
@@ -423,7 +432,7 @@ games
 include
 ```
 
-Note: El primer comando mostró dos líneas, y el segundo, tres. Sirve para mirar un archivo largo sin leerlo entero, o para quedarte con los primeros resultados de otro comando. Mirar el principio es una forma rápida de saber qué contiene un archivo sin abrirlo.
+Note: El primer comando mostró dos líneas, y el segundo, tres. Sirve para mirar un archivo largo sin leerlo entero, o para quedarte con los primeros resultados de otro comando. Mirar el principio es una forma rápida de saber qué contiene un archivo sin abrirlo. Existe también `tail`, que muestra el final en lugar del principio; acá no lo usamos.
 
 La opción `-n` lleva un número como argumento: `-n 2` son dos palabras que viajan juntas.
 
