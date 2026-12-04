@@ -21,6 +21,7 @@
   idioma: en
   costo: gratis
   acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: temario y clases se leen sin pago ni registro."
   licencia: CC BY-NC-SA
   nivel: no-verificado
   cubre:
@@ -56,6 +57,7 @@
   idioma: en
   costo: gratis
   acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: libro completo en línea y descarga PDF y EPUB sin pago; la versión impresa se vende aparte."
   licencia: CC BY-NC-SA 3.0
   nivel: no-verificado
   etapas: [e0]
@@ -103,6 +105,7 @@
   idioma: en
   costo: pago
   acceso: no-verificado
+  accesoNota: "Udemy respondió 403 el 2026-12-03 y, en Edge sin ventana, mostró una verificación contra bots: no se pudo ver el precio ni el temario."
   nivel: no-verificado
   cubre:
     - "Protocolos IP, TCP y UDP [no verificado (fuente de terceros)]"
@@ -131,6 +134,7 @@
   idioma: en
   costo: gratis
   acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: descarga gratuita en PDF; el libro impreso lo vende No Starch Press."
   licencia: CC BY-NC-ND 3.0 US
   nivel: Pensado para usuarios nuevos de la línea de comandos; O'Reilly lo clasifica como principiante
   cubre:
@@ -162,6 +166,7 @@
   idioma: en
   costo: gratis
   acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: los capítulos se leen en el sitio sin pago ni registro (se abrió el capítulo 1)."
   licencia: CC BY-NC-ND 4.0
   nivel: "O'Reilly lo clasifica como intermedio-avanzado: hay que leerlo con ayuda"
   cubre:
@@ -217,6 +222,7 @@
   idioma: en
   costo: gratis
   acceso: no-verificado
+  accesoNota: "Cloudflare respondió 403 el 2026-12-03 y, en Edge sin ventana, mostró una verificación contra bots: no se pudo abrir la página."
   nivel: Introductorio
   cubre:
     - Qué es DNS
@@ -240,6 +246,7 @@
   idioma: en
   costo: gratis
   acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el índice y el texto se ven sin pago. La barra del sitio ofrece «Log in» y «Register»; la página no aclara si hacen falta para otras secciones."
   licencia: CC BY
   nivel: Texto universitario, de introducción a nivel intermedio
   cubre:
