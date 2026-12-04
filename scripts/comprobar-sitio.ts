@@ -12,6 +12,7 @@ import {
   enlacesFaltantes,
   enlacesRotos,
   idsRepetidos,
+  indicesIncompletos,
   paginasEsperadas,
   paginasSobrantes,
   problemasDeAccesibilidad,
@@ -42,6 +43,7 @@ try {
   const sobrantes = paginasSobrantes(sitio, estructura);
   const sinEnlace = enlacesFaltantes(sitio, estructura);
   const rotos = enlacesRotos(sitio);
+  const sinIndice = indicesIncompletos(sitio, estructura);
   const repetidos = idsRepetidos(sitio);
   const externas = cargasExternas(sitio);
   const accesibilidad = problemasDeAccesibilidad(sitio);
@@ -62,6 +64,7 @@ try {
   for (const pagina of faltantes) console.log(`ERROR falta la página ${pagina}`);
   for (const pagina of sobrantes) console.log(`ERROR página que no debería existir: ${pagina}`);
   for (const f of sinEnlace) console.log(`ERROR en ${f.desde} falta el enlace a ${f.destino}`);
+  for (const i of sinIndice) console.log(`ERROR en ${i.desde} falta ${i.destino}`);
   for (const r of rotos) console.log(`ERROR enlace roto en ${r.desde}: ${r.destino} (${r.motivo})`);
   for (const r of repetidos) console.log(`ERROR id repetido en ${r.desde}: ${r.id}`);
   for (const c of externas) console.log(`ERROR carga desde internet en ${c.desde}: ${c.destino}`);
@@ -69,11 +72,11 @@ try {
   console.log(
     [
       `Páginas faltantes: ${faltantes.length}. Sobrantes: ${sobrantes.length}.`,
-      `Enlaces internos rotos: ${rotos.length}. Enlaces que faltan: ${sinEnlace.length}.`,
+      `Enlaces internos rotos: ${rotos.length}. Enlaces que faltan: ${sinEnlace.length}. Subtemas del plan que faltan en un índice: ${sinIndice.length}.`,
       `Ids repetidos: ${repetidos.length}. Cargas desde internet: ${externas.length}. Problemas de estructura accesible: ${accesibilidad.length}.`,
     ].join(' '),
   );
-  const fallas = [faltantes, sobrantes, sinEnlace, rotos, repetidos, externas, accesibilidad].reduce((n, l) => n + l.length, 0);
+  const fallas = [faltantes, sobrantes, sinEnlace, sinIndice, rotos, repetidos, externas, accesibilidad].reduce((n, l) => n + l.length, 0);
   process.exitCode = fallas > 0 ? 1 : 0;
 } catch (causa) {
   const error = causa as NodeJS.ErrnoException;

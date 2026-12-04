@@ -13,7 +13,7 @@ export interface Sitio {
 /** Lo que hay en content/ y determina qué páginas y enlaces tienen que existir. */
 export interface Estructura {
   etapas: string[];
-  unidades: { id: string; etapa: string; contenido: 'planificada' | 'parcial' | 'escrita' }[];
+  unidades: { id: string; etapa: string; contenido: 'planificada' | 'parcial' | 'escrita'; subtemasPlan?: { id: string }[] | undefined }[];
   subtemas: { id: string; unidad: string }[];
   /** Ids de las unidades que tienen al menos una pregunta. */
   cuestionarios: string[];
@@ -178,6 +178,38 @@ export function enlacesFaltantes({ textos }: Sitio, estructura: Estructura): Enl
       const cuestionario = `${ruta}/cuestionario`;
       exigir(`unidades/${unidad.id}/index.html`, cuestionario);
       for (const subtema of subtemas) exigir(`unidades/${unidad.id}/${subtema.id}/index.html`, cuestionario);
+    }
+  }
+  return faltan;
+}
+
+/**
+ * M6: el índice de subtemas. Cada subtema del plan de una unidad figura en el índice de su etapa y, si la
+ * unidad tiene página, en el de la unidad; y cada subtema escrito tiene ahí su enlace. `destino` dice qué falta.
+ */
+export function indicesIncompletos({ textos }: Sitio, estructura: Estructura): Enlace[] {
+  const faltan: Enlace[] = [];
+  const escritos = new Set(estructura.subtemas.map((s) => s.id));
+  for (const unidad of estructura.unidades) {
+    if (!unidad.subtemasPlan) continue;
+    const paginas = [`etapas/${unidad.etapa}/index.html`];
+    if (unidad.contenido !== 'planificada') paginas.push(`unidades/${unidad.id}/index.html`);
+    for (const pagina of paginas) {
+      const html = textos.get(pagina);
+      if (html === undefined) continue; // La página que falta ya se informa aparte.
+      const limpio = soloMarcado(html);
+      for (const { id } of unidad.subtemasPlan) {
+        const desde = limpio.indexOf(`data-indice-subtema="${id}"`);
+        if (desde < 0) {
+          faltan.push({ desde: pagina, destino: `el subtema "${id}" en el índice` });
+          continue;
+        }
+        if (!escritos.has(id)) continue;
+        const fila = limpio.slice(desde, limpio.indexOf('</li>', desde));
+        if (!fila.includes(`href="/unidades/${unidad.id}/${id}"`)) {
+          faltan.push({ desde: pagina, destino: `el enlace al subtema escrito "${id}"` });
+        }
+      }
     }
   }
   return faltan;

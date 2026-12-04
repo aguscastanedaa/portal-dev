@@ -5,6 +5,7 @@ import {
   enlacesFaltantes,
   enlacesRotos,
   idsRepetidos,
+  indicesIncompletos,
   paginasEsperadas,
   paginasSobrantes,
   type Estructura,
@@ -132,5 +133,44 @@ describe('páginas de unidades y subtemas', () => {
   test('detecta ids repetidos en una página', () => {
     const s = sitio({ 'a.html': '<p id="x"></p><p id="x"></p>', 'b.html': '<p id="x"></p>' });
     assert.deepEqual(idsRepetidos(s), [{ desde: 'a.html', id: 'x' }]);
+  });
+});
+
+describe('índice de subtemas en el sitio compilado (M6)', () => {
+  const estructura: Estructura = {
+    etapas: ['e0'],
+    unidades: [
+      { id: 'u1', etapa: 'e0', contenido: 'parcial', subtemasPlan: [{ id: 'u1-a' }, { id: 'u1-b' }] },
+      { id: 'u2', etapa: 'e0', contenido: 'planificada', subtemasPlan: [{ id: 'u2-a' }] },
+    ],
+    subtemas: [{ id: 'u1-a', unidad: 'u1' }],
+    cuestionarios: [],
+  };
+  const fila = (id: string, unidad: string, enlace: boolean) =>
+    `<li data-indice-subtema="${id}">${enlace ? `<a href="/unidades/${unidad}/${id}">x</a>` : '<span>x</span>'}</li>`;
+  const completo = {
+    'etapas/e0/index.html': fila('u1-a', 'u1', true) + fila('u1-b', 'u1', false) + fila('u2-a', 'u2', false),
+    'unidades/u1/index.html': fila('u1-a', 'u1', true) + fila('u1-b', 'u1', false),
+  };
+
+  test('un sitio con todos los subtemas del plan no informa nada', () => {
+    assert.deepEqual(indicesIncompletos(sitio(completo), estructura), []);
+  });
+
+  test('un subtema planificado que falta en el índice de la etapa o de la unidad', () => {
+    const roto = { ...completo, 'etapas/e0/index.html': fila('u1-a', 'u1', true) + fila('u2-a', 'u2', false) };
+    assert.deepEqual(indicesIncompletos(sitio(roto), estructura).map((f) => `${f.desde}: ${f.destino}`), [
+      'etapas/e0/index.html: el subtema "u1-b" en el índice',
+    ]);
+  });
+
+  test('un subtema escrito sin enlace', () => {
+    const roto = { ...completo, 'unidades/u1/index.html': fila('u1-a', 'u1', false) + fila('u1-b', 'u1', false) };
+    assert.deepEqual(indicesIncompletos(sitio(roto), estructura).map((f) => f.destino), ['el enlace al subtema escrito "u1-a"']);
+  });
+
+  test('una unidad planificada solo se exige en el índice de su etapa; sin plan no se exige nada', () => {
+    const sinPlan: Estructura = { ...estructura, unidades: estructura.unidades.map((u) => ({ id: u.id, etapa: u.etapa, contenido: u.contenido })) };
+    assert.deepEqual(indicesIncompletos(sitio({}), sinPlan), []);
   });
 });
