@@ -58,7 +58,7 @@ try {
 
       r = await ev(`(() => { const por = [...document.querySelectorAll('li[data-escrito="no"]')]; const es = [...document.querySelectorAll('li[data-escrito="si"]')];
         return { porSinEnlace: por.every((x) => !x.querySelector('a.titulo')), porTexto: por.every((x) => /Por escribir/.test(x.innerText)),
-          escritoConEnlace: es.every((x) => /^\\/unidades\\/e0-terminal\\/e0-terminal-/.test(x.querySelector('a.titulo')?.getAttribute('href') ?? '')),
+          escritoConEnlace: es.every((x) => /^\\/unidades\\/(e0-terminal\\/e0-terminal|e0-git\\/e0-git)-/.test(x.querySelector('a.titulo')?.getAttribute('href') ?? '')),
           escritoTexto: es.every((x) => /Escrito/.test(x.innerText)), minutos: [...document.querySelectorAll('li[data-indice-subtema] .datos')].every((d) => /\\d+ (min|h)/.test(d.innerText)),
           alcance: [...document.querySelectorAll('li[data-indice-subtema] .alcance')].every((a) => a.innerText.length > 15) }; })()`);
       comprobar(`${etiqueta}: por escribir sin enlace y con el texto «Por escribir» (no solo el símbolo)`, r.porSinEnlace && r.porTexto);

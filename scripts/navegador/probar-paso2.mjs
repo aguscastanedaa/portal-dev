@@ -148,7 +148,7 @@ try {
     }
   }
   await ir(sitio.url + '/glosario');
-  comprobar('el glosario lista 34 términos', await evaluar(`document.querySelectorAll('ul.terminos > li').length === 34`));
+  comprobar('el glosario lista 46 términos', await evaluar(`document.querySelectorAll('ul.terminos > li').length === 46`));
   comprobar('las definiciones no muestran marcas ni guiones largos', await evaluar(`!/\\{\\{|–help/.test(document.querySelector('ul.terminos').innerText)`));
 
   console.log('\n== Toque en la palabra de cada término (qué elemento hay en su centro y en sus bordes)');

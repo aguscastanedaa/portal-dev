@@ -185,12 +185,13 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | C1, paso 3 | Correcciones y profundidad del subtema `e0-terminal-shell-basico` (100 min) | Hecho; falta la lectura del usuario |
 | M6 | Índice de subtemas como índice de libro (plan en los datos, regla C16, pantallas, `npm run test:navegador`) | Hecho; falta la revisión del usuario |
 | C2 | Subtemas 2 y 3 de E0 (`e0-terminal-archivos-comandos` y `e0-terminal-redireccion-pipes`), con su esquema y texto en el mismo paso, y ajustes chicos | Hecho; falta la lectura del usuario |
+| C3 | Parte A: [procedimiento para escribir un subtema](docs/contenido/procedimiento-subtema.md) y ajustes al subtema 3. Parte B: subtemas 6 y 7 de E0 (`e0-git-concepto-config` y `e0-git-commits-historial`), con comandos ejecutados en Ubuntu y prueba de navegador `probar-c3.mjs` | Hecho; falta la lectura del usuario |
 
 ## Qué sigue
 
 1. Lectura de los tres subtemas escritos de `e0-terminal` en el visor y de la propuesta de contraste ya aplicada (`--borde-control`).
 2. Decidir si E0 sigue en 15 horas: con tres subtemas de unos 100 minutos y seis más, el núcleo de 9 subtemas serían unos 15 h y, con la prueba y el repaso, 18 h. Se recalcula al final, como se pidió.
-3. Faltan de E0 los subtemas 4 y 5 de `e0-terminal` (permisos y procesos; entorno y scripts) y los 4 de `e0-git` (6 a 9). Cada uno se escribe con su esquema y su texto en el mismo paso.
+3. Faltan de E0 los subtemas 4 y 5 de `e0-terminal` (permisos y procesos; entorno y scripts) y los subtemas 8 y 9 de `e0-git` (ramas y fusión; repositorios remotos). Cada uno se escribe siguiendo `docs/contenido/procedimiento-subtema.md`.
 4. Después: la prueba de la etapa E0, el resto del cuestionario de cada unidad y `contenido: escrita` en las unidades terminadas.
 
 ## Pruebas
@@ -206,9 +207,13 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | `e0-terminal-archivos-comandos` | `borrador`: «Archivos y comandos: explorar, crear, mover, borrar y encontrar programas», 100 minutos, 26 diapositivas (42,9 min con la fórmula del validador), 4 términos nuevos, 5 consignas, 3 preguntas y 5 referencias. [Esquema](docs/contenido/e0-terminal-archivos-comandos-esquema.md) |
 | `e0-terminal-redireccion-pipes` | `borrador`: «Redirección y tuberías: guardar y combinar la salida de los comandos», 100 minutos, 27 diapositivas (43,6 min), 7 términos nuevos, 5 consignas, 3 preguntas y 3 referencias. [Esquema](docs/contenido/e0-terminal-redireccion-pipes-esquema.md) |
 | Cuestionario de `e0-terminal` | 9 preguntas: 3 de cada subtema escrito. La unidad es `parcial`: no se rellena hasta 8 a 12 |
-| Demás subtemas y unidades | Sin escribir (`e0-terminal-permisos-procesos`, `e0-terminal-entorno-scripts` y los 4 de `e0-git`) |
+| `e0-git` (unidad) | `parcial`, en `borrador`; 2 de sus 4 subtemas escritos (6 y 7 de E0). Tiene página propia desde que hay subtemas escritos |
+| `e0-git-concepto-config` | `borrador`: «Control de versiones, Git y configuración inicial», 90 minutos, 27 diapositivas (44,1 min), 8 términos nuevos, 5 consignas, 3 preguntas y 3 referencias gratuitas. Todo comando del texto se ejecutó en Ubuntu salvo `sudo apt install git-all` y `git config --global ...` (no probados). [Esquema](docs/contenido/e0-git-concepto-config-esquema.md) |
+| `e0-git-commits-historial` | `borrador`: «Repositorio, cambios, historia y cómo deshacer», 100 minutos, 26 diapositivas (cerca del tope de 50 min con el contador propio; el validador no avisa), 4 términos nuevos, 5 consignas, 3 preguntas, 5 referencias obligatorias gratuitas y 1 práctica opcional. Todo comando se ejecutó en Ubuntu. [Esquema](docs/contenido/e0-git-commits-historial-esquema.md) |
+| Cuestionario de `e0-git` | 6 preguntas (3 por subtema escrito) |
+| Demás subtemas y unidades | Sin escribir (`e0-terminal-permisos-procesos`, `e0-terminal-entorno-scripts`, `e0-git-ramas-merge` y `e0-git-remotos`) |
 
-Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario tiene 34 términos: 20 del primer subtema, 4 del segundo y 7 del tercero, más `archivo`, `programa` (que desde el segundo subtema se usan de verdad) y `editor de texto` (todavía sin usar).
+Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario tiene 46 términos (12 nuevos de `e0-git`, 8 del subtema 6 y 4 del 7) y, de la terminal, 34: 20 del primer subtema, 4 del segundo y 7 del tercero, más `archivo`, `programa` (que desde el segundo subtema se usan de verdad) y `editor de texto` (todavía sin usar).
 
 Pendientes de contenido: ver ESPECIFICACION, sección 11.
 
