@@ -33,6 +33,10 @@ La terminal muestra la dirección (por defecto <http://localhost:4321>). Para de
 | `npm run demo` | Copia temporal con datos ficticios, en el puerto 4330 |
 | `npm run demo:borrar` | Borra esa copia (no la borres a mano) |
 
+## Bibliografía: acceso gratuito o de pago
+
+Cada recurso muestra si es **Gratis**, **De pago** o de **Acceso sin verificar** (con ícono y texto, no solo color). En `/bibliografia`, el botón **Solo gratuitos** deja los gratuitos y se combina con el filtro de tipo. Las lecturas obligatorias de un subtema siempre son gratuitas; las de pago solo pueden ser opcionales (ver el [ADR 009](docs/adr/009-acceso-gratuito-o-de-pago-y-fuentes.md)).
+
 ## Presentaciones
 
 En la página de un subtema, **←** y **→** cambian de diapositiva, **N** abre y cierra la explicación ampliada y **Esc** sale de pantalla completa. Los términos subrayados abren su definición. El portal recuerda la última diapositiva vista de cada subtema.

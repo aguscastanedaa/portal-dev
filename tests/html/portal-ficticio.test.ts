@@ -664,7 +664,7 @@ describe('acceso gratuito o de pago (ADR 009)', () => {
     }
     assert.match(texto(filas[3]!), /Acceso: De pago/);
     assert.match(texto(filas[0]!), /Acceso: Gratis/);
-    assert.match(texto(filas[2]!), /Acceso: Acceso sin verificar/);
+    assert.match(texto(filas[2]!), /Acceso sin verificar/);
   });
 
   test('"Solo gratuitos" está en el grupo de filtros (oculto hasta que corra el script) y la lista queda completa', async () => {

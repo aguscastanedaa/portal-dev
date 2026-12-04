@@ -44,9 +44,11 @@ export const ICONO_DE_ACCESO: Record<Acceso, string> = {
  * como texto en la ficha, no como ayuda emergente.
  */
 export function insigniaDeAcceso(acceso: Acceso): string {
+  // "Acceso sin verificar" ya dice de qué se trata: no se repite "Acceso:".
+  const prefijo = acceso === 'no-verificado' ? '' : '<span class="solo-lectores">Acceso: </span>';
   return (
     `<span class="insignia-acceso acceso-${acceso}" data-acceso="${acceso}">` +
     `${ICONO_DE_ACCESO[acceso]}` +
-    `<span class="solo-lectores">Acceso: </span>${NOMBRE_DE_ACCESO[acceso]}</span>`
+    `${prefijo}${NOMBRE_DE_ACCESO[acceso]}</span>`
   );
 }

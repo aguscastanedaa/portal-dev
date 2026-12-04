@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-02 (C2: subtemas 2 y 3 de E0).
+Última actualización: 2026-12-03 (R1: acceso gratuito o de pago y fuentes nuevas).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad) y [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md) (enlaces a fuentes, cuadros destacados, portada y tipografía). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad) [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md) (enlaces a fuentes, cuadros destacados, portada y tipografía) y [ADR 009](docs/adr/009-acceso-gratuito-o-de-pago-y-fuentes.md) (acceso gratuito o de pago, lecturas obligatorias gratuitas y criterios para sumar fuentes). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -105,6 +105,7 @@ Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), seg
 - **Etapa:** `subtemasPlanificados` (número o `null`; obligatorio).
 - **Subtema:** `opcional` (`false` si se omite).
 - **Referencia:** `id` opcional; obligatorio si un subtema cita el mismo recurso más de una vez.
+- **Acceso (R1):** todo recurso declara `acceso` (`gratuito`, `pago`, `no-verificado`) y puede llevar `accesoNota`. Una referencia **obligatoria** a un recurso `pago` o `no-verificado` es error (regla C15); una opcional de pago es válida y sale marcada con «De pago». `costo` ya no se muestra y no puede contradecir a `acceso`.
 - **Recursos:** un subtema no puede citar uno `no-verificado` (error). Citar uno `parcial` avisa solo si la referencia no tiene la parte verificada (`parteVerificada: false` o `completo`).
 
 - **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**

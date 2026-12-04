@@ -19,7 +19,8 @@ describe('insignias de acceso', () => {
       assert.match(html, /<svg [^>]*aria-hidden="true"/);
       assert.match(html, new RegExp(`class="insignia-acceso acceso-${acceso}" data-acceso="${acceso}"`));
       assert.ok(html.includes(NOMBRE_DE_ACCESO[acceso]));
-      assert.match(html, /<span class="solo-lectores">Acceso: <\/span>/);
+      if (acceso === 'no-verificado') assert.doesNotMatch(html, /Acceso: /);
+      else assert.match(html, /<span class="solo-lectores">Acceso: <\/span>/);
       assert.doesNotMatch(html, /<img|http:\/\/www\.w3\.org|style=/);
     }
   });
