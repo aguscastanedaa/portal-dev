@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { esquemaCuestionario } from '../src/lib/contenido/esquemas.ts';
+import { maximoDePreguntas } from '../scripts/validador/reglas.ts';
 import {
   datosValidos,
   editarMetadatos,
@@ -87,6 +88,37 @@ describe('R11: forma de cada pregunta', () => {
     const resultado = esquemaCuestionario.safeParse({ unidad: 'u', preguntas: [pregunta] });
     assert.equal(resultado.success, false);
     assert.match(resultado.error!.issues[0]!.message, /"d" no tiene el campo "error"/);
+  });
+});
+
+describe('R11: máximo de preguntas según los subtemas escritos (C4, v1.1.5)', () => {
+  for (const [subtemas, maximo] of [[1, 12], [2, 12], [4, 12], [5, 15], [9, 27]] as const) {
+    test(`${subtemas} subtemas escritos: máximo ${maximo}`, () => {
+      assert.equal(maximoDePreguntas(subtemas), maximo);
+    });
+  }
+
+  test('con 2 subtemas escritos el máximo sigue siendo 12 (13 es error y el mensaje lo explica)', () => {
+    const r = validar(conCuestionario(13, 0));
+    esperarError(r, 'R11', /tiene 13 preguntas; deben ser entre 8 y 12 (.*esta unidad tiene 2)/, 'e0-demo');
+  });
+
+  test('un subtema escrito con menos de 3 preguntas: error', () => {
+    const d = conCuestionario(8, 0);
+    editarYaml(d, RUTA.cuestionario, (q) =>
+      q.preguntas.forEach((p: any, i: number) => (p.subtema = i < 6 ? 'e0-demo-uno' : 'e0-demo-dos')),
+    );
+    const r = validar(d);
+    esperarError(r, 'R11', /tiene 2 preguntas asociadas; necesita al menos 3/, 'e0-demo-dos');
+    soloErroresDe(r, 'R11');
+  });
+
+  test('3 preguntas por subtema alcanzan', () => {
+    const d = conCuestionario(8, 0);
+    editarYaml(d, RUTA.cuestionario, (q) =>
+      q.preguntas.forEach((p: any, i: number) => (p.subtema = i < 5 ? 'e0-demo-uno' : 'e0-demo-dos')),
+    );
+    sinProblemas(validar(d));
   });
 });
 

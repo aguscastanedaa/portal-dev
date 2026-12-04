@@ -4,7 +4,7 @@
  * una lista, con la respuesta y la explicación de cada pregunta para abrir. El
  * script la convierte en una pregunta por vez (src/scripts/cuestionario.ts).
  */
-import type { Pregunta } from '../lib/cuestionario/logica.ts';
+import { contarPorSubtema, type Pregunta } from '../lib/cuestionario/logica.ts';
 
 interface Props {
   unidad: string;
@@ -15,6 +15,8 @@ interface Props {
 }
 
 const { unidad, rutaDeLaUnidad, preguntas, subtemas } = Astro.props;
+const porSubtema = [...contarPorSubtema(preguntas)];
+const cantidad = (n: number) => `${n} ${n === 1 ? 'pregunta' : 'preguntas'}`;
 // "<" escapado: el JSON no puede cerrar la etiqueta <script>.
 const datos = JSON.stringify({ unidad, preguntas, subtemas }).replaceAll('<', '\\u003c');
 ---
@@ -54,6 +56,46 @@ const datos = JSON.stringify({ unidad, preguntas, subtemas }).replaceAll('<', '\
     ))}
   </ol>
 
+  <section class="tarjeta" data-vista="alcance" aria-labelledby="titulo-alcance" hidden>
+    <h2 id="titulo-alcance" tabindex="-1">¿Qué querés repasar?</h2>
+    <form data-formulario-alcance novalidate>
+      <fieldset>
+        <legend class="enunciado">Alcance del cuestionario</legend>
+        <ul class="opciones">
+          <li>
+            <label>
+              <input type="radio" name="alcance" value="unidad" checked />
+              <span>Toda la unidad ({cantidad(preguntas.length)})</span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="radio" name="alcance" value="subtema" disabled={porSubtema.length < 2} />
+              <span>
+                Solo un subtema
+                {porSubtema.length < 2 && ' (la unidad tiene preguntas de un solo subtema)'}
+              </span>
+            </label>
+          </li>
+        </ul>
+      </fieldset>
+      <fieldset data-subtemas-del-alcance hidden>
+        <legend class="enunciado">Elegí el subtema</legend>
+        <ul class="opciones">
+          {porSubtema.map(([id, n], i) => (
+            <li>
+              <label>
+                <input type="radio" name="subtema" value={id} checked={i === 0} />
+                <span>{subtemas[id]!.titulo} ({cantidad(n)})</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      <button type="submit" data-empezar>Empezar</button>
+    </form>
+  </section>
+
   <section class="tarjeta" data-vista="pregunta" aria-labelledby="posicion" hidden>
     <h2 id="posicion" tabindex="-1" data-posicion></h2>
     <div class="barra" aria-hidden="true"><span data-barra></span></div>
@@ -79,6 +121,7 @@ const datos = JSON.stringify({ unidad, preguntas, subtemas }).replaceAll('<', '\
 
   <section class="tarjeta" data-vista="resultado" aria-labelledby="puntaje" hidden>
     <h2 id="puntaje" tabindex="-1" data-puntaje></h2>
+    <p data-alcance-elegido></p>
     <p data-guardado></p>
     <p class="secundario-texto">Solo repaso: no cambia el estado de ningún subtema.</p>
     <p data-sin-fallas>Respondiste bien todas las preguntas.</p>
@@ -88,6 +131,7 @@ const datos = JSON.stringify({ unidad, preguntas, subtemas }).replaceAll('<', '\
     </div>
     <div class="acciones">
       <button type="button" data-repetir>Repetir</button>
+      <button type="button" class="secundario" data-cambiar-alcance>Cambiar el alcance</button>
       <a class="boton secundario" data-volver-subtema hidden></a>
       <a class="boton secundario" href={rutaDeLaUnidad}>Volver a la unidad</a>
     </div>

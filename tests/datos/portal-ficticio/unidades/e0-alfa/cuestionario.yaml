@@ -55,3 +55,111 @@ preguntas:
       - id: d
         texto: Respuesta ficticia cuatro
         error: Confunde el caso cuatro.
+  - id: q4
+    subtema: e0-alfa-primero
+    enunciado: Pregunta ficticia número 4
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 4.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q5
+    subtema: e0-alfa-primero
+    enunciado: Pregunta ficticia número 5
+    tipo: razonamiento
+    correcta: a
+    explicacion: Explicación ficticia 5.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q6
+    subtema: e0-alfa-segundo
+    enunciado: Pregunta ficticia número 6
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 6.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q7
+    subtema: e0-alfa-segundo
+    enunciado: Pregunta ficticia número 7
+    tipo: razonamiento
+    correcta: b
+    explicacion: Explicación ficticia 7.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+      - id: c
+        texto: Respuesta ficticia tres
+        error: Confunde el caso tres.
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q8
+    subtema: e0-alfa-visor
+    enunciado: Pregunta ficticia número 8
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación ficticia 8.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.
+  - id: q9
+    subtema: e0-alfa-visor
+    enunciado: Pregunta ficticia número 9
+    tipo: razonamiento
+    correcta: c
+    explicacion: Explicación ficticia 9.
+    opciones:
+      - id: a
+        texto: Respuesta ficticia uno
+        error: Confunde el caso uno.
+      - id: b
+        texto: Respuesta ficticia dos
+        error: Confunde el caso dos.
+      - id: c
+        texto: Respuesta ficticia tres
+      - id: d
+        texto: Respuesta ficticia cuatro
+        error: Confunde el caso cuatro.

@@ -31,6 +31,7 @@ try {
   const tarjeta = await p.evaluar(`document.querySelector('[aria-labelledby="titulo-cuestionario"]').innerText.replace(/\\s+/g, ' ')`);
   comprobar('el subtema enlaza el cuestionario de la unidad', tarjeta.includes(`Es de toda la unidad: ${real.preguntas.length} preguntas, ${real.preguntas.filter((q) => q.subtema === 'e0-terminal-shell-basico').length} de este subtema. Solo repaso.`), tarjeta);
   await p.clic('[aria-labelledby="titulo-cuestionario"] a');
+  await p.empezar();
   await esperar(600);
   comprobar('se abre el cuestionario', await p.evaluar(`location.pathname + location.search`) === '/unidades/e0-terminal/cuestionario?desde=e0-terminal-shell-basico');
   const { preguntas } = await p.evaluar(`JSON.parse(document.querySelector('[data-datos]').textContent)`);
@@ -41,6 +42,7 @@ try {
   for (const ancho of [390, 768, 1280]) {
     await p.tamano(ancho, 844);
     await p.ir(`${sitio.url}/unidades/e0-terminal/cuestionario?desde=e0-terminal-shell-basico`);
+    await p.empezar();
     // La primera bien, las otras dos mal.
     for (const [i, q] of preguntas.entries()) {
       const elegida = i === 0 ? q.correcta : q.opciones.find((o) => o.id !== q.correcta).id;

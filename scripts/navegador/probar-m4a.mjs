@@ -27,7 +27,7 @@ const ver = (p) => p.evaluar(`(() => {
   const visible = (e) => !!e && e.getClientRects().length > 0;
   const q = (s) => a.querySelector(s);
   return {
-    lista: visible(q('[data-lista]')), pregunta: visible(q('[data-vista="pregunta"]')), resultado: visible(q('[data-vista="resultado"]')),
+    lista: visible(q('[data-lista]')), alcance: visible(q('[data-vista="alcance"]')), pregunta: visible(q('[data-vista="pregunta"]')), resultado: visible(q('[data-vista="resultado"]')),
     posicion: q('[data-posicion]').textContent, barra: q('[data-barra]').style.width, enunciado: q('[data-vista="pregunta"] [data-enunciado]').textContent,
     opciones: [...q('[data-opciones]').querySelectorAll('input')].map((i) => ({ id: i.value, texto: i.closest('label').querySelector('[data-texto]').textContent,
       marcada: i.checked, bloqueada: i.disabled, estado: i.closest('label').dataset.estado ?? '', marca: i.closest('label').querySelector('[data-marca]').textContent,
@@ -64,8 +64,12 @@ try {
   const { preguntas } = await datos(p);
   comprobar('la copia tiene 11 preguntas', preguntas.length === N, preguntas.length);
   let v = await ver(p);
-  comprobar('el script muestra una pregunta y oculta la lista', v.pregunta && !v.lista && !v.resultado);
+  comprobar('al cargar, el script muestra la elección de alcance y oculta la lista y las preguntas', v.alcance && !v.pregunta && !v.lista && !v.resultado);
   comprobar('al cargar no se mueve el foco', v.foco === 'BODY', v.foco);
+  await p.empezar();
+  v = await ver(p);
+  comprobar('al empezar, el script muestra una pregunta y oculta la elección', v.pregunta && !v.alcance && !v.lista && !v.resultado);
+  comprobar('al empezar, el foco pasa a la posición de la pregunta', v.foco === 'posicion', v.foco);
 
   comprobar('con Tab se llega a las opciones', await tabHasta(p, `(e) => e.matches('input[name=opcion]')`));
   // Enter sin elegir.
@@ -134,6 +138,7 @@ try {
   const primeros = new Set();
   for (let i = 0; i < 12; i++) {
     await p.ir(RUTA);
+    await p.empezar();
     primeros.add((await ver(p)).opciones.map((o) => o.id).join(''));
   }
   comprobar('12 cargas dan varios órdenes distintos en la pregunta 1', primeros.size >= 4, [...primeros].join(' '));
@@ -141,6 +146,7 @@ try {
   titulo('Con el ratón, todo correcto, llegando desde un subtema');
   await p.ir(`${sitio.url}/unidades/e0-beta/e0-beta-dos`);
   await p.clic('[aria-labelledby="titulo-cuestionario"] a');
+  await p.empezar();
   await esperar(500);
   comprobar('el enlace del subtema abre el cuestionario', await p.evaluar(`location.pathname + location.search`) === '/unidades/e0-beta/cuestionario?desde=e0-beta-dos');
   for (let n = 1; n <= N; n++) {
@@ -166,6 +172,7 @@ try {
   for (const ancho of [390, 768, 1280]) {
     await p.tamano(ancho, 844);
     await p.ir(RUTA);
+    await p.empezar();
     for (let n = 1; n < 10; n++) { await p.clic('[data-opciones] input'); await p.clic('[data-confirmar]'); await p.clic('[data-continuar]'); }
     v = await ver(p);
     comprobar(`${ancho}: pregunta larga sin desplazamiento horizontal`, v.posicion.startsWith('Pregunta 10') && v.desborde <= 0, v.desborde);
@@ -191,6 +198,7 @@ try {
 
   titulo('Foco visible');
   await p.ir(RUTA);
+  await p.empezar();
   await tabHasta(p, `(e) => e.matches('input[name=opcion]')`);
   const foco = await p.evaluar(`(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth; })()`);
   comprobar('la opción enfocada tiene contorno', foco === 'solid 3px', foco);
@@ -209,6 +217,7 @@ try {
     const s = await pestana({ sinScript: true });
     await s.tamano(ancho, 844);
     await s.ir(RUTA);
+    await s.empezar();
     const est = await s.evaluar(`({ aviso: document.querySelector('main').innerText.includes('Sin JavaScript no se corrigen respuestas'), preguntas: [...document.querySelectorAll('[data-lista] > li')].filter((l) => l.getClientRects().length).length,
       cerradas: [...document.querySelectorAll('[data-lista] details')].filter((d) => !d.open).length, vistas: [...document.querySelectorAll('[data-vista]')].filter((x) => x.getClientRects().length).length,
       errores: document.querySelector('main').innerText.includes('Confunde el caso'), d: document.documentElement.scrollWidth - document.documentElement.clientWidth })`);
@@ -223,6 +232,7 @@ try {
   titulo('Si el script falla');
   const f = await pestana({ antes: "const o = Element.prototype.replaceChildren; Element.prototype.replaceChildren = function (...n) { if (this.matches('[data-opciones]')) throw new Error('falla provocada'); return o.apply(this, n); };" });
   await f.ir(RUTA);
+  await f.empezar();
   v = await ver(f);
   comprobar('vuelve a la lista, con aviso', v.lista && !v.pregunta && !v.resultado && v.texto.includes('No se pudo iniciar el cuestionario'));
   comprobar('el error queda registrado en la consola', f.errores.some((e) => e.includes('falla provocada')));

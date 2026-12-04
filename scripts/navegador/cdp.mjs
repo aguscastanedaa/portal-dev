@@ -119,7 +119,27 @@ export async function abrirNavegador(perfil, puerto = 9333, preferencias = null)
       mkdirSync(path.dirname(archivo), { recursive: true });
       writeFileSync(archivo, Buffer.from(data, 'base64'));
     };
-    return { enviar, evento, evaluar, ir, recargar, cargada, tecla, clic, captura, tamano, errores, pedidos };
+    /**
+     * El cuestionario empieza eligiendo el alcance (C4, v1.1.5). Si la elección está a la vista, la hace y empieza:
+     * `alcance` es `unidad` (por defecto) o el id de un subtema. Devuelve `false` si no había nada que elegir.
+     */
+    const empezar = async (alcance = 'unidad') => {
+      // Tras un clic en un enlace la página nueva puede tardar: se espera un poco a ver la elección.
+      let hay = false;
+      for (let i = 0; i < 20 && !hay; i++) {
+        hay = await evaluar(`(() => { const v = document.querySelector('[data-vista="alcance"]'); return !!v && v.getClientRects().length > 0; })()`);
+        if (!hay) await esperar(100);
+      }
+      if (!hay) return false;
+      if (alcance !== 'unidad') {
+        await clic('input[name="alcance"][value="subtema"]');
+        await clic(`input[name="subtema"][value="${alcance}"]`);
+      }
+      await clic('[data-empezar]');
+      return true;
+    };
+
+    return { enviar, evento, evaluar, ir, recargar, cargada, tecla, clic, empezar, captura, tamano, errores, pedidos };
   }
 
   return { version: version.Browser, pestana, cerrar: () => proceso.kill() };

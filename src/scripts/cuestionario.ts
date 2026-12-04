@@ -3,14 +3,17 @@
  * por vez. Todo lo que se escribe en la página entra como texto, no como HTML.
  */
 import {
+  alcanceATexto,
   avanzar,
   corregir,
   mezclarOpciones,
   nuevaSemilla,
   nuevoIntento,
+  preguntasDelAlcance,
   responder,
   respuestaDe,
   resultadoDe,
+  type Alcance,
   type Intento,
   type Pregunta,
   type Resultado,
@@ -32,8 +35,14 @@ function iniciar(app: HTMLElement) {
   };
 
   const datos = JSON.parse(uno('[data-datos]').textContent!) as Datos;
-  const { preguntas, subtemas } = datos;
+  const { subtemas } = datos;
+  // Las preguntas del alcance elegido; hasta elegir, todas.
+  let preguntas: Pregunta[] = datos.preguntas;
+  let alcance: Alcance = { tipo: 'unidad' };
 
+  const vistaDeAlcance = uno('[data-vista="alcance"]');
+  const formularioDeAlcance = uno<HTMLFormElement>('[data-formulario-alcance]');
+  const subtemasDelAlcance = uno('[data-subtemas-del-alcance]');
   const vistaDePregunta = uno('[data-vista="pregunta"]');
   const vistaDeResultado = uno('[data-vista="resultado"]');
   const posicion = uno('[data-posicion]', vistaDePregunta);
@@ -68,6 +77,7 @@ function iniciar(app: HTMLElement) {
     correccion.hidden = true;
     anuncio.textContent = '';
     vistaDeResultado.hidden = true;
+    vistaDeAlcance.hidden = true;
     vistaDePregunta.hidden = false;
   }
 
@@ -108,6 +118,10 @@ function iniciar(app: HTMLElement) {
     continuar.focus();
   }
 
+  function descripcionDelAlcance(): string {
+    return alcance.tipo === 'unidad' ? 'toda la unidad' : `solo ${subtemas[alcance.subtema]!.titulo}`;
+  }
+
   function mostrarResultado(resultado: Resultado) {
     const { aciertos, total, fallas } = resultado;
     uno('[data-puntaje]').textContent = `Resultado: ${aciertos} de ${total} ${total === 1 ? 'acierto' : 'aciertos'}`;
@@ -128,6 +142,7 @@ function iniciar(app: HTMLElement) {
         return item;
       }),
     );
+    uno('[data-alcance-elegido]').textContent = `Alcance: ${descripcionDelAlcance()}.`;
     anuncio.textContent = '';
     vistaDePregunta.hidden = true;
     vistaDeResultado.hidden = false;
@@ -141,6 +156,7 @@ function iniciar(app: HTMLElement) {
         aciertos,
         total,
         semilla: intento.semilla,
+        alcance: alcanceATexto(alcance),
         falladas: fallas.map((f) => f.pregunta),
       }),
     );
@@ -181,6 +197,42 @@ function iniciar(app: HTMLElement) {
     }
   });
 
+  /** Vuelve a elegir qué responder. */
+  function mostrarAlcance() {
+    vistaDePregunta.hidden = true;
+    vistaDeResultado.hidden = true;
+    vistaDeAlcance.hidden = false;
+    anuncio.textContent = '';
+    uno('#titulo-alcance').focus();
+  }
+
+  /** Muestra u oculta la lista de subtemas según la opción elegida. */
+  function actualizarAlcance() {
+    const solo = formularioDeAlcance.querySelector<HTMLInputElement>('input[name="alcance"]:checked')?.value === 'subtema';
+    subtemasDelAlcance.hidden = !solo;
+  }
+
+  formularioDeAlcance.addEventListener('change', actualizarAlcance);
+  formularioDeAlcance.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const solo = formularioDeAlcance.querySelector<HTMLInputElement>('input[name="alcance"]:checked')?.value === 'subtema';
+    const subtema = formularioDeAlcance.querySelector<HTMLInputElement>('input[name="subtema"]:checked')?.value;
+    try {
+      alcance = solo && subtema !== undefined ? { tipo: 'subtema', subtema } : { tipo: 'unidad' };
+      preguntas = preguntasDelAlcance(datos.preguntas, alcance);
+      intento = nuevoIntento(nuevaSemilla());
+      mostrarPregunta();
+      anuncio.textContent = `Cuestionario de ${descripcionDelAlcance()}: ${preguntas.length} ${preguntas.length === 1 ? 'pregunta' : 'preguntas'}.`;
+      posicion.focus();
+    } catch (error) {
+      // Igual que si falla al iniciar: se vuelve a la lista de preguntas, con el aviso.
+      console.error(error);
+      volverALaLista(app);
+    }
+  });
+
+  uno<HTMLButtonElement>('[data-cambiar-alcance]').addEventListener('click', mostrarAlcance);
+
   uno<HTMLButtonElement>('[data-repetir]').addEventListener('click', () => {
     intento = nuevoIntento(nuevaSemilla());
     mostrarPregunta();
@@ -196,8 +248,18 @@ function iniciar(app: HTMLElement) {
     volver.hidden = false;
   }
 
-  mostrarPregunta();
   uno('[data-lista]').hidden = true;
+  actualizarAlcance();
+  vistaDeAlcance.hidden = false;
+}
+
+/** Si algo falla, el cuestionario deja de ser interactivo y queda la lista completa de preguntas. */
+function volverALaLista(app: HTMLElement) {
+  for (const vista of app.querySelectorAll<HTMLElement>('[data-vista]')) vista.hidden = true;
+  const lista = app.querySelector<HTMLElement>('[data-lista]');
+  const aviso = app.querySelector<HTMLElement>('[data-fallo]');
+  if (lista) lista.hidden = false;
+  if (aviso) aviso.hidden = false;
 }
 
 for (const app of document.querySelectorAll<HTMLElement>('[data-cuestionario-app]')) {
@@ -205,10 +267,6 @@ for (const app of document.querySelectorAll<HTMLElement>('[data-cuestionario-app
     iniciar(app);
   } catch (error) {
     console.error(error);
-    for (const vista of app.querySelectorAll<HTMLElement>('[data-vista]')) vista.hidden = true;
-    const lista = app.querySelector<HTMLElement>('[data-lista]');
-    const aviso = app.querySelector<HTMLElement>('[data-fallo]');
-    if (lista) lista.hidden = false;
-    if (aviso) aviso.hidden = false;
+    volverALaLista(app);
   }
 }

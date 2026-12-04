@@ -52,6 +52,26 @@ export interface Resultado {
   fallas: Falla[];
 }
 
+/* ---------- Alcance: toda la unidad o un solo subtema (C4) ---------- */
+
+/** `unidad` o `subtema:<id>`: es lo que se guarda en el historial. */
+export type Alcance = { tipo: 'unidad' } | { tipo: 'subtema'; subtema: string };
+
+export const alcanceATexto = (alcance: Alcance): string =>
+  alcance.tipo === 'unidad' ? 'unidad' : `subtema:${alcance.subtema}`;
+
+/** Las preguntas del alcance elegido, en el orden del cuestionario. */
+export function preguntasDelAlcance<T extends { subtema: string }>(preguntas: readonly T[], alcance: Alcance): T[] {
+  return alcance.tipo === 'unidad' ? [...preguntas] : preguntas.filter((p) => p.subtema === alcance.subtema);
+}
+
+/** Cantidad de preguntas de cada subtema, en el orden en que aparecen. */
+export function contarPorSubtema(preguntas: readonly { subtema: string }[]): Map<string, number> {
+  const cuenta = new Map<string, number>();
+  for (const { subtema } of preguntas) cuenta.set(subtema, (cuenta.get(subtema) ?? 0) + 1);
+  return cuenta;
+}
+
 /* ---------- Azar reproducible ---------- */
 
 /** FNV-1a de 32 bits. */

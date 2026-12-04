@@ -31,7 +31,16 @@ export interface IntentoDeCuestionario {
    * elementos. Un intento sin este campo sigue siendo válido.
    */
   falladas?: string[];
+  /**
+   * Qué se eligió responder (C4): `unidad` o `subtema:<id>`. Los intentos anteriores
+   * no lo tienen: valían para toda la unidad. `total` es la cantidad de preguntas de ese alcance.
+   */
+  alcance?: string;
 }
+
+export const ALCANCE_UNIDAD = 'unidad';
+export const PREFIJO_ALCANCE_SUBTEMA = 'subtema:';
+export const alcanceDeSubtema = (id: string) => `${PREFIJO_ALCANCE_SUBTEMA}${id}`;
 
 export interface RegistroDeEtapa {
   pruebaDeEtapa: EstadoDePrueba;

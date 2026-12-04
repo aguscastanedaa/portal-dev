@@ -156,7 +156,7 @@ describe('detalle de unidad', () => {
 
   test('cuestionario: cantidad de preguntas y enlace a su página', async () => {
     const cuestionario = trozo(await pagina('unidades/e0-beta'), 'aria-labelledby="cuestionario"', '</section>');
-    assert.match(texto(cuestionario), /Solo repaso\. 11 preguntas\./);
+    assert.match(texto(cuestionario), /Solo repaso\. 11 preguntas: podés responder las de toda la unidad o solo las de un subtema\./);
     assert.match(cuestionario, /<a class="boton" href="\/unidades\/e0-beta\/cuestionario">Responder el cuestionario<\/a>/);
   });
 
@@ -412,7 +412,7 @@ describe('cuestionario (M4)', () => {
 describe('historial y progreso portátil (M4)', () => {
   test('la tarjeta del cuestionario trae el historial vacío', async () => {
     const tarjeta = trozo(await pagina('unidades/e0-beta'), 'aria-labelledby="cuestionario"', '</section>');
-    assert.match(tarjeta, /<div class="historial" data-historial="e0-beta">/);
+    assert.match(tarjeta, /<div class="historial" data-historial="e0-beta" data-subtemas="[^"]*">/);
     assert.match(tarjeta, /<p data-sin-intentos>Todavía sin intentos\.<\/p>/);
     assert.equal(veces(tarjeta, /data-con-intentos hidden/g), 3);
     assert.match(tarjeta, /<span data-mejor><\/span>/);

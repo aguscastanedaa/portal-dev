@@ -3,7 +3,10 @@
  * Lo que no se entiende se descarta y se informa; los ids desconocidos se
  * conservan, porque el contenido puede cambiar.
  */
+import { esIdValido } from '../contenido/ids.ts';
 import {
+  ALCANCE_UNIDAD,
+  PREFIJO_ALCANCE_SUBTEMA,
   documentoVacio,
   ESTADOS_DE_PRUEBA,
   ESTADOS_DE_SUBTEMA,
@@ -48,6 +51,12 @@ export function leerEtapa(valor: unknown): RegistroDeEtapa | null {
   return pruebaDeEtapa ? { pruebaDeEtapa, fecha: valor.fecha } : null;
 }
 
+/** `unidad` o `subtema:<id>` con un id válido. */
+const esAlcance = (valor: unknown): valor is string =>
+  typeof valor === 'string' &&
+  (valor === ALCANCE_UNIDAD ||
+    (valor.startsWith(PREFIJO_ALCANCE_SUBTEMA) && esIdValido(valor.slice(PREFIJO_ALCANCE_SUBTEMA.length))));
+
 /** Ids distintos, no vacíos, y tantos como respuestas incorrectas. */
 const sonFalladas = (valor: unknown, cuantas: number): valor is string[] =>
   Array.isArray(valor) &&
@@ -57,12 +66,15 @@ const sonFalladas = (valor: unknown, cuantas: number): valor is string[] =>
 
 export function leerIntento(valor: unknown): IntentoDeCuestionario | null {
   if (!esObjeto(valor)) return null;
-  const { fecha, aciertos, total, semilla, falladas } = valor;
+  const { fecha, aciertos, total, semilla, falladas, alcance } = valor;
   if (!esFecha(fecha) || !esEntero(aciertos) || !esEntero(total) || !esEntero(semilla)) return null;
   if (total < 1 || aciertos < 0 || aciertos > total) return null;
+  // Guardado antes de C4: sin alcance (era toda la unidad).
+  if (alcance !== undefined && !esAlcance(alcance)) return null;
+  const base: IntentoDeCuestionario = { fecha, aciertos, total, semilla, ...(alcance === undefined ? {} : { alcance }) };
   // Guardado antes de M4: sin la lista de falladas.
-  if (falladas === undefined) return { fecha, aciertos, total, semilla };
-  return sonFalladas(falladas, total - aciertos) ? { fecha, aciertos, total, semilla, falladas: [...falladas] } : null;
+  if (falladas === undefined) return base;
+  return sonFalladas(falladas, total - aciertos) ? { ...base, falladas: [...falladas] } : null;
 }
 
 export const leerDiapositiva = (valor: unknown): number | null => (esEntero(valor) && valor >= 1 ? valor : null);

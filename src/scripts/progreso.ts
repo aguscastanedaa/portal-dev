@@ -80,16 +80,17 @@ function mostrarCuestionarios(documento: DocumentoDeProgreso) {
   for (const caja of todos('[data-historial]')) {
     const intentos = intentosDe(documento, caja.dataset.historial!);
     const mejor = mejorIntento(intentos);
+    const titulos = JSON.parse(caja.dataset.subtemas ?? '{}') as Record<string, string>;
     mostrarSi('[data-sin-intentos]', mejor === null, caja);
     mostrarSi('[data-con-intentos]', mejor !== null, caja);
-    escribir('[data-mejor]', mejor ? textoDeIntento(mejor) : '', caja);
-    escribir('[data-ultimo]', mejor ? textoDeIntento(intentos.at(-1)!) : '', caja);
+    escribir('[data-mejor]', mejor ? textoDeIntento(mejor, titulos) : '', caja);
+    escribir('[data-ultimo]', mejor ? textoDeIntento(intentos.at(-1)!, titulos) : '', caja);
     escribir('[data-cantidad]', String(intentos.length), caja);
     // Del más nuevo al más viejo.
     caja.querySelector('[data-intentos]')?.replaceChildren(
       ...[...intentos]
         .reverse()
-        .map((intento) => Object.assign(document.createElement('li'), { textContent: textoDeIntento(intento) })),
+        .map((intento) => Object.assign(document.createElement('li'), { textContent: textoDeIntento(intento, titulos) })),
     );
   }
 }

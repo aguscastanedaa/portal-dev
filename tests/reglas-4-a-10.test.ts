@@ -46,7 +46,9 @@ describe('R4: subtemas de unidades escritas completos', () => {
     editarYaml(d, RUTA.cuestionario, (q) => q.preguntas.forEach((p: { subtema: string }) => (p.subtema = 'e0-demo-uno')));
     const r = validar(d);
     esperarError(r, 'R4', /al menos 1 pregunta/, 'e0-demo-dos');
-    soloErroresDe(r, 'R4');
+    // Con 0 preguntas, la regla de 3 por subtema (R11) también lo señala.
+    esperarError(r, 'R11', /0 preguntas asociadas; necesita al menos 3/, 'e0-demo-dos');
+    soloErroresDe(r, 'R4', 'R11');
   });
 
   test('una unidad planificada no exige nada de esto (C1), pero avisa', () => {

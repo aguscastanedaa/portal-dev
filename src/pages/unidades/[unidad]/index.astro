@@ -46,6 +46,10 @@ const descripcion = await fragmentoAHtml(entrada.body ?? '', nombrar, { prefijo:
 const indice = (await leerIndices()).get(unidad.id);
 const resumen = resumirIndice(indice);
 const preguntas = (await leerCuestionarios()).get(unidad.id)?.length ?? 0;
+// Para decir en el historial a qué subtema correspondía cada intento.
+const titulosDeSubtemas = JSON.stringify(
+  Object.fromEntries(subtemas.filter((s) => s.data.unidad === unidad.id).map((s) => [s.data.id, s.data.titulo])),
+);
 
 const tarjetas = await Promise.all(
   subtemas
@@ -167,14 +171,14 @@ const tarjetas = await Promise.all(
       {preguntas === 0 ? (
         <p class="secundario-texto">Solo repaso. Todavía no tiene preguntas.</p>
       ) : (
-        <p class="secundario-texto">Solo repaso. {preguntas} {preguntas === 1 ? 'pregunta' : 'preguntas'}.</p>
+        <p class="secundario-texto">Solo repaso. {preguntas} {preguntas === 1 ? 'pregunta' : 'preguntas'}: podés responder las de toda la unidad o solo las de un subtema.</p>
       )}
     </div>
     {preguntas > 0 && (
       <a class="boton" href={rutaDeCuestionario(unidad.id)}>Responder el cuestionario</a>
     )}
     {preguntas > 0 && (
-      <div class="historial" data-historial={unidad.id}>
+      <div class="historial" data-historial={unidad.id} data-subtemas={titulosDeSubtemas}>
         <p data-sin-intentos>Todavía sin intentos.</p>
         <p data-con-intentos hidden><strong>Mejor resultado:</strong> <span data-mejor /></p>
         <p data-con-intentos hidden><strong>Último:</strong> <span data-ultimo /></p>

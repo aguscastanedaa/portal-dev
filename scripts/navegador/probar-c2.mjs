@@ -18,7 +18,7 @@ const recursos = Object.fromEntries([...readFileSync(`${repo}/content/datos/recu
 try {
   console.log(`Navegador: ${nav.version}`);
   const p = await nav.pestana();
-  const { evaluar, ir: irBase, clic, tecla, captura, tamano } = p;
+  const { evaluar, ir: irBase, clic, tecla, captura, tamano, empezar } = p;
   const ir = async (u) => { await irBase('about:blank'); await irBase(u); };
 
   for (const st of SUBTEMAS) {
@@ -112,6 +112,7 @@ try {
     await ir(QUIZ);
     await evaluar(`localStorage.clear()`);
     await ir(QUIZ);
+    await empezar();
     const { preguntas } = await evaluar(`JSON.parse(document.querySelector('[data-datos]').textContent)`);
     comprobar(`${ancho} px: el cuestionario carga con 9 preguntas de los tres subtemas`, preguntas.length === 9, preguntas.length);
     let aciertos = 0;

@@ -118,12 +118,14 @@ try {
   comprobar('sin intentos', h.vacio === 'Todavía sin intentos.' && h.mejor === null && h.ultimo === null);
 
   await p.ir(QUIZ);
+  await p.empezar();
   await responder(p, () => true, 5);
   comprobar('a mitad de camino no se guarda nada', (await crudo(p)) === null);
   await p.ir(UNIDAD);
   comprobar('al salir sin terminar sigue sin intentos', (await historial(p)).vacio !== null);
 
   await p.ir(QUIZ);
+  await p.empezar();
   const uno = await responder(p, (n) => n > 2);
   comprobar('al terminar avisa que se guardó', uno.mensaje === 'Intento guardado en tu historial.', uno.mensaje);
   let doc = await guardado(p);
@@ -140,12 +142,12 @@ try {
 
   await p.ir(UNIDAD);
   h = await historial(p);
-  comprobar('mejor y último', h.vacio === null && h.mejor === `9 de 11 aciertos (81 %) · ${legible}` && h.ultimo === `5 de 11 aciertos (45 %) · ${legible}`, `${h.mejor} / ${h.ultimo}`);
+  comprobar('mejor y último', h.vacio === null && h.mejor === `9 de 11 aciertos (81 %) · ${legible} · Toda la unidad` && h.ultimo === `5 de 11 aciertos (45 %) · ${legible} · Toda la unidad`, `${h.mejor} / ${h.ultimo}`);
   comprobar('historial cerrado, con los dos, del más nuevo al más viejo', !h.desplegado && h.cantidad === '2' && h.lista.length === 2 && h.lista[0].startsWith('5 de') && h.lista[1].startsWith('9 de'), h.lista.join(' | '));
   await p.clic('[data-historial] summary');
   comprobar('se despliega', (await historial(p)).desplegado);
   await p.recargar();
-  comprobar('sobrevive a recargar', (await historial(p)).mejor === `9 de 11 aciertos (81 %) · ${legible}`);
+  comprobar('sobrevive a recargar', (await historial(p)).mejor === `9 de 11 aciertos (81 %) · ${legible} · Toda la unidad`);
   comprobar('los subtemas siguen "No iniciado"', await p.evaluar(`[...document.querySelectorAll('[data-estado-subtema]')].every((e) => e.textContent.trim() === 'No iniciado')`));
   await p.ir(`${sitio.url}/unidades/e0-alfa`);
   comprobar('el historial es de cada unidad', (await historial(p)).vacio !== null);
@@ -278,6 +280,7 @@ try {
   titulo('Almacenamiento bloqueado');
   const b = await pestana({ antes: "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } });" });
   await b.ir(QUIZ);
+  await b.empezar();
   const bloqueado = await responder(b, () => true);
   comprobar('el cuestionario funciona y dice que no se guardó', bloqueado.mensaje === 'Este intento no se pudo guardar.' && await b.evaluar(`document.querySelector('[data-puntaje]').textContent === 'Resultado: 11 de 11 aciertos'`));
   comprobar('aviso general de almacenamiento', await b.evaluar(`document.querySelector('[data-aviso-progreso]').innerText.includes('no deja guardar')`));
@@ -296,6 +299,7 @@ try {
   const previo = await crudo(p);
   const l = await pestana({ antes: "Storage.prototype.setItem = function () { throw new DOMException('lleno', 'QuotaExceededError'); };" });
   await l.ir(QUIZ);
+  await l.empezar();
   const lleno = await responder(l, () => true);
   comprobar('dice que no se guardó y avisa', lleno.mensaje === 'Este intento no se pudo guardar.' && await l.evaluar(`document.querySelector('[data-aviso-progreso]').innerText.includes('No se pudo guardar el progreso')`));
   comprobar('lo guardado antes sigue intacto', (await crudo(l)) === previo);
@@ -331,6 +335,7 @@ try {
   await p.evaluar('localStorage.clear()');
   await poner(p, '{roto');
   await p.ir(QUIZ);
+  await p.empezar();
   await responder(p, () => true);
   comprobar('terminar un cuestionario copia lo dañado y guarda el intento', await p.evaluar(`Object.keys(localStorage).filter((k) => k.includes('respaldo')).length`) === 1 && (await guardado(p)).cuestionarios['e0-beta'].length === 1);
   await poner(p, { version: 1, cuestionarios: { 'e0-beta': [{ fecha: '2026-11-20', aciertos: 5, total: 10, semilla: 3 }, { roto: true }] } });

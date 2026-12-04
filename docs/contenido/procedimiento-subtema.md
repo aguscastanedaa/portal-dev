@@ -62,7 +62,7 @@ Se escribe fuera del repositorio (carpeta temporal de la sesión), uno por subte
 1. **Orden de términos y sintaxis:** para cada término nuevo, en qué diapositiva se define y que haya **0 usos antes**, en diapositivas y en notas; lo mismo para cada comando o símbolo nuevo.
 2. **Alcance:** 0 apariciones de lo que el alcance excluye (lista de palabras y comandos).
 3. **Comandos contra la transcripción:** cada comando y cada línea de salida de los bloques del texto debe estar en la transcripción real.
-4. **Duración** con la fórmula del validador: de 38 a 50 minutos.
+4. **Duración** con la fórmula del validador, **importando `estimarMinutos` y `analizarPresentacion` de `src/lib/contenido/presentacion.ts`** (no con un contador propio: un contador que parte las palabras con guion o cuenta símbolos da cifras distintas): de 38 a 50 minutos.
 5. **Preguntas:** 4 opciones, `error` en cada incorrecta, la correcta más larga en 0 de 3.
 6. **Conceptos por diapositiva:** ninguna diapositiva define más de 2 términos nuevos.
 

@@ -67,6 +67,7 @@ try {
     const p = await nav.pestana();
     await p.tamano(1280, 900);
     await p.ir(QUIZ);
+    await p.empezar();
     const foco = () => p.evaluar(`(() => { const a = document.activeElement; return { tag: a.tagName.toLowerCase(), tipo: a.type || '', texto: (a.textContent || '').trim().slice(0, 30), data: Object.keys(a.dataset).join(','), enHeading: /^H[1-6]$/.test(a.tagName) }; })()`);
     const hacerTab = async (hasta) => { for (let i = 0; i < 40; i++) { await p.tecla('Tab'); if (await p.evaluar(`document.activeElement.matches(${JSON.stringify(hasta)})`)) return true; } return false; };
     await p.evaluar(`document.activeElement.blur()`);

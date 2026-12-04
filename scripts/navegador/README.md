@@ -19,7 +19,7 @@ Edge instalado (en Windows) y que `npm run build` funcione. Cada script sirve el
 ## Qué hay
 
 - `cdp.mjs`: ayudas comunes (servir, abrir el navegador, abrir pestañas, informe de comprobaciones).
-- `probar-*.mjs`: un script por entrega (m3, m4a/b/c, m5a/b/c/d, m51a, p3, e1, paso2, c2, c3, r1). Cada uno imprime `N de M comprobaciones correctas, K fallas.`
+- `probar-*.mjs`: un script por entrega (m3, m4a/b/c, m5a/b/c/d, m51a, p3, e1, paso2, c2, c3, c4, r1). Cada uno imprime `N de M comprobaciones correctas, K fallas.`
 
 ## Qué no cubren
 

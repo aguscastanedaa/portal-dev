@@ -12,7 +12,7 @@ import {
   type EstadoDeEtapa,
   type EstadoDeUnidad,
 } from './derivar.ts';
-import type { DocumentoDeProgreso, EstadoDeSubtema, IntentoDeCuestionario } from './tipos.ts';
+import { ALCANCE_UNIDAD, PREFIJO_ALCANCE_SUBTEMA, type DocumentoDeProgreso, type EstadoDeSubtema, type IntentoDeCuestionario } from './tipos.ts';
 
 export const NOMBRE_DE_ESTADO_DE_SUBTEMA: Record<EstadoDeSubtema, string> = {
   'no-iniciado': 'No iniciado',
@@ -82,7 +82,18 @@ export function fechaLegible(fecha: string): string {
 }
 
 /** "8 de 10 aciertos (80 %) · 01/12/2026" */
-export function textoDeIntento({ aciertos, total, fecha }: IntentoDeCuestionario): string {
+export function textoDeIntento(
+  { aciertos, total, fecha, alcance }: IntentoDeCuestionario,
+  titulos: Record<string, string> = {},
+): string {
   const palabra = total === 1 ? 'acierto' : 'aciertos';
-  return `${aciertos} de ${total} ${palabra} (${porcentaje(aciertos / total)}) · ${fechaLegible(fecha)}`;
+  const base = `${aciertos} de ${total} ${palabra} (${porcentaje(aciertos / total)}) · ${fechaLegible(fecha)}`;
+  return alcance === undefined ? base : `${base} · ${textoDeAlcance(alcance, titulos)}`;
+}
+
+/** "Toda la unidad" o "Solo: Título del subtema" (con el id si el subtema ya no existe). */
+export function textoDeAlcance(alcance: string, titulos: Record<string, string> = {}): string {
+  if (alcance === ALCANCE_UNIDAD) return 'Toda la unidad';
+  const id = alcance.slice(PREFIJO_ALCANCE_SUBTEMA.length);
+  return `Solo: ${Object.hasOwn(titulos, id) ? titulos[id] : id}`;
 }

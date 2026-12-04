@@ -33,7 +33,13 @@ export interface OpcionesDeValidacion {
 
 export const DIAS_DE_VIGENCIA = 180;
 export const MINIMO_DE_PREGUNTAS = 8;
-export const MAXIMO_DE_PREGUNTAS = 12;
+export const MAXIMO_BASE_DE_PREGUNTAS = 12;
+export const PREGUNTAS_POR_SUBTEMA = 3;
+
+/** C4 (v1.1.5): máximo de preguntas de una unidad escrita = max(12, 3 × subtemas escritos). */
+export function maximoDePreguntas(subtemasEscritos: number): number {
+  return Math.max(MAXIMO_BASE_DE_PREGUNTAS, PREGUNTAS_POR_SUBTEMA * subtemasEscritos);
+}
 
 const ERROR = 'error';
 const AVISO = 'aviso';
@@ -495,17 +501,35 @@ export function regla11Preguntas(c: Contenido): Problema[] {
       );
     }
 
+    // C4 (v1.1.5): cada subtema escrito tiene al menos 3 preguntas (error también en una unidad parcial).
+    for (const subtema of c.subtemas.filter((s) => s.carpetaUnidad === carpeta)) {
+      const propias = preguntas.filter((q) => q.subtema === subtema.datos.id).length;
+      if (propias < PREGUNTAS_POR_SUBTEMA) {
+        p.push(
+          problema(
+            ERROR,
+            'R11',
+            archivo,
+            subtema.datos.id,
+            `El subtema tiene ${propias} preguntas asociadas; necesita al menos ${PREGUNTAS_POR_SUBTEMA}.`,
+          ),
+        );
+      }
+    }
+
     // Las demás reglas sobre el conjunto solo valen para unidades `escrita` (C1).
     if (!escrita) continue;
 
-    if (total < MINIMO_DE_PREGUNTAS || total > MAXIMO_DE_PREGUNTAS) {
+    const subtemasDeLaUnidad = c.subtemas.filter((s) => s.carpetaUnidad === carpeta);
+    const maximo = maximoDePreguntas(subtemasDeLaUnidad.length);
+    if (total < MINIMO_DE_PREGUNTAS || total > maximo) {
       p.push(
         problema(
           ERROR,
           'R11',
           archivo,
           datos.unidad,
-          `El cuestionario tiene ${total} preguntas; deben ser entre ${MINIMO_DE_PREGUNTAS} y ${MAXIMO_DE_PREGUNTAS}.`,
+          `El cuestionario tiene ${total} preguntas; deben ser entre ${MINIMO_DE_PREGUNTAS} y ${maximo} (máximo: el mayor entre ${MAXIMO_BASE_DE_PREGUNTAS} y ${PREGUNTAS_POR_SUBTEMA} por subtema escrito; esta unidad tiene ${subtemasDeLaUnidad.length}).`,
         ),
       );
     }

@@ -42,7 +42,7 @@ function unidadParcial() {
     RUTA.unidad,
     '---\nid: e0-demo\netapa: e0\ntitulo: Unidad en construcción\norden: 1\ncontenido: parcial\nestadoRevision: borrador\n' + PLAN_DEMO + '---\n\nDATO DE PRUEBA: descripción.\n',
   );
-  editarYaml(d, RUTA.cuestionario, (q) => (q.preguntas = [q.preguntas[0], q.preguntas[4]]));
+  editarYaml(d, RUTA.cuestionario, (q) => (q.preguntas = [0, 1, 2, 4, 5, 6].map((i) => q.preguntas[i])));
   return d;
 }
 
@@ -81,13 +81,13 @@ describe('C1: unidad parcial', () => {
     });
     const r = validar(d);
     esperarError(r, 'R5', /al menos un término/);
-    esperarError(r, 'R11', /tiene 2 preguntas/);
+    esperarError(r, 'R11', /tiene 6 preguntas/);
   });
 
   test('no aplica la cantidad máxima de preguntas', () => {
     const d = unidadParcial();
     editarYaml(d, RUTA.cuestionario, (q) => {
-      const [uno, dos] = q.preguntas;
+      const [uno, dos] = [q.preguntas[0], q.preguntas[3]];
       q.preguntas = Array.from({ length: 13 }, (_, i) => ({
         ...structuredClone(i % 2 ? dos : uno),
         id: `q${i + 1}`,
@@ -98,10 +98,10 @@ describe('C1: unidad parcial', () => {
 
   test('regla del 40 % como aviso, no como error (C4)', () => {
     const d = unidadParcial();
-    alargarCorrectas(d, 1); // 1 de 2 preguntas: 50 %
+    alargarCorrectas(d, 3); // 3 de 6 preguntas: 50 %
     const r = validar(d);
     sinErrores(r);
-    esperarAviso(r, 'R11', /más larga en 1 de 2 preguntas \(50 %\)/, 'e0-demo');
+    esperarAviso(r, 'R11', /más larga en 3 de 6 preguntas \(50 %\)/, 'e0-demo');
     assert.equal(r.avisos.length, 1);
   });
 
@@ -117,10 +117,10 @@ describe('C1: unidad parcial', () => {
   test('en una parcial, hasta el 40 % no avisa', () => {
     const d = unidadParcial();
     editarYaml(d, RUTA.cuestionario, (q) => {
-      const [uno, dos] = q.preguntas;
-      q.preguntas = Array.from({ length: 5 }, (_, i) => ({ ...structuredClone(i % 2 ? dos : uno), id: `q${i + 1}` }));
+      const [uno, dos] = [q.preguntas[0], q.preguntas[3]];
+      q.preguntas = Array.from({ length: 10 }, (_, i) => ({ ...structuredClone(i % 2 ? dos : uno), id: `q${i + 1}` }));
     });
-    alargarCorrectas(d, 2); // 2 de 5: 40 %
+    alargarCorrectas(d, 4); // 4 de 10: 40 %
     sinProblemas(validar(d));
   });
 
@@ -143,7 +143,7 @@ describe('C1: unidad parcial', () => {
       /al menos 1 referencia/,
     ],
     ['sin consignas', (d) => editarMetadatos(d, RUTA.subtemaUno, (m) => (m.consignas = [])), /al menos 1 consigna/],
-    ['sin preguntas', (d) => editarYaml(d, RUTA.cuestionario, (q) => q.preguntas.shift()), /al menos 1 pregunta/],
+    ['sin preguntas', (d) => editarYaml(d, RUTA.cuestionario, (q) => (q.preguntas = q.preguntas.filter((p: any) => p.subtema !== 'e0-demo-uno'))), /al menos 1 pregunta/],
     ['sin cuestionario', (d) => d.delete(RUTA.cuestionario), /al menos 1 pregunta/],
   ];
   for (const [nombre, romper, mensaje] of incompletos) {
@@ -152,7 +152,8 @@ describe('C1: unidad parcial', () => {
       romper(d);
       const r = validar(d);
       esperarError(r, 'R4', mensaje, 'e0-demo-uno');
-      soloErroresDe(r, 'R4');
+      // Sin preguntas, la regla de 3 por subtema (R11) también lo señala.
+      soloErroresDe(r, 'R4', 'R11');
     });
   }
 

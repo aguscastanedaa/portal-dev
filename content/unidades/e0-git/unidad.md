@@ -30,7 +30,7 @@ subtemasPlan:
     requiere: [e0-git-commits-historial]
   - id: e0-git-remotos
     titulo: "Repositorios remotos"
-    alcance: "Ramas remotas y flujo de trabajo con otras personas."
+    alcance: "Repositorios remotos, ramas remotas y flujo de trabajo con otras personas; SSH mínimo: par de claves (pública y privada) y autenticarse en GitHub."
     lectura: "Pro Git, cap. 3 (ramas remotas) y cap. 5."
     nivel: F
     minutos: 90

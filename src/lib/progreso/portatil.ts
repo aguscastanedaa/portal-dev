@@ -56,7 +56,7 @@ class Invalido extends Error {}
 
 const CAMPOS = {
   subtemas: ['estado', 'fecha'],
-  cuestionarios: ['fecha', 'aciertos', 'total', 'semilla', 'falladas'],
+  cuestionarios: ['fecha', 'aciertos', 'total', 'semilla', 'falladas', 'alcance'],
   etapas: ['pruebaDeEtapa', 'fecha'],
 };
 const GRUPOS = ['version', 'subtemas', 'cuestionarios', 'etapas', 'diapositivas'];
