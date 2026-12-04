@@ -217,3 +217,57 @@ preguntas:
         error: "Cree que kill sin opción pausa; sin otra indicación manda TERM, que pide terminar."
       - id: d
         texto: "Le manda TERM al trabajo 1, el sleep, y le pide que termine"
+  - id: q13
+    subtema: e0-terminal-entorno-scripts
+    tipo: razonamiento
+    enunciado: "Escribís nombre=Ana, sin export, y después bash -c 'echo \"[$nombre]\"'. ¿Qué muestra y por qué?"
+    correcta: a
+    explicacion: "Una variable común vive solo en tu shell. bash -c lanza un shell hijo que recibe únicamente las variables de entorno, así que $nombre queda vacía y se ve []. Con export nombre se vería [Ana]."
+    opciones:
+      - id: a
+        texto: "Muestra [], porque la variable no se exportó y el hijo no la recibe"
+      - id: b
+        texto: "Muestra [Ana], porque todas las variables pasan a los programas que lanzás"
+        error: "Cree que toda variable llega a los hijos; solo llegan las exportadas."
+      - id: c
+        texto: "Da un error de sintaxis, porque bash -c no acepta variables entre comillas"
+        error: "Cree que el problema es de sintaxis; no hay error, la variable llega vacía."
+      - id: d
+        texto: "Muestra [$nombre] tal cual, porque las comillas simples de afuera impiden cualquier reemplazo"
+        error: "Confunde quién reemplaza: las comillas simples evitan que lo haga tu shell, pero el shell hijo sí reemplaza $nombre, y como no la recibió queda vacía."
+  - id: q14
+    subtema: e0-terminal-entorno-scripts
+    tipo: razonamiento
+    enunciado: "Un script tiene if [ -f \"$1\" ]; then echo si; fi y lo ejecutás con ./chequeo.sh carpeta1, donde carpeta1 es una carpeta que existe. ¿Qué pasa con el if?"
+    correcta: c
+    explicacion: "-f pregunta si el nombre es un archivo común, y carpeta1 es una carpeta, así que [ ] termina con 1, la condición es falsa y no se ejecuta el echo. Para carpetas se usa -d."
+    opciones:
+      - id: a
+        texto: "Se cumple, porque -f solo comprueba que exista algo con ese nombre"
+        error: "Cree que -f solo mira que el nombre exista; pregunta por un archivo común."
+      - id: b
+        texto: "Da un error de sintaxis, porque el argumento de -f tiene que terminar en .txt"
+        error: "Inventa una exigencia sobre el nombre; -f no mira la extensión."
+      - id: c
+        texto: "No se cumple: -f pregunta por un archivo común y carpeta1 es una carpeta"
+      - id: d
+        texto: "Se cumple, porque en Linux las carpetas también son archivos y -f las acepta"
+        error: "Mezcla la idea general de que todo es un archivo con lo que comprueba -f, que es un archivo común."
+  - id: q15
+    subtema: e0-terminal-entorno-scripts
+    tipo: razonamiento
+    enunciado: "En una carpeta sin ningún archivo .log ejecutás for f in *.log; do echo \"$f\"; done. ¿Qué muestra?"
+    correcta: b
+    explicacion: "Cuando un comodín no coincide con nada, el shell deja el patrón escrito tal cual. La lista tiene un solo elemento, *.log, y el bucle da una vuelta con ese texto. Por eso conviene comprobar con [ -f \"$f\" ] antes de usarlo."
+    opciones:
+      - id: a
+        texto: "No muestra nada, porque la lista queda vacía y el bucle no da ninguna vuelta"
+        error: "Supone que sin coincidencias la lista queda vacía; el shell deja el patrón tal cual."
+      - id: b
+        texto: "Muestra *.log una vez: sin coincidencias, el shell deja el patrón escrito"
+      - id: c
+        texto: "Muestra un error «No such file or directory», porque el shell avisa cuando un patrón no coincide"
+        error: "Cree que el shell avisa; en este caso no hay mensaje de error."
+      - id: d
+        texto: "Se repite sin fin hasta que apretes Ctrl-C, porque la lista no tiene un final claro"
+        error: "Cree que sin coincidencias el bucle no termina; la lista tiene un elemento y da una sola vuelta."

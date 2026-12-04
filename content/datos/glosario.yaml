@@ -236,6 +236,38 @@
   definicion: "Un aviso corto que se le manda a un {{t:proceso}} para pedirle algo: terminar, pausar o continuar."
   ejemplo: "Ctrl-C manda la señal `INT`; `kill` manda `TERM` si no se indica otra."
 
+# Subtema e0-terminal-entorno-scripts, en orden de aparición. Cada definición
+# usa solo términos anteriores.
+- id: variable
+  termino: variable
+  definicion: "Un nombre al que el {{t:shell}} asocia un valor guardado, que se usa después escribiendo un `$` delante del nombre."
+  ejemplo: "Después de `saludo=Hola`, `echo $saludo` muestra Hola."
+
+- id: variable-de-entorno
+  termino: variable de entorno
+  definicion: "Una {{t:variable}} que el {{t:shell}} le pasa a cada {{t:programa}} que lanza."
+  ejemplo: "`HOME` y `USER` son variables de entorno; `printenv USER` muestra el valor de la segunda."
+
+- id: script
+  termino: script
+  definicion: "Un {{t:archivo-de-texto}} con {{t:comando}}s, uno por línea, que el {{t:shell}} ejecuta en orden."
+  ejemplo: "Un archivo `hola.sh` con la línea `echo Hola` es un script de una línea."
+
+- id: shebang
+  termino: shebang
+  definicion: "La primera línea de un {{t:script}}: `#!` seguido de la ruta del {{t:programa}} que debe ejecutarlo."
+  ejemplo: "`#!/bin/bash` indica que el script se ejecuta con bash."
+
+- id: condicional
+  termino: condicional
+  definicion: "Una instrucción que hace que el {{t:shell}} ejecute ciertos {{t:comando}}s solo si se cumple una condición."
+  ejemplo: "`if [ -f nota.txt ]; then echo existe; fi` muestra «existe» solo si `nota.txt` es un archivo."
+
+- id: bucle
+  termino: bucle
+  definicion: "Una instrucción que hace que el {{t:shell}} repita {{t:comando}}s, una vez por cada elemento de una lista."
+  ejemplo: "`for n in 1 2 3; do echo $n; done` repite el `echo` tres veces."
+
 # Subtema e0-git-concepto-config, en orden de aparición. Cada definición usa
 # solo términos anteriores.
 - id: control-de-versiones

@@ -1,13 +1,62 @@
 ---
-# Listado orientativo: se ajusta al armar el contenido.
+# Unidad completa: sus cinco subtemas están escritos.
 id: e0-terminal
 etapa: e0
 titulo: "Terminal y Linux"
 orden: 1
-contenido: parcial
+contenido: escrita
+terminos:
+  - interfaz-grafica
+  - comando
+  - ubuntu
+  - wsl
+  - terminal
+  - shell
+  - argumento
+  - directorio
+  - directorio-de-trabajo
+  - ruta
+  - directorio-raiz
+  - ruta-absoluta
+  - ruta-relativa
+  - directorio-padre
+  - directorio-personal
+  - prompt
+  - opcion
+  - archivo-oculto
+  - ayuda
+  - manual
+  - archivo
+  - programa
+  - archivo-de-texto
+  - comodin
+  - comando-interno
+  - path
+  - salida-estandar
+  - error-estandar
+  - redireccion
+  - entrada-estandar
+  - tuberia
+  - filtro
+  - codigo-de-salida
+  - usuario
+  - grupo
+  - propietario
+  - permisos
+  - administrador
+  - proceso
+  - pid
+  - segundo-plano
+  - trabajo
+  - senal
+  - variable
+  - variable-de-entorno
+  - script
+  - shebang
+  - condicional
+  - bucle
 estadoRevision: borrador
-# Plan de subtemas (docs/referencia/e0-subtemas.md). Los títulos y alcances de los subtemas todavía no escritos son PROVISORIOS:
-# usan solo palabras de la tabla de ese documento y se reemplazan al escribirlos. «lectura» es la lectura prevista de su tabla de referencias.
+# Plan de subtemas (docs/referencia/e0-subtemas.md). Los cinco están escritos: los títulos y alcances son los reales.
 subtemasPlan:
   - id: e0-terminal-shell-basico
     titulo: "La terminal y el shell: navegar y pedir ayuda"
@@ -34,9 +83,8 @@ subtemasPlan:
     minutos: 100
     requiere: [e0-terminal-archivos-comandos, e0-terminal-redireccion-pipes]
   - id: e0-terminal-entorno-scripts
-    titulo: "Variables de entorno y scripts"
-    alcance: "Variables de entorno; primer script de shell, condicionales y bucles."
-    lectura: "The Linux Command Line, cap. 11, 24, 27 y 33; Missing Semester, clase 1 (el lenguaje del shell) y clase 2."
+    titulo: "Variables de entorno y scripts: guardar valores y automatizar comandos"
+    alcance: "Variables y variables de entorno; primer script de shell, con argumentos, condicionales (if) y bucles (for)."
     nivel: F
     minutos: 90
     requiere: [e0-terminal-redireccion-pipes, e0-terminal-permisos-procesos]
