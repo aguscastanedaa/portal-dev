@@ -1,0 +1,97 @@
+---
+/** M6: dónde estoy dentro del índice de la unidad, con el subtema anterior y el siguiente. */
+import { rutaDeUnidad } from '../lib/sitio/lectura.ts';
+import type { EntradaDeIndice } from '../lib/sitio/plan.ts';
+
+interface Props {
+  unidad: string;
+  numero: number;
+  total: number;
+  anterior: EntradaDeIndice | null;
+  siguiente: EntradaDeIndice | null;
+}
+
+const { unidad, numero, total, anterior, siguiente } = Astro.props;
+---
+
+<nav class="navegacion" aria-label="Anterior y siguiente en la unidad">
+  <p class="posicion">
+    Subtema {numero} de {total} · <a href={`${rutaDeUnidad(unidad)}#indice`}>Ver el índice de la unidad</a>
+  </p>
+  <ul>
+    <li class="anterior">
+      {anterior === null ? (
+        <span class="inactivo">Es el primer subtema de la unidad.</span>
+      ) : anterior.ruta ? (
+        <a rel="prev" href={anterior.ruta} data-anterior><span aria-hidden="true">‹ </span>Anterior: {anterior.numero}. {anterior.titulo}</a>
+      ) : (
+        <span class="inactivo" data-anterior>Anterior: {anterior.numero}. {anterior.titulo} (por escribir)</span>
+      )}
+    </li>
+    <li class="siguiente">
+      {siguiente === null ? (
+        <span class="inactivo">Es el último subtema de la unidad.</span>
+      ) : siguiente.ruta ? (
+        <a rel="next" href={siguiente.ruta} data-siguiente>Siguiente: {siguiente.numero}. {siguiente.titulo}<span aria-hidden="true"> ›</span></a>
+      ) : (
+        <span class="inactivo" data-siguiente>Siguiente: {siguiente.numero}. {siguiente.titulo} (por escribir)</span>
+      )}
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .navegacion {
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-tarjeta);
+    background: var(--fondo-tarjeta);
+  }
+
+  .posicion {
+    margin: 0 0 0.5rem;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: 1 1 14rem;
+  }
+
+  .siguiente {
+    text-align: right;
+  }
+
+  a,
+  .inactivo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alto-control);
+  }
+
+  a {
+    font-weight: 600;
+  }
+
+  .inactivo {
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 40rem) {
+    .siguiente {
+      text-align: left;
+    }
+  }
+</style>

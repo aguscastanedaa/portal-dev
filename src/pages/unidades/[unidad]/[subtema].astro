@@ -4,13 +4,14 @@ import Borrador from '../../../components/Borrador.astro';
 import EtiquetaProfundidad from '../../../components/EtiquetaProfundidad.astro';
 import Definiciones from '../../../components/Definiciones.astro';
 import Migas from '../../../components/Migas.astro';
+import NavegacionDeSubtemas from '../../../components/NavegacionDeSubtemas.astro';
 import SelectorDeEstado from '../../../components/SelectorDeEstado.astro';
 import Visor from '../../../components/Visor.astro';
 import Base from '../../../layouts/Base.astro';
 import { NOMBRE_DE_PROFUNDIDAD } from '../../../lib/sitio/textos.ts';
 import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../../../lib/progreso/textos.ts';
 import { NOMBRE_DE_VERIFICACION } from '../../../lib/sitio/bibliografia.ts';
-import { leerContenido, leerCuestionarios, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import { leerContenido, leerCuestionarios, leerIndices, leerMaterial } from '../../../lib/sitio/contenido.ts';
 import {
   buscarCita,
   NOMBRE_DE_CONSIGNA,
@@ -23,6 +24,8 @@ import {
 } from '../../../lib/sitio/lectura.ts';
 import { insigniaDeAcceso } from '../../../lib/sitio/acceso.ts';
 import { enlaceAFuente } from '../../../lib/sitio/fuentes.ts';
+import { vecinos } from '../../../lib/sitio/plan.ts';
+import { codigoDeEtapa } from '../../../lib/progreso/textos.ts';
 import { fragmentoConMarcas, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
 
 export async function getStaticPaths() {
@@ -42,10 +45,14 @@ interface Props {
 
 const { entrada } = Astro.props;
 const subtema = entrada.data;
-const { unidades, subtemas } = await leerContenido();
+const { etapas, unidades, subtemas } = await leerContenido();
+const indices = await leerIndices();
 const material = await leerMaterial();
 
 const unidad = unidades.find((u) => u.data.id === subtema.unidad)!.data;
+const etapa = etapas.find((e) => e.data.id === unidad.etapa)!.data;
+const indiceDeLaUnidad = indices.get(unidad.id) ?? [];
+const lugar = vecinos(indiceDeLaUnidad, subtema.id);
 const hermanos = subtemas.filter((s) => s.data.unidad === unidad.id).map((s) => s.data);
 const preguntas = (await leerCuestionarios()).get(unidad.id) ?? [];
 const propias = preguntas.filter((p) => p.subtema === subtema.id).length;
@@ -57,6 +64,7 @@ const requisitos = subtema.requiere.map((id) => {
   return {
     id,
     titulo: previo.titulo,
+    numero: indices.get(suUnidad.id)?.find((e) => e.id === id)?.numero,
     otraUnidad: suUnidad.id === unidad.id ? null : suUnidad.titulo,
     ruta: suUnidad.contenido === 'planificada' ? null : rutaDeSubtema(suUnidad.id, id),
   };
@@ -92,6 +100,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
   <Migas
     pasos={[
       { texto: 'Unidades', ruta: '/unidades' },
+      { texto: `${codigoDeEtapa(etapa.id)} ${etapa.titulo}`, ruta: `/etapas/${etapa.id}` },
       { texto: unidad.titulo, ruta: rutaDeUnidad(unidad.id) },
       { texto: subtema.titulo },
     ]}
@@ -108,6 +117,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
         <EtiquetaProfundidad nivel={subtema.nivel} />
         <span>Profundidad {NOMBRE_DE_PROFUNDIDAD[subtema.nivel]}</span>
       </li>
+      {lugar.numero > 0 && <li data-lugar-en-la-unidad>Subtema <strong>{lugar.numero}</strong> de {lugar.total}</li>}
       <li><strong>{subtema.minutosEstimados} min</strong> estimados</li>
       <li><strong>{diapositivas.length}</strong> {diapositivas.length === 1 ? 'diapositiva' : 'diapositivas'}</li>
     </ul>
@@ -119,7 +129,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       <ul>
         {requisitos.map((r) => (
           <li>
-            {r.ruta ? <a href={r.ruta}>{r.titulo}</a> : <span>{r.titulo}</span>}
+            {r.ruta ? <a href={r.ruta}>{r.numero ? `${r.numero}. ` : ''}{r.titulo}</a> : <span>{r.titulo}</span>}
             {r.otraUnidad && <span class="secundario-texto">(unidad {r.otraUnidad})</span>}
             <span class="estado-previo">
               <span class="solo-lectores">Estado: </span><span data-estado-subtema={r.id}>{NOMBRE_DE_ESTADO_DE_SUBTEMA['no-iniciado']}</span>
@@ -202,6 +212,10 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       <SelectorDeEstado subtema={subtema.id} copia="columna" titulo="Estado" />
     </div>
   </div>
+
+  {lugar.numero > 0 && (
+    <NavegacionDeSubtemas unidad={unidad.id} numero={lugar.numero} total={lugar.total} anterior={lugar.anterior} siguiente={lugar.siguiente} />
+  )}
 </Base>
 
 <style>
