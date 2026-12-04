@@ -55,3 +55,57 @@ preguntas:
         error: "Invierte los estados: el archivo marcado queda preparado, no vuelve a modificado."
       - id: d
         texto: "a.txt preparado y b.txt modificado"
+  - id: q4
+    subtema: e0-git-commits-historial
+    tipo: razonamiento
+    enunciado: "Preparaste nota.txt con git add y después le agregaste otra línea sin volver a prepararlo. Corrés git commit -m \"Guarda\". ¿Qué entra en el commit?"
+    correcta: b
+    explicacion: "git add prepara el archivo tal como está en ese momento. El commit guarda esa versión preparada; lo que escribiste después queda como modificado sin preparar, y entra en el próximo commit si lo preparás."
+    opciones:
+      - id: a
+        texto: "El archivo con las dos líneas, porque git commit lee lo que hay en la carpeta"
+        error: "Cree que el commit toma la carpeta, cuando guarda solo lo que está en el área de preparación."
+      - id: b
+        texto: "La versión que preparaste; la línea nueva queda modificada y sin preparar"
+      - id: c
+        texto: "Nada, porque el archivo cambió después de prepararlo y Git cancela el commit"
+        error: "Cree que un cambio posterior invalida lo preparado; Git guarda la versión preparada y deja la nueva pendiente."
+      - id: d
+        texto: "Solo la línea nueva, porque es el cambio más reciente del archivo"
+        error: "Confunde lo más reciente con lo preparado: el commit lleva la versión preparada, no la última."
+  - id: q5
+    subtema: e0-git-commits-historial
+    tipo: razonamiento
+    enunciado: "Cambiaste un archivo por error y todavía no lo preparaste. Querés que vuelva a como estaba en el último commit. ¿Qué hacés y qué consecuencia tiene?"
+    correcta: d
+    explicacion: "git restore sobre el archivo lo reemplaza por la versión guardada. Como los cambios sin guardar no están en ningún commit, no hay forma de recuperarlos después."
+    opciones:
+      - id: a
+        texto: "git restore --staged nota.txt, que descarta el cambio sin riesgo alguno"
+        error: "--staged solo saca el archivo de la preparación; el archivo conserva su cambio."
+      - id: b
+        texto: "git commit --amend, que reemplaza el cambio por el del commit anterior"
+        error: "--amend rehace el último commit con lo preparado; no toca los cambios sin preparar."
+      - id: c
+        texto: "git add nota.txt, que deja el archivo como estaba en el último commit"
+        error: "git add prepara el cambio para guardarlo, es lo contrario de descartarlo."
+      - id: d
+        texto: "git restore nota.txt, que descarta el cambio y no se puede recuperar"
+  - id: q6
+    subtema: e0-git-commits-historial
+    tipo: razonamiento
+    enunciado: "Estás en una carpeta que no es un repositorio ni está dentro de uno. Escribís git log. ¿Qué pasa?"
+    correcta: a
+    explicacion: "Git solo muestra historial dentro de un repositorio. Fuera de uno responde con un error fatal y un código de salida distinto de cero. Para tener un repositorio hay que crearlo con git init."
+    opciones:
+      - id: a
+        texto: "Un error fatal que dice que no es un repositorio, con código de salida distinto de cero"
+      - id: b
+        texto: "Git muestra un historial vacío, como si el repositorio todavía no tuviera ningún commit"
+        error: "Confunde «sin repositorio» con «repositorio sin commits»: en el primer caso Git ni siquiera tiene dónde buscar."
+      - id: c
+        texto: "Git crea un repositorio nuevo en esa carpeta y muestra el historial de ese repositorio"
+        error: "Cree que Git crea repositorios por su cuenta; solo git init lo hace."
+      - id: d
+        texto: "Git busca los archivos de la carpeta y muestra cada uno como si fuera un commit del historial"
+        error: "Cree que el historial sale de los archivos; sale de los commits guardados en .git."

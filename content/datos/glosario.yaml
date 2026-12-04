@@ -233,3 +233,29 @@
   definicion: Cada uno de los lugares donde {{t:git}} guarda sus ajustes (sistema, usuario o global, y repositorio o local); si un ajuste está en varios, gana el más específico.
   ejemplo: "Tu nombre se guarda en el nivel global, con git config --global user.name."
   vease: [git, repositorio]
+
+- id: seguimiento
+  termino: seguimiento
+  definicion: Estado de un {{t:archivo}} que {{t:git}} ya conoce porque estuvo en un {{t:commit}} o en el {{t:area-de-preparacion}}; los que no lo tienen aparecen «sin seguimiento».
+  ejemplo: "Un archivo recién creado está sin seguimiento hasta que lo preparás por primera vez."
+  vease: [git, commit, area-de-preparacion]
+  alias: [tracked, untracked]
+
+- id: mensaje-de-commit
+  termino: mensaje de commit
+  definicion: La frase que acompaña a un {{t:commit}} y cuenta qué cambió y por qué.
+  ejemplo: "«Corrige el título del informe» es un mensaje de commit que se entiende dentro de un mes."
+  vease: [commit]
+
+- id: historial
+  termino: historial
+  definicion: La lista de todos los {{t:commit}} de un {{t:repositorio}}, del más nuevo al más viejo.
+  ejemplo: "git log muestra el historial de tu repositorio."
+  vease: [commit, repositorio]
+
+- id: diferencia
+  termino: diferencia
+  definicion: La lista de líneas que cambiaron entre dos versiones de un {{t:archivo}}, con un signo + delante de las agregadas y un signo - delante de las borradas.
+  ejemplo: "Al agregar una línea al final de nota.txt, la diferencia muestra solo esa línea con un +."
+  vease: [archivo]
+  alias: [diff]

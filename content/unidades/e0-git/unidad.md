@@ -16,12 +16,11 @@ subtemasPlan:
     minutos: 90
     requiere: [e0-terminal-shell-basico, e0-terminal-archivos-comandos, e0-terminal-redireccion-pipes]
   - id: e0-git-commits-historial
-    titulo: "Commits e historial"
+    titulo: "Repositorio, cambios, historia y cómo deshacer"
     alcance: "Crear un repositorio, registrar cambios, ver el historial, deshacer."
-    lectura: "Pro Git, cap. 2."
     nivel: F
-    minutos: 90
-    requiere: [e0-git-concepto-config, e0-terminal-archivos-comandos]
+    minutos: 100
+    requiere: [e0-git-concepto-config, e0-terminal-archivos-comandos, e0-terminal-redireccion-pipes]
   - id: e0-git-ramas-merge
     titulo: "Ramas y fusión"
     alcance: "Ramas, fusión y resolución de conflictos."
