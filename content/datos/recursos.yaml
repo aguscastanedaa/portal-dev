@@ -104,8 +104,8 @@
   url: https://www.udemy.com/course/fundamentals-of-networking-for-effective-backend-design
   idioma: en
   costo: pago
-  acceso: no-verificado
-  accesoNota: "Udemy respondió 403 el 2026-12-03 y, en Edge sin ventana, mostró una verificación contra bots: no se pudo ver el precio ni el temario."
+  acceso: pago
+  accesoNota: "Confirmado por el usuario el 2026-12-03 (es de pago). No se pudo comprobar en la página: Udemy respondió 403 y, en Edge sin ventana, mostró una verificación contra bots; precio y temario sin ver."
   nivel: no-verificado
   cubre:
     - "Protocolos IP, TCP y UDP [no verificado (fuente de terceros)]"
@@ -221,8 +221,8 @@
   url: https://cloudflare.com/learning/dns
   idioma: en
   costo: gratis
-  acceso: no-verificado
-  accesoNota: "Cloudflare respondió 403 el 2026-12-03 y, en Edge sin ventana, mostró una verificación contra bots: no se pudo abrir la página."
+  acceso: gratuito
+  accesoNota: "Confirmado por el usuario el 2026-12-03 (es gratuito). No se pudo comprobar en la página: Cloudflare respondió 403 y, en Edge sin ventana, mostró una verificación contra bots."
   nivel: Introductorio
   cubre:
     - Qué es DNS
@@ -338,3 +338,301 @@
   estadoVerificacion: parcial
   verificadoEn: 2026-11-28
   notas: "Uso propuesto: E1, primera lectura del subtema de evolución de HTTP."
+
+# ---- Fuentes gratuitas agregadas en R1 parte C (abiertas y leídas el 2026-12-03) ----
+
+- id: nasser-http-crash-course
+  titulo: Hyper Text Transfer Protocol Crash Course - HTTP 1.0, 1.1, HTTP/2, HTTP/3
+  autor: Hussein Nasser
+  tipo: video
+  url: https://www.youtube.com/watch?v=0OrmKCB0UrQ
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
+  nivel: no-verificado
+  cubre:
+    - "HTTP 1.0, HTTP 1.1, HTTP/2 y HTTP/3 (según el título; el video no se miró entero)"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Duración 45 min 34 s. Publicado el 2019-07-13 en el canal de Hussein Nasser. Aparece en su lista
+    "Backend Engineering (Beginner)". Verificado: título, canal, duración, fecha y acceso. No verificado:
+    el contenido minuto a minuto (por eso no se citan tramos con minutos). Es un video de 2019: HTTP/3 se
+    estandarizó en 2022 (RFC 9114), así que conviene contrastarlo con la guía de MDN.
+
+- id: nasser-tcp-vs-udp
+  titulo: TCP vs UDP Crash Course
+  autor: Hussein Nasser
+  tipo: video
+  url: https://www.youtube.com/watch?v=qqRYkcta6IE
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
+  nivel: no-verificado
+  cubre:
+    - "TCP frente a UDP (según el título; el video no se miró entero)"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Duración 40 min 29 s. Publicado el 2019-06-01. Aparece en sus listas "Backend Engineering (Beginner)"
+    y "TCP". Verificado: título, canal, duración, fecha y acceso. No verificado: el contenido detallado.
+
+- id: nasser-google-com
+  titulo: What happens when you type google.com into your browser and press enter? (Detailed Analysis)
+  autor: Hussein Nasser
+  tipo: video
+  url: https://www.youtube.com/watch?v=dh406O2v_1c
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
+  nivel: no-verificado
+  cubre:
+    - "Qué ocurre al escribir una dirección en el navegador y presionar Enter (según el título; el video no se miró entero)"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Duración 45 min 2 s. Publicado el 2020-01-01. Aparece en su lista "Backend Engineering (Beginner)".
+    Verificado: título, canal, duración, fecha y acceso. No verificado: qué protocolos recorre y con qué
+    detalle (el título habla de un "análisis detallado", pero no se vio el video).
+
+- id: nasser-tls-explicado
+  titulo: Transport Layer Security, TLS 1.2 and 1.3 (Explained by Example)
+  autor: Hussein Nasser
+  tipo: video
+  url: https://www.youtube.com/watch?v=AlE5X1NlHgg
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
+  nivel: no-verificado
+  cubre:
+    - "TLS 1.2 y TLS 1.3 explicados con un ejemplo (según el título; el video no se miró entero)"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Duración 24 min 20 s. Publicado el 2019-06-22. Aparece en sus listas "TLS" y "Backend Engineering
+    (Beginner)". Verificado: título, canal, duración, fecha y acceso. No verificado: el contenido detallado.
+
+- id: beej-networking-concepts
+  titulo: "Beej's Guide to Network Concepts"
+  autor: Brian "Beej Jorgensen" Hall
+  tipo: libro
+  url: https://beej.us/guide/bgnet0/
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: descarga y lectura en HTML y PDF sin pago ni registro."
+  licencia: "CC BY-NC-ND 3.0 (sección 1.6 de la guía); el código fuente, dominio público"
+  nivel: "Pide saber algo de programación en Python (sección 1.1 de la guía)"
+  cubre:
+    - "Resumen de redes: conmutación de circuitos y de paquetes, cliente-servidor, sockets, protocolos y capas (cap. 2 a 4)"
+    - "IP, IPv4 e IPv6, subredes y enrutamiento (cap. 6 a 8, 17 y 18)"
+    - "TCP (cap. 14) y UDP (cap. 15)"
+    - "Capa de enlace, Ethernet y ARP (cap. 20 y 21)"
+    - "DNS (cap. 31), NAT (cap. 32) y DHCP (cap. 33)"
+    - "Cortafuegos y exploración de puertos (cap. 35 y 36)"
+    - "Proyectos guiados: cliente y servidor HTTP (cap. 5), servidor web (cap. 9), chat multiusuario (cap. 39)"
+  noCubre:
+    - "TLS ni HTTPS (no aparecen en su índice)"
+    - "Programación de sockets en C: eso es otra guía de Beej (sección 1.1)"
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-12-03
+  notas: >-
+    Índice completo leído (43 capítulos). La portada de la edición HTML dice "v1.11.6, Copyright © November
+    16, 2026", mientras que la sección 1.6 todavía dice "Copyright © 2023": la fuente se contradice en el
+    año. Guía de la misma autoría que "Beej's Guide to Network Programming". Los capítulos 25 a 28 usan
+    Cisco Packet Tracer (software aparte, no se evaluó su costo). Uso propuesto: E1, capítulos 2, 4, 6 a 8,
+    14, 15 y 31 como lectura de redes; los proyectos son práctica opcional.
+
+- id: beej-network-programming
+  titulo: "Beej's Guide to Network Programming"
+  autor: Brian "Beej Jorgensen" Hall
+  tipo: libro
+  url: https://beej.us/guide/bgnet/
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: lectura y descarga en línea sin pago ni registro; la versión impresa se vende aparte."
+  licencia: "CC BY-NC-ND 3.0 (sección 1.9 de la guía); el código C, dominio público"
+  nivel: "Escrito para quien ya programa en C (sección 1.1: «the average competent C programmer»)"
+  cubre:
+    - "Qué es un socket y los dos tipos de sockets de Internet (cap. 2)"
+    - "Direcciones IP, orden de bytes y de IPv4 a IPv6 (cap. 3 y 4)"
+    - "Llamadas del sistema de sockets: getaddrinfo, socket, bind, connect, listen, accept, send, recv (cap. 5)"
+    - "Cliente y servidor de ejemplo, sockets de datagramas (cap. 6)"
+    - "poll, select, envíos parciales y serialización (cap. 7)"
+  noCubre:
+    - "Es un tutorial, no una referencia completa (sección 1.1)"
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-12-03
+  notas: >-
+    Índice completo leído (10 capítulos). Portada: "v3.3.3, Copyright © October 15, 2026"; la sección 1.9
+    dice "Copyright © 2019". El código se compiló en Linux con gcc; para Windows la guía remite a WSL o
+    Cygwin (sección 1.5), compatible con D4. Profundización (P): solo si se quiere ver cómo una aplicación
+    usa TCP y UDP desde el código. Existe una traducción al español enlazada desde la página, no visitada.
+
+- id: systems-approach
+  titulo: "Computer Networks: A Systems Approach (6th Edition)"
+  autor: Larry Peterson y Bruce Davie
+  tipo: libro
+  url: https://book.systemsapproach.org/
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: se lee en línea sin precio ni registro; las copias impresas y los solucionarios para docentes son aparte."
+  licencia: "CC BY 4.0 (prefacio, sección «Open Source»); la atribución de copyright indica «Elsevier, 2012»"
+  nivel: Texto universitario
+  cubre:
+    - "Fundamentos, requisitos, arquitectura y rendimiento (cap. 1)"
+    - "Enlaces directos y redes de acceso (cap. 2)"
+    - "Internetworking: conmutación, Ethernet, IP y enrutamiento (cap. 3 y 4)"
+    - "Protocolos extremo a extremo: UDP (5.1) y TCP (5.2)"
+    - "Control de congestión, incluido el de TCP (cap. 6)"
+    - "Seguridad de redes (cap. 8)"
+    - "Aplicaciones tradicionales y de infraestructura (cap. 9)"
+  etapas: [e1]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-12-03
+  notas: >-
+    Índice y prefacio leídos. La página dice «Version 6.2-dev documentation», «© Copyright 2024» y enlaza
+    una vista previa de la 7.ª edición (https://7e.systemsapproach.org, no visitada). El prefacio avisa que
+    ya no se comprueba que todo el código del libro compile o corra. Uso propuesto: E1, capítulos 3 (IP) y
+    5 (UDP y TCP) como lectura de apoyo más didáctica que los RFC.
+
+- id: fcc-computer-networking
+  titulo: Computer Networking Course - Network Engineering [CompTIA Network+ Exam Prep]
+  autor: freeCodeCamp.org (instructor Brian Ferrill, según el artículo que lo presenta)
+  tipo: video
+  url: https://www.youtube.com/watch?v=qiQR5rTSshw
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
+  nivel: no-verificado
+  cubre:
+    - "Según el temario del artículo de freeCodeCamp: dispositivos de red, DHCP, DNS, NAT, cableado y topologías"
+    - "IPv4 e IPv6, enrutamiento y protocolos de enrutamiento"
+    - "El modelo de referencia OSI, la capa de transporte e ICMP"
+    - "Seguridad de red, cortafuegos y resolución de problemas de conectividad"
+  noCubre:
+    - "No está pensado para backend: prepara el examen CompTIA Network+, según el propio artículo"
+  etapas: [e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Duración 9 h 24 min 48 s. Publicado el 2020-09-17 en el canal freeCodeCamp.org. Presentado en
+    https://www.freecodecamp.org/news/free-computer-networking-course/ (artículo del 2020-09-17 de Beau
+    Carnes). Verificado: título, canal, duración, fecha, acceso y el temario del artículo. No se miró el
+    video. HTTP y TLS no figuran en el temario del artículo. Por su largo y su orientación a certificación,
+    solo conviene como consulta de partes sueltas.
+
+- id: learn-git-branching
+  titulo: Learn Git Branching
+  autor: pcottle (usuario de GitHub, según el enlace al repositorio de la página)
+  tipo: curso
+  url: https://learngitbranching.js.org/
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: la aplicación carga en el navegador sin pago ni registro."
+  nivel: "Para principiantes y avanzados: la página recomienda empezar por el primer nivel o saltar a los más difíciles"
+  cubre:
+    - "Introduction Sequence: «Introduction to Git Commits» (primer nivel)"
+    - "Ramping Up: «Detach yo' HEAD» (primer nivel)"
+    - "Moving and Staging Work: «Cherry-pick Intro» (primer nivel)"
+    - "A Mixed Bag: «Grabbing Just 1 Commit» (primer nivel)"
+    - "Advanced Topics: «Rebasing over 9000 times» (primer nivel)"
+    - "Una pestaña «Remote» con niveles de repositorios remotos (solo se vio la pestaña)"
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Simula un repositorio Git en el navegador y exige JavaScript. Verificado: que carga, los cinco grupos
+    de niveles y el primer nivel de cada uno. No se resolvieron los niveles ni se leyó la lista completa.
+    Tiene selector de idioma con «Español (Argentina)», no probado: el sitio abrió en inglés. La página no
+    declara licencia ni autor por nombre. Es práctica interactiva dentro del navegador, sin tu propio
+    repositorio: no reemplaza usar Git en la terminal (D5).
+
+- id: ubuntu-linea-de-comandos
+  titulo: The Linux command line for beginners
+  autor: Canonical (documentación de Ubuntu Desktop)
+  tipo: documentacion
+  url: https://ubuntu.com/desktop/docs/en/latest/tutorial/the-linux-command-line-for-beginners/
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: se lee sin precio ni registro."
+  nivel: "Para principiantes: «We'll assume no prior knowledge»"
+  cubre:
+    - "Abrir una terminal, ubicarse y rutas relativas y absolutas"
+    - "Crear carpetas y archivos, redirección, cancelar un comando y copiar y pegar"
+    - "Agregar texto a un archivo"
+  etapas: [e0]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    Se leyó la primera parte del tutorial (hasta «Adding text to a file»). Las secciones siguientes
+    (mover y borrar archivos, pipes, sudo, archivos ocultos) figuran en el índice pero no se leyeron
+    completas. Su meta dice «hands-on exercises» con pipes y sudo. Los pies de imagen mencionan Ubuntu
+    26.04. No se confirmó la licencia ni la fecha. La dirección anterior en ubuntu.com/tutorials avisa que
+    el tutorial fue reemplazado por esta versión.
+
+- id: git-gittutorial
+  titulo: gittutorial - A tutorial introduction to Git
+  autor: Proyecto Git (git-scm.com)
+  tipo: documentacion
+  url: https://git-scm.com/docs/gittutorial
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: documentación de lectura abierta, sin precio ni registro."
+  nivel: Introductorio
+  cubre:
+    - "Importar un proyecto nuevo y hacer cambios (git init, add y commit)"
+    - "Git sigue contenido, no archivos"
+    - "Ver el historial del proyecto y administrar ramas"
+    - "Usar Git para colaborar (clone, pull, fetch y remotos)"
+    - "Explorar la historia: HEAD~, tags, git grep y rangos de commits"
+  noCubre:
+    - "La base de datos de objetos y el índice: los explica la segunda parte (gittutorial-2), que no se leyó"
+  etapas: [e0]
+  estadoVerificacion: verificado
+  verificadoEn: 2026-12-03
+  notas: >-
+    La página dice «gittutorial last updated in 2.54.0» (2026-04-20, según su historial). No nombra
+    autor ni declara licencia. Es el texto oficial equivalente a la unidad inicial de Pro Git, más breve.
+    Segunda parte: https://git-scm.com/docs/gittutorial-2 (no leída).
+
+- id: linux-journey
+  titulo: Linux Journey
+  autor: Cindy Quach (creadora, 2015); hoy lo mantiene LabEx
+  tipo: curso
+  url: https://labex.io/linuxjourney
+  idioma: en
+  costo: gratis
+  acceso: gratuito
+  accesoNota: "Comprobado el 2026-12-03: la página dice «No cost, no sign-up required» y que el curso sigue siendo gratuito. No se evaluaron los laboratorios ni las certificaciones del sitio de LabEx."
+  nivel: "De principiante a avanzado, en cinco recorridos"
+  cubre:
+    - "Grasshopper: Getting Started, Command Line, Text-Fu, Advanced Text-Fu, User Management, Permissions, Processes, Packages"
+    - "Journeyman: Devices, The Filesystem, Boot the System, Kernel, Init, Process Utilization, Logging"
+    - "Networking Nomad: Network Sharing, Network Basics, Subnetting, Routing, Network Config, Troubleshooting, DNS"
+    - "DevOps: Docker, Git, Docker Compose, Continuous Integration, Deployment, Service Monitoring"
+    - "Cybersecurity: Security Logs, Linux Hardening, Web Security, Network Monitoring, System Auditing, Incident Response"
+  etapas: [e0, e1]
+  estadoVerificacion: parcial
+  verificadoEn: 2026-12-03
+  notas: >-
+    La dirección original https://linuxjourney.com/ redirige (301) a esta. Verificado: la portada y su
+    índice de cursos con los títulos exactos. No se leyó ninguna lección: se declara lo que dice el índice.
+    La página no declara licencia (dice «open-source» y enlaza un repositorio que no se abrió). Uso
+    propuesto: E0, «Command Line» y «Text-Fu»; el sitio ya no es el de la autora original.
