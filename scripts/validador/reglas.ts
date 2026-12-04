@@ -655,6 +655,86 @@ export function reglaC15Acceso(c: Contenido): Problema[] {
   return p;
 }
 
+/* ---------- C16: plan de subtemas de la unidad (ADR 010) ---------- */
+
+/**
+ * (a) Todo subtema escrito figura en el plan de su unidad con el mismo id (y la unidad con subtemas
+ *     escritos tiene plan). (b) `requiere` del plan apunta a ids del plan o a subtemas escritos.
+ * (c) Si todas las unidades de la etapa tienen plan, `subtemasPlanificados` es la suma de los planes.
+ * (d) Ids propios de la unidad y sin repetir en ningún plan; el `orden` de un subtema escrito es su
+ *     posición en el plan, sin saltos. (e) Título distinto entre el plan y el subtema escrito: aviso.
+ */
+export function reglaC16PlanDeSubtemas(c: Contenido): Problema[] {
+  const p: Problema[] = [];
+  const mal = (archivo: string, id: string, mensaje: string) => p.push(problema(ERROR, 'C16', archivo, id, mensaje));
+  const idsEscritos = new Set(c.subtemas.map((s) => s.datos.id));
+  const idsDelPlan = new Set(c.unidades.flatMap((u) => (u.datos.subtemasPlan ?? []).map((s) => s.id)));
+  const vistos = new Map<string, string>();
+
+  for (const unidad of c.unidades) {
+    const { archivo, carpeta, datos } = unidad;
+    const plan = datos.subtemasPlan;
+    const escritos = c.subtemas.filter((s) => s.carpetaUnidad === carpeta);
+
+    if (!plan) {
+      for (const s of escritos) {
+        mal(archivo, datos.id, `La unidad tiene el subtema escrito "${s.datos.id}" pero no declara "subtemasPlan": agregá el plan con todos sus subtemas.`);
+      }
+      continue;
+    }
+
+    plan.forEach((item, indice) => {
+      if (!esIdHijoDe(item.id, datos.id)) {
+        mal(archivo, datos.id, `El id "${item.id}" del plan debe ser "${datos.id}-<nombre>": minúsculas, sin tildes ni espacios.`);
+      }
+      const anterior = vistos.get(item.id);
+      if (anterior) mal(archivo, datos.id, `El id "${item.id}" del plan está repetido (ya figura en ${anterior}).`);
+      else vistos.set(item.id, archivo);
+      for (const req of item.requiere) {
+        if (req === item.id) mal(archivo, datos.id, `El subtema "${item.id}" del plan se requiere a sí mismo.`);
+        else if (!idsDelPlan.has(req) && !idsEscritos.has(req)) {
+          mal(archivo, datos.id, `El subtema "${item.id}" del plan requiere "${req}", que no está en ningún plan ni está escrito.`);
+        }
+      }
+      const escrito = escritos.find((s) => s.datos.id === item.id);
+      if (!escrito) return;
+      if (escrito.datos.orden !== indice + 1) {
+        mal(escrito.archivo, escrito.datos.id, `Su "orden" es ${escrito.datos.orden} y en el plan de la unidad ocupa el lugar ${indice + 1}: el orden va de 1 a ${plan.length} sin saltos.`);
+      }
+      if (escrito.datos.titulo !== item.titulo) {
+        p.push(
+          problema(
+            AVISO,
+            'C16',
+            archivo,
+            datos.id,
+            `El título del plan ("${item.titulo}") no coincide con el del subtema escrito ("${escrito.datos.titulo}"). Actualizá el del plan: el escrito es el real.`,
+          ),
+        );
+      }
+    });
+
+    const idsDeEstaUnidad = new Set(plan.map((s) => s.id));
+    for (const s of escritos) {
+      if (!idsDeEstaUnidad.has(s.datos.id)) {
+        mal(s.archivo, s.datos.id, `El subtema está escrito pero no figura en el "subtemasPlan" de la unidad "${datos.id}" (con el mismo id).`);
+      }
+    }
+  }
+
+  for (const { archivo, datos } of c.etapas) {
+    if (datos.subtemasPlanificados === null) continue;
+    const unidades = c.unidades.filter((u) => u.datos.etapa === datos.id);
+    if (unidades.length === 0 || !unidades.every((u) => u.datos.subtemasPlan)) continue;
+    const suma = unidades.reduce((total, u) => total + (u.datos.subtemasPlan?.length ?? 0), 0);
+    if (suma !== datos.subtemasPlanificados) {
+      const detalle = unidades.map((u) => `${u.datos.id}: ${u.datos.subtemasPlan?.length}`).join(', ');
+      mal(archivo, datos.id, `"subtemasPlanificados" es ${datos.subtemasPlanificados} y los planes de sus unidades suman ${suma} (${detalle}). Hacé coincidir los dos números.`);
+    }
+  }
+  return p;
+}
+
 /* ---------- C14: ids de las referencias ---------- */
 
 export function reglaC14IdsDeReferencia(c: Contenido): Problema[] {
@@ -750,6 +830,7 @@ export function aplicarReglas(c: Contenido, opciones: OpcionesDeValidacion): Pro
     ...reglaC13Verificados(c),
     ...reglaC14IdsDeReferencia(c),
     ...reglaC15Acceso(c),
+    ...reglaC16PlanDeSubtemas(c),
     ...reglasDeFormato(c),
   ];
 }

@@ -105,7 +105,8 @@ Los campos están definidos en [esquemas.ts](src/lib/contenido/esquemas.ts), seg
 - **Etapa:** `subtemasPlanificados` (número o `null`; obligatorio).
 - **Subtema:** `opcional` (`false` si se omite).
 - **Referencia:** `id` opcional; obligatorio si un subtema cita el mismo recurso más de una vez.
-- **Acceso (R1):** todo recurso declara `acceso` (`gratuito`, `pago`, `no-verificado`) y puede llevar `accesoNota`. Una referencia **obligatoria** a un recurso `pago` o `no-verificado` es error (regla C15); una opcional de pago es válida y sale marcada con «De pago». `costo` ya no se muestra y no puede contradecir a `acceso`.
+- **Acceso (R1):** todo recurso declara `acceso` (`gratuito`, `pago`, `no-verificado`) y puede llevar `accesoNota`. Una referencia **obligatoria** a un recurso `pago` o `no-verificado` es error (regla C15); una opcional de pago es válida y sale marcada con «De pago». El campo `costo` se eliminó (lo reemplaza `acceso`).
+- **Plan de subtemas (M6, ADR 010):** `subtemasPlan` en `unidad.md` (id, titulo, alcance, nivel, minutos, requiere) lista todos los subtemas, escritos o no; regla C16 lo cruza con lo escrito y con `subtemasPlanificados`.
 - **Recursos:** un subtema no puede citar uno `no-verificado` (error). Citar uno `parcial` avisa solo si la referencia no tiene la parte verificada (`parteVerificada: false` o `completo`).
 
 - **Ids:** minúsculas, sin tildes ni espacios. Carpeta o archivo se llama igual que el id. **No cambian una vez usados.**

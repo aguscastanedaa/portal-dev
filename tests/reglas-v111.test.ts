@@ -17,12 +17,30 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+/** El plan de subtemas de la unidad de prueba (los dos subtemas escritos), en YAML. */
+const PLAN_DEMO = [
+  'subtemasPlan:',
+  '  - id: e0-demo-uno',
+  '    titulo: Subtema de prueba uno',
+  '    alcance: "DATO DE PRUEBA: alcance del primer subtema."',
+  '    nivel: F',
+  '    minutos: 60',
+  '    requiere: []',
+  '  - id: e0-demo-dos',
+  '    titulo: Subtema de prueba dos',
+  '    alcance: "DATO DE PRUEBA: alcance del segundo subtema."',
+  '    nivel: F',
+  '    minutos: 60',
+  '    requiere: [e0-demo-uno]',
+  '',
+].join('\n');
+
 /** Unidad `parcial` mínima: con descripción, sin términos y con una pregunta por subtema. */
 function unidadParcial() {
   const d = datosValidos();
   d.set(
     RUTA.unidad,
-    '---\nid: e0-demo\netapa: e0\ntitulo: Unidad en construcción\norden: 1\ncontenido: parcial\nestadoRevision: borrador\n---\n\nDATO DE PRUEBA: descripción.\n',
+    '---\nid: e0-demo\netapa: e0\ntitulo: Unidad en construcción\norden: 1\ncontenido: parcial\nestadoRevision: borrador\n' + PLAN_DEMO + '---\n\nDATO DE PRUEBA: descripción.\n',
   );
   editarYaml(d, RUTA.cuestionario, (q) => (q.preguntas = [q.preguntas[0], q.preguntas[4]]));
   return d;
@@ -167,10 +185,17 @@ describe('C12: subtemas obligatorios y planificados', () => {
   test('más obligatorios escritos que planificados: error', () => {
     const r = validar(conPlanificados(1));
     esperarError(r, 'C12', /2 subtemas obligatorios escritos y "subtemasPlanificados" es 1/, 'e0');
-    soloErroresDe(r, 'C12');
+    // C16 también avisa: el plan de la unidad suma 2 y la etapa declara 1.
+    soloErroresDe(r, 'C12', 'C16');
   });
 
-  for (const valor of [2, 9, null]) {
+  test('subtemasPlanificados = 9 con un plan de 2: lo rechaza C16, no C12', () => {
+    const r = validar(conPlanificados(9));
+    esperarError(r, 'C16', /"subtemasPlanificados" es 9 y los planes de sus unidades suman 2/, 'e0');
+    soloErroresDe(r, 'C16');
+  });
+
+  for (const valor of [2, null]) {
     test(`subtemasPlanificados = ${valor} con 2 escritos: válido`, () => {
       sinProblemas(validar(conPlanificados(valor)));
     });
@@ -179,7 +204,8 @@ describe('C12: subtemas obligatorios y planificados', () => {
   test('los opcionales no cuentan', () => {
     const d = conPlanificados(1);
     editarMetadatos(d, RUTA.subtemaDos, (m) => (m.opcional = true));
-    sinProblemas(validar(d));
+    const r = validar(d);
+    assert.equal(r.errores.filter((p) => p.regla === 'C12').length, 0);
   });
 
   test('solo cuentan los subtemas de la propia etapa', () => {

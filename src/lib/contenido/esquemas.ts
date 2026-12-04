@@ -53,7 +53,28 @@ export const esquemaEtapa = z.strictObject({
   pruebaDeEtapa: z.union([z.literal(PRUEBA_PENDIENTE), texto]),
 });
 
-const camposBaseDeUnidad = { id: texto, etapa: texto, titulo: texto, orden };
+/**
+ * M6 (ADR 010): un subtema del plan de la unidad, escrito o no. El orden de la lista es el orden del índice.
+ * `requiere` son ids de otros subtemas del plan (o ya escritos). `minutos` es una estimación hasta que se escribe.
+ */
+export const esquemaSubtemaPlan = z.strictObject({
+  id: texto,
+  titulo: texto,
+  /** Una o dos frases: qué se aprende. */
+  alcance: texto,
+  nivel: z.enum(PROFUNDIDADES),
+  minutos: z.number().int().positive(),
+  requiere: listaDeIds,
+});
+
+const camposBaseDeUnidad = {
+  id: texto,
+  etapa: texto,
+  titulo: texto,
+  orden,
+  /** Opcional: sin plan, la unidad muestra «Subtemas por definir». */
+  subtemasPlan: z.array(esquemaSubtemaPlan).min(1).optional(),
+};
 
 /** C1: una unidad planificada solo exige id, etapa, título y orden. */
 export const esquemaUnidad = z.discriminatedUnion('contenido', [
@@ -188,6 +209,7 @@ export const esquemaCuestionario = esquemaCuestionarioBase.superRefine((cuestion
 
 export type Etapa = z.infer<typeof esquemaEtapa>;
 export type Unidad = z.infer<typeof esquemaUnidad>;
+export type SubtemaPlan = z.infer<typeof esquemaSubtemaPlan>;
 export type Referencia = z.infer<typeof esquemaReferencia>;
 export type Subtema = z.infer<typeof esquemaSubtema>;
 export type Recurso = z.infer<typeof esquemaRecurso>;
