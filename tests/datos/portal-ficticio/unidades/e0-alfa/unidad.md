@@ -27,6 +27,7 @@ subtemasPlan:
   - id: e0-alfa-pendiente-uno
     titulo: Subtema ficticio pendiente uno
     alcance: "DATO FICTICIO: alcance de un subtema todavía no escrito."
+    lectura: "DATO FICTICIO: lectura prevista de prueba, en línea aparte."
     nivel: C
     minutos: 60
     requiere: [e0-alfa-primero]

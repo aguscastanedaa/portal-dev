@@ -100,7 +100,7 @@ const tarjetas = await Promise.all(
         <p class="secundario-texto resumen-indice" data-resumen-indice={unidad.id}>
           {textoDeResumen(resumen)} · unos {textoDeDuracion(resumen.minutos)} en total
         </p>
-        <IndiceDeSubtemas entradas={indice} unidad={unidad.id} etiqueta={`Subtemas de ${unidad.titulo}`} />
+        <IndiceDeSubtemas entradas={indice} modo="unidad" unidad={unidad.id} etiqueta={`Subtemas de ${unidad.titulo}`} />
       </Fragment>
     ) : (
       <p>Subtemas por definir.</p>

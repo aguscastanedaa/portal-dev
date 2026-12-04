@@ -47,11 +47,12 @@ try {
       let r = await ev(`(() => { const li = [...document.querySelectorAll('li[data-indice-subtema]')];
         const res = document.querySelector('[data-resumen-indice="e0"]').textContent.replace(/\\s+/g, ' ').trim();
         return { n: li.length, escritos: li.filter((x) => x.dataset.escrito === 'si').length, res, listas: [...document.querySelectorAll('ol[data-indice-de]')].map((o) => o.querySelectorAll(':scope > li').length),
-          numeros: [...document.querySelectorAll('ol[data-indice-de]')].map((o) => [...o.querySelectorAll(':scope > li .numero')].map((x) => x.textContent.replace('Subtema', '').trim()).join(',')),
+          sinPorUnidad: !/en esta unidad/.test(document.querySelector('main').innerText), reqGit: document.querySelector('li[data-indice-subtema="e0-git-concepto-config"] .requisitos')?.innerText.replace(/s+/g, ' '), numeros: [...document.querySelectorAll('ol[data-indice-de]')].map((o) => [...o.querySelectorAll(':scope > li .numero')].map((x) => x.textContent.replace('Subtema', '').trim()).join(',')),
           desborde: document.documentElement.scrollWidth > innerWidth }; })()`);
       comprobar(`${etiqueta}: la etapa lista los ${totalDatos} subtemas del plan (según los datos)`, r.n === totalDatos, `${r.n} de ${totalDatos}`);
       comprobar(`${etiqueta}: el resumen de la etapa coincide con los datos`, r.res.startsWith(`${totalDatos} subtemas: ${escritosDatos} escritos, ${totalDatos - escritosDatos} por escribir`) && r.escritos === escritosDatos, r.res);
-      comprobar(`${etiqueta}: dos listas ordenadas (<ol>) con numeración 1..n sin saltos`, r.listas.length === 2 && r.numeros[0] === planTerminal.map((_, i) => i + 1).join(',') && r.numeros[1] === planGit.map((_, i) => i + 1).join(','), JSON.stringify(r.numeros));
+      comprobar(`${etiqueta}: dos listas ordenadas (<ol>) con numeración corrida de la etapa (1 a ${totalDatos}), sin números por unidad`, r.listas.length === 2 && r.numeros[0] === planTerminal.map((_, i) => i + 1).join(',') && r.numeros[1] === planGit.map((_, i) => planTerminal.length + i + 1).join(',') && r.sinPorUnidad, JSON.stringify(r.numeros));
+      comprobar(`${etiqueta}: el requisito de Git (subtema 6) dice el número de la etapa y nombra su unidad`, /^Requiere: 1\. .*\(otra unidad\)$/.test(r.reqGit ?? ''), r.reqGit);
       comprobar(`${etiqueta}: sin desborde horizontal (etapa)`, !r.desborde);
       await p.captura(`${capturas}/etapa-e0-${w}${js ? '' : '-sinjs'}.png`, true);
 
@@ -81,8 +82,8 @@ try {
         return { migas, pos: n.querySelector('.posicion').innerText.replace(/\\s+/g, ' '), prev: n.querySelector('[rel=prev]')?.getAttribute('href'), next: n.querySelector('[rel=next]')?.getAttribute('href'),
           lugar: document.querySelector('[data-lugar-en-la-unidad]')?.innerText.replace(/\\s+/g, ' '), alto: n.querySelector('[rel=next]').getBoundingClientRect().height,
           landmarks: [...document.querySelectorAll('nav')].map((x) => x.getAttribute('aria-label')), desborde: document.documentElement.scrollWidth > innerWidth }; })()`);
-      comprobar(`${etiqueta}: migas con la etapa`, /^Unidades › E0 .* › Terminal y Linux › /.test(r.migas), r.migas);
-      comprobar(`${etiqueta}: dice «Subtema 2 de ${planTerminal.length}» y enlaza anterior y siguiente`, /Subtema 2 de 5/.test(r.pos) && r.lugar === 'Subtema 2 de 5' && r.prev === '/unidades/e0-terminal/e0-terminal-shell-basico' && r.next === '/unidades/e0-terminal/e0-terminal-redireccion-pipes', `${r.pos} ${r.prev} ${r.next}`);
+      comprobar(`${etiqueta}: migas con la etapa y el número del subtema`, /^Unidades › E0 .* › Terminal y Linux › 2. /.test(r.migas), r.migas);
+      comprobar(`${etiqueta}: dice «Subtema 2 de la etapa · 2 de ${planTerminal.length} en esta unidad» y enlaza anterior y siguiente`, /Subtema 2 de la etapa · 2 de 5 en esta unidad/.test(r.pos) && r.lugar === 'Subtema 2 de la etapa · 2 de 5 en esta unidad' && r.prev === '/unidades/e0-terminal/e0-terminal-shell-basico' && r.next === '/unidades/e0-terminal/e0-terminal-redireccion-pipes', `${r.pos} ${r.prev} ${r.next}`);
       comprobar(`${etiqueta}: el botón «Siguiente» mide al menos 44 px de alto`, r.alto >= 44, `${r.alto}`);
       comprobar(`${etiqueta}: las navegaciones tienen nombres distintos`, new Set(r.landmarks).size === r.landmarks.length, r.landmarks.join(' | '));
       comprobar(`${etiqueta}: sin desborde horizontal (subtema)`, !r.desborde);
@@ -168,7 +169,7 @@ try {
     await ir(`${ficticia.url}/unidades/e0-alfa`, w, false);
     r = await ev(`(() => { const li = document.querySelector('li[data-indice-subtema="e0-alfa-pendiente-dos"]'); return { req: li.querySelector('.requisitos').innerText.replace(/\\s+/g, ' '), n: document.querySelectorAll('ol[data-indice-de] > li').length,
       opc: !!document.querySelector('li[data-indice-subtema="e0-alfa-segundo"] .marca-opcional'), desborde: document.documentElement.scrollWidth > innerWidth }; })()`);
-    comprobar(`${w} px (ficticia): el requisito de otra unidad dice su número, su título y «otra unidad»`, /Requiere: 2\. Beta dos \(otra unidad\)/.test(r.req), r.req);
+    comprobar(`${w} px (ficticia): el requisito de otra unidad dice su número, su título y «otra unidad»`, /Requiere: 7\. Beta dos \(otra unidad\)/.test(r.req), r.req);
     comprobar(`${w} px (ficticia): 5 subtemas, el opcional marcado y sin desborde`, r.n === 5 && r.opc && !r.desborde);
     await p.captura(`${capturas}/ficticia-alfa-${w}.png`, true);
   }

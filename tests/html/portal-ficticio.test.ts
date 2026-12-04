@@ -170,7 +170,7 @@ describe('página de subtema', () => {
 
   test('migas y pestañas con la actual marcada', async () => {
     const html = await pagina(ruta);
-    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › E0 Etapa ficticia cero › Unidad alfa \(parcial\) › Subtema ficticio completo/);
+    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › E0 Etapa ficticia cero › Unidad alfa \(parcial\) › 1. Subtema ficticio completo/);
     const pestanas = trozo(html, 'aria-label="Subtemas de la unidad"', '</nav>');
     assert.equal(veces(pestanas, /<a href=/g), 3);
     assert.equal(veces(pestanas, /aria-current="page"/g), 1);
@@ -725,10 +725,40 @@ describe('índice de subtemas (M6)', () => {
     assert.match(pendiente, /<span aria-hidden="true">○ <\/span>/);
   });
 
+  test('el subtema por escribir se marca provisorio y su lectura prevista va en una línea aparte', async () => {
+    const indice = trozo(await pagina('unidades/e0-alfa'), 'data-indice-de="e0-alfa"', '</ol>');
+    const pendiente = trozo(indice, 'data-indice-subtema="e0-alfa-pendiente-uno"', '</li>');
+    assert.match(pendiente, /<p class="provisorio">Título y alcance provisorios.<[/]p>/);
+    assert.match(pendiente, /<p class="lectura"><strong>Lectura prevista:<[/]strong> DATO FICTICIO: lectura prevista de prueba, en línea aparte.<[/]p>/);
+    assert.doesNotMatch(trozo(pendiente, 'class="alcance"', '</p>'), /Lectura/);
+    const escrito = trozo(indice, 'data-indice-subtema="e0-alfa-primero"', '</li>');
+    assert.doesNotMatch(escrito, /provisorios|Lectura prevista/);
+  });
+
   test('requisitos con número, y los de otra unidad lo dicen', async () => {
     const indice = trozo(await pagina('unidades/e0-alfa'), 'data-indice-de="e0-alfa"', '</ol>');
     assert.match(texto(trozo(indice, 'data-indice-subtema="e0-alfa-segundo"', '</li>')), /Requiere: 1\. Subtema ficticio completo/);
-    assert.match(texto(trozo(indice, 'data-indice-subtema="e0-alfa-pendiente-dos"', '</li>')), /Requiere: 2\. Beta dos \(otra unidad\)/);
+    assert.match(texto(trozo(indice, 'data-indice-subtema="e0-alfa-pendiente-dos"', '</li>')), /Requiere: 7. Beta dos \(otra unidad\)/);
+  });
+
+  test('la numeración de la etapa es corrida (1 a 9) y la unidad dice «n de N en esta unidad»', async () => {
+    const patron = /class="numero"><span class="solo-lectores">Subtema <\/span>(\d+)</g;
+    const etapa = await pagina('etapas/e0');
+    assert.deepEqual([...etapa.matchAll(patron)].map((m) => Number(m[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.doesNotMatch(etapa, /en esta unidad/);
+    const beta = await pagina('unidades/e0-beta');
+    assert.deepEqual([...trozo(beta, 'data-indice-de="e0-beta"', '</ol>').matchAll(patron)].map((m) => Number(m[1])), [6, 7, 8, 9]);
+    assert.match(texto(trozo(beta, 'data-indice-subtema="e0-beta-dos"', '</li>')), /2 de 4 en esta unidad/);
+    assert.match(texto(trozo(beta, 'data-indice-subtema="e0-beta-uno"', '</li>')), /Requiere: 1\. Subtema ficticio completo \(otra unidad\)/);
+  });
+
+  test('el subtema de la segunda unidad dice su número de etapa y el de su unidad; migas, pestañas y vecinos usan el de la etapa', async () => {
+    const html = await pagina('unidades/e0-beta/e0-beta-dos');
+    assert.match(texto(trozo(html, 'data-lugar-en-la-unidad', '</li>')), /Subtema 7 de la etapa · 2 de 4 en esta unidad/);
+    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /› 7\. Beta dos$/);
+    assert.match(texto(trozo(html, 'class="navegacion"', '</nav>')), /Anterior: 6\. Beta uno.*Siguiente: 8\. Beta extra/);
+    assert.match(texto(trozo(html, 'aria-label="Subtemas de la unidad"', '</nav>')), /6 Beta uno 7 Beta dos 8 Beta extra/);
+    assert.match(texto(trozo(html, '<div class="requiere">', '</div>')), /Requiere: 6\. Beta uno/);
   });
 
   test('la etapa muestra el índice de cada unidad y la suma de sus planes', async () => {
@@ -748,7 +778,7 @@ describe('índice de subtemas (M6)', () => {
 
   test('el subtema dice su lugar y enlaza al anterior y al siguiente; los por escribir no tienen enlace', async () => {
     const medio = trozo(await pagina('unidades/e0-alfa/e0-alfa-segundo'), 'class="navegacion"', '</nav>');
-    assert.match(texto(medio), /Subtema 2 de 5/);
+    assert.match(texto(medio), /Subtema 2 de la etapa · 2 de 5 en esta unidad/);
     assert.match(medio, /rel="prev" href="\/unidades\/e0-alfa\/e0-alfa-primero"/);
     assert.match(medio, /rel="next" href="\/unidades\/e0-alfa\/e0-alfa-visor"/);
     const ultimoEscrito = trozo(await pagina('unidades/e0-alfa/e0-alfa-visor'), 'class="navegacion"', '</nav>');

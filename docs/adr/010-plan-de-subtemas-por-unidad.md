@@ -41,3 +41,8 @@ Las cantidades («3 escritos de 9») **se calculan** de los datos; no se escribe
 
 - Una unidad `planificada` con plan se muestra solo en la página de su etapa; no tiene página propia hasta pasar a `parcial`.
 - `check:site` exige que cada subtema del plan figure en el índice de su etapa y de su unidad, y que cada escrito tenga su enlace.
+
+## Ajustes tras la revisión de M6
+
+- **Numeración.** Los subtemas se numeran **de corrido en toda la etapa** (en E0, del 1 al 9: Terminal 1 a 5, Git 6 a 9), igual que `docs/referencia/e0-subtemas.md`. El orden lo da `orden` de cada unidad y el de su plan. El índice de la etapa y los «Requiere» usan siempre ese número (si el requisito es de otra etapa, lo precede el código de la etapa). La página de la unidad y el subtema agregan «n de N en esta unidad» (por ejemplo, «Subtema 7 de la etapa · 2 de 4 en esta unidad»); las migas del subtema llevan el número de la etapa. El número nunca se guarda: se calcula.
+- **Textos provisorios.** Los subtemas por escribir llevan un título corto armado solo con palabras de la tabla de `e0-subtemas.md`, un `alcance` de una o dos frases tomado de esa tabla (sin repetir el título) y, aparte, `lectura` (campo opcional del plan, solo se muestra mientras el subtema no está escrito, como línea «Lectura prevista»). Se muestran marcados «Título y alcance provisorios.». No se agrega contenido que no esté en la tabla.

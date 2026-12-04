@@ -84,3 +84,44 @@ describe('resumen y textos', () => {
     assert.deepEqual([vecinos(lista, 'u1-b').numero, vecinos(lista, 'u1-b').total], [2, 3]);
   });
 });
+
+describe('numeración corrida de la etapa (ajuste 1)', () => {
+  const item = (id: string) => ({ id, titulo: id, alcance: 'x', nivel: 'F' as const, minutos: 60, requiere: [] as string[] });
+  const conEtapa = [
+    // A propósito en desorden: manda `orden`, no la posición en la lista.
+    { id: 'git', etapa: 'e0', orden: 2, subtemasPlan: [{ ...item('g1'), requiere: ['t3'] }, item('g2')] },
+    { id: 'term', etapa: 'e0', orden: 1, subtemasPlan: [item('t1'), item('t2'), item('t3')] },
+    { id: 'otra', etapa: 'e1', orden: 1, subtemasPlan: [{ ...item('o1'), requiere: ['g2'] }] },
+  ];
+  const indices = construirIndices(conEtapa, []);
+
+  test('cada unidad sigue donde terminó la anterior de su etapa; otra etapa vuelve a empezar en 1', () => {
+    assert.deepEqual(indices.get('term')!.map((e) => e.numeroEtapa), [1, 2, 3]);
+    assert.deepEqual(indices.get('git')!.map((e) => e.numeroEtapa), [4, 5]);
+    assert.deepEqual(indices.get('otra')!.map((e) => e.numeroEtapa), [1]);
+  });
+
+  test('el número dentro de la unidad y su total siguen siendo los de la unidad', () => {
+    const [g1, g2] = indices.get('git')!;
+    assert.deepEqual([g1!.numero, g1!.totalUnidad, g2!.numero], [1, 2, 2]);
+  });
+
+  test('«requiere» usa siempre el número de la etapa y avisa si es de otra etapa', () => {
+    const g1 = indices.get('git')![0]!;
+    assert.deepEqual([g1.requiere[0]!.numero, g1.requiere[0]!.deOtraUnidad, g1.requiere[0]!.deOtraEtapa], [3, true, false]);
+    const o1 = indices.get('otra')![0]!;
+    assert.deepEqual([o1.requiere[0]!.numero, o1.requiere[0]!.etapa, o1.requiere[0]!.deOtraEtapa], [5, 'e0', true]);
+  });
+
+  test('vecinos informa el número de la etapa', () => {
+    assert.equal(vecinos(indices.get('git')!, 'g2').numeroEtapa, 5);
+  });
+
+  test('la lectura prevista solo se muestra en los subtemas por escribir', () => {
+    const con = construirIndices(
+      [{ id: 'u', etapa: 'e', orden: 1, subtemasPlan: [{ ...item('u-a'), lectura: 'Pro Git, cap. 1.' }, { ...item('u-b'), lectura: 'Pro Git, cap. 2.' }] }],
+      [{ id: 'u-a', unidad: 'u', titulo: 'A', nivel: 'F', opcional: false, minutosEstimados: 60 }],
+    ).get('u')!;
+    assert.deepEqual(con.map((e) => e.lectura), [null, 'Pro Git, cap. 2.']);
+  });
+});

@@ -6,35 +6,36 @@ import type { EntradaDeIndice } from '../lib/sitio/plan.ts';
 interface Props {
   unidad: string;
   numero: number;
+  numeroEtapa: number;
   total: number;
   anterior: EntradaDeIndice | null;
   siguiente: EntradaDeIndice | null;
 }
 
-const { unidad, numero, total, anterior, siguiente } = Astro.props;
+const { unidad, numero, numeroEtapa, total, anterior, siguiente } = Astro.props;
 ---
 
 <nav class="navegacion" aria-label="Anterior y siguiente en la unidad">
   <p class="posicion">
-    Subtema {numero} de {total} · <a href={`${rutaDeUnidad(unidad)}#indice`}>Ver el índice de la unidad</a>
+    Subtema {numeroEtapa} de la etapa · {numero} de {total} en esta unidad · <a href={`${rutaDeUnidad(unidad)}#indice`}>Ver el índice de la unidad</a>
   </p>
   <ul>
     <li class="anterior">
       {anterior === null ? (
         <span class="inactivo">Es el primer subtema de la unidad.</span>
       ) : anterior.ruta ? (
-        <a rel="prev" href={anterior.ruta} data-anterior><span aria-hidden="true">‹ </span>Anterior: {anterior.numero}. {anterior.titulo}</a>
+        <a rel="prev" href={anterior.ruta} data-anterior><span aria-hidden="true">‹ </span>Anterior: {anterior.numeroEtapa}. {anterior.titulo}</a>
       ) : (
-        <span class="inactivo" data-anterior>Anterior: {anterior.numero}. {anterior.titulo} (por escribir)</span>
+        <span class="inactivo" data-anterior>Anterior: {anterior.numeroEtapa}. {anterior.titulo} (por escribir)</span>
       )}
     </li>
     <li class="siguiente">
       {siguiente === null ? (
         <span class="inactivo">Es el último subtema de la unidad.</span>
       ) : siguiente.ruta ? (
-        <a rel="next" href={siguiente.ruta} data-siguiente>Siguiente: {siguiente.numero}. {siguiente.titulo}<span aria-hidden="true"> ›</span></a>
+        <a rel="next" href={siguiente.ruta} data-siguiente>Siguiente: {siguiente.numeroEtapa}. {siguiente.titulo}<span aria-hidden="true"> ›</span></a>
       ) : (
-        <span class="inactivo" data-siguiente>Siguiente: {siguiente.numero}. {siguiente.titulo} (por escribir)</span>
+        <span class="inactivo" data-siguiente>Siguiente: {siguiente.numeroEtapa}. {siguiente.titulo} (por escribir)</span>
       )}
     </li>
   </ul>

@@ -9,6 +9,7 @@ export interface DatosDePlan {
   id: string;
   titulo: string;
   alcance: string;
+  lectura?: string | undefined;
   nivel: Profundidad;
   minutos: number;
   requiere: string[];
@@ -16,6 +17,9 @@ export interface DatosDePlan {
 
 export interface UnidadConPlan {
   id: string;
+  /** Etapa a la que pertenece; con el `orden`, define la numeración corrida de la etapa. */
+  etapa?: string;
+  orden?: number;
   subtemasPlan?: DatosDePlan[] | undefined;
 }
 
@@ -31,8 +35,11 @@ export interface SubtemaEscrito {
 export interface Requisito {
   id: string;
   titulo: string;
-  /** Número del subtema en el índice de su unidad. */
+  /** Número del subtema en toda su etapa (el que usa e0-subtemas.md). */
   numero: number;
+  /** Etapa del requisito, y `true` si no es la del subtema que lo requiere. */
+  etapa: string;
+  deOtraEtapa: boolean;
   /** `true` si pertenece a otra unidad. */
   deOtraUnidad: boolean;
   ruta: string | null;
@@ -42,10 +49,16 @@ export interface Requisito {
 export interface EntradaDeIndice {
   /** Posición en el índice de la unidad, desde 1. */
   numero: number;
+  /** Posición en toda la etapa, desde 1: la numeración corrida de todas sus unidades. */
+  numeroEtapa: number;
+  /** Cuántos subtemas tiene la unidad. */
+  totalUnidad: number;
   id: string;
   unidad: string;
   titulo: string;
   alcance: string;
+  /** Solo en los subtemas por escribir. */
+  lectura: string | null;
   nivel: Profundidad;
   minutos: number;
   escrito: boolean;
@@ -66,11 +79,20 @@ export interface ResumenDeIndice {
 /** Los índices de todas las unidades que tienen plan, por id de unidad. */
 export function construirIndices(unidades: UnidadConPlan[], subtemas: SubtemaEscrito[]): Map<string, EntradaDeIndice[]> {
   const escritos = new Map(subtemas.map((s) => [s.id, s]));
-  const lugares = new Map<string, { numero: number; titulo: string; unidad: string }>();
-  for (const unidad of unidades) {
-    unidad.subtemasPlan?.forEach((item, i) => {
-      lugares.set(item.id, { numero: i + 1, titulo: escritos.get(item.id)?.titulo ?? item.titulo, unidad: unidad.id });
-    });
+  const lugares = new Map<string, { numero: number; titulo: string; unidad: string; etapa: string }>();
+  /** Dónde empieza la numeración de cada unidad dentro de su etapa. */
+  const desde = new Map<string, number>();
+  const porEtapa = new Map<string, UnidadConPlan[]>();
+  for (const unidad of unidades) porEtapa.set(unidad.etapa ?? '', [...(porEtapa.get(unidad.etapa ?? '') ?? []), unidad]);
+  for (const [etapa, lista] of porEtapa) {
+    let corrido = 0;
+    for (const unidad of [...lista].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))) {
+      desde.set(unidad.id, corrido);
+      unidad.subtemasPlan?.forEach((item, i) => {
+        lugares.set(item.id, { numero: corrido + i + 1, titulo: escritos.get(item.id)?.titulo ?? item.titulo, unidad: unidad.id, etapa });
+      });
+      corrido += unidad.subtemasPlan?.length ?? 0;
+    }
   }
 
   const indices = new Map<string, EntradaDeIndice[]>();
@@ -82,10 +104,13 @@ export function construirIndices(unidades: UnidadConPlan[], subtemas: SubtemaEsc
         const escrito = escritos.get(item.id);
         return {
           numero: i + 1,
+          numeroEtapa: (desde.get(unidad.id) ?? 0) + i + 1,
+          totalUnidad: unidad.subtemasPlan!.length,
           id: item.id,
           unidad: unidad.id,
           titulo: escrito?.titulo ?? item.titulo,
           alcance: item.alcance,
+          lectura: escrito ? null : (item.lectura ?? null),
           nivel: escrito?.nivel ?? item.nivel,
           minutos: escrito?.minutosEstimados ?? item.minutos,
           escrito: escrito !== undefined,
@@ -99,6 +124,8 @@ export function construirIndices(unidades: UnidadConPlan[], subtemas: SubtemaEsc
                 id,
                 titulo: lugar.titulo,
                 numero: lugar.numero,
+                etapa: lugar.etapa,
+                deOtraEtapa: lugar.etapa !== (unidad.etapa ?? ''),
                 deOtraUnidad: lugar.unidad !== unidad.id,
                 ruta: escritos.has(id) ? rutaDeSubtema(lugar.unidad, id) : null,
                 unidad: lugar.unidad,
@@ -160,5 +187,6 @@ export function vecinos(entradas: EntradaDeIndice[], id: string) {
     siguiente: i >= 0 && i < entradas.length - 1 ? entradas[i + 1]! : null,
     numero: i + 1,
     total: entradas.length,
+    numeroEtapa: i >= 0 ? entradas[i]!.numeroEtapa : 0,
   };
 }

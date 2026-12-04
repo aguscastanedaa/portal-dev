@@ -62,6 +62,8 @@ export const esquemaSubtemaPlan = z.strictObject({
   titulo: texto,
   /** Una o dos frases: qué se aprende. */
   alcance: texto,
+  /** Lectura prevista (de la tabla de referencias), como línea aparte; opcional. */
+  lectura: texto.optional(),
   nivel: z.enum(PROFUNDIDADES),
   minutos: z.number().int().positive(),
   requiere: listaDeIds,

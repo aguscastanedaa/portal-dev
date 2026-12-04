@@ -3,7 +3,7 @@
  * M6: índice de los subtemas de una unidad, como el índice de un libro (lista ordenada).
  * Muestra los escritos (con enlace y su estado de estudio) y los por escribir (sin enlace, con alcance).
  */
-import { NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../lib/progreso/textos.ts';
+import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA } from '../lib/progreso/textos.ts';
 import { textoDeDuracion, type EntradaDeIndice } from '../lib/sitio/plan.ts';
 import EtiquetaProfundidad from './EtiquetaProfundidad.astro';
 
@@ -12,21 +12,26 @@ interface Props {
   unidad: string;
   /** Nivel del título de cada subtema (h3 dentro de una etapa, h2 en la unidad no se usa: es una lista). */
   etiqueta?: string;
+  /** `etapa`: solo la numeración de la etapa; `unidad`: además dice «n de N en esta unidad». */
+  modo?: 'etapa' | 'unidad';
 }
 
-const { entradas, unidad, etiqueta } = Astro.props;
+const { entradas, unidad, etiqueta, modo = 'etapa' } = Astro.props;
 ---
 
-<ol class="indice" data-indice-de={unidad} aria-label={etiqueta ?? 'Índice de subtemas'}>
+<ol class="indice" data-indice-de={unidad} start={entradas[0]?.numeroEtapa} aria-label={etiqueta ?? 'Índice de subtemas'}>
   {entradas.map((e) => (
     <li class={e.escrito ? 'escrito' : 'por-escribir'} data-indice-subtema={e.id} data-escrito={e.escrito ? 'si' : 'no'}>
-      <span class="numero"><span class="solo-lectores">Subtema </span>{e.numero}</span>
+      <span class="numero"><span class="solo-lectores">Subtema </span>{e.numeroEtapa}</span>
       <div class="cuerpo">
         <p class="linea">
           {e.ruta ? <a class="titulo" href={e.ruta}>{e.titulo}</a> : <span class="titulo">{e.titulo}</span>}
           {e.opcional && <span class="marca-opcional">Opcional</span>}
         </p>
+        {modo === 'unidad' && <p class="lugar">{e.numero} de {e.totalUnidad} en esta unidad</p>}
+        {!e.escrito && <p class="provisorio">Título y alcance provisorios.</p>}
         <p class="alcance">{e.alcance}</p>
+        {e.lectura && <p class="lectura"><strong>Lectura prevista:</strong> {e.lectura}</p>}
         <p class="datos">
           <span class={`estado ${e.escrito ? 'estado-escrito' : 'estado-pendiente'}`}>
             <span aria-hidden="true">{e.escrito ? '● ' : '○ '}</span>{e.escrito ? 'Escrito' : 'Por escribir'}
@@ -46,7 +51,7 @@ const { entradas, unidad, etiqueta } = Astro.props;
             {e.requiere.map((r, i) => (
               <Fragment>
                 {i > 0 ? ', ' : ' '}
-                {r.ruta ? <a href={r.ruta}>{r.numero}. {r.titulo}</a> : <span>{r.numero}. {r.titulo}</span>}
+                {r.ruta ? <a href={r.ruta}>{r.deOtraEtapa ? `${codigoDeEtapa(r.etapa)} · ` : ''}{r.numero}. {r.titulo}</a> : <span>{r.deOtraEtapa ? `${codigoDeEtapa(r.etapa)} · ` : ''}{r.numero}. {r.titulo}</span>}
                 {r.deOtraUnidad && <span class="secundario-texto"> (otra unidad)</span>}
               </Fragment>
             ))}
@@ -94,6 +99,23 @@ const { entradas, unidad, etiqueta } = Astro.props;
 
   .titulo {
     font-weight: 700;
+  }
+
+  .lugar,
+  .provisorio {
+    margin-top: 0.125rem;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+  }
+
+  .provisorio {
+    font-style: italic;
+  }
+
+  .lectura {
+    margin-top: 0.25rem;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
   }
 
   .alcance {

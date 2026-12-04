@@ -133,3 +133,13 @@ describe('C16: coherencia del plan', () => {
     assert.equal(r.errores.length, 0);
   });
 });
+
+describe('lectura prevista del plan', () => {
+  test('es opcional y no puede estar vacía', () => {
+    const d = datosValidos();
+    editarMetadatos(d, RUTA.unidad, (m) => (m.subtemasPlan[0].lectura = 'Pro Git, cap. 1.'));
+    sinProblemas(validar(d));
+    editarMetadatos(d, RUTA.unidad, (m) => (m.subtemasPlan[0].lectura = '  '));
+    esperarError(validar(d), 'esquema', /lectura/, 'e0-demo');
+  });
+});

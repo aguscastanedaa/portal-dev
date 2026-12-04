@@ -64,7 +64,7 @@ const requisitos = subtema.requiere.map((id) => {
   return {
     id,
     titulo: previo.titulo,
-    numero: indices.get(suUnidad.id)?.find((e) => e.id === id)?.numero,
+    numero: indices.get(suUnidad.id)?.find((e) => e.id === id)?.numeroEtapa,
     otraUnidad: suUnidad.id === unidad.id ? null : suUnidad.titulo,
     ruta: suUnidad.contenido === 'planificada' ? null : rutaDeSubtema(suUnidad.id, id),
   };
@@ -102,7 +102,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       { texto: 'Unidades', ruta: '/unidades' },
       { texto: `${codigoDeEtapa(etapa.id)} ${etapa.titulo}`, ruta: `/etapas/${etapa.id}` },
       { texto: unidad.titulo, ruta: rutaDeUnidad(unidad.id) },
-      { texto: subtema.titulo },
+      { texto: lugar.numero > 0 ? `${lugar.numeroEtapa}. ${subtema.titulo}` : subtema.titulo },
     ]}
   />
   <div class="portada">
@@ -117,7 +117,11 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
         <EtiquetaProfundidad nivel={subtema.nivel} />
         <span>Profundidad {NOMBRE_DE_PROFUNDIDAD[subtema.nivel]}</span>
       </li>
-      {lugar.numero > 0 && <li data-lugar-en-la-unidad>Subtema <strong>{lugar.numero}</strong> de {lugar.total}</li>}
+      {lugar.numero > 0 && (
+        <li data-lugar-en-la-unidad>
+          Subtema <strong>{lugar.numeroEtapa}</strong> de la etapa · {lugar.numero} de {lugar.total} en esta unidad
+        </li>
+      )}
       <li><strong>{subtema.minutosEstimados} min</strong> estimados</li>
       <li><strong>{diapositivas.length}</strong> {diapositivas.length === 1 ? 'diapositiva' : 'diapositivas'}</li>
     </ul>
@@ -146,7 +150,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
       {hermanos.map((s, indice) => (
         <li>
           <a href={rutaDeSubtema(unidad.id, s.id)} aria-current={s.id === subtema.id ? 'page' : undefined}>
-            <span class="numero">{indice + 1}</span> {s.titulo}
+            <span class="numero">{indiceDeLaUnidad.find((e) => e.id === s.id)?.numeroEtapa ?? indice + 1}</span> {s.titulo}
           </a>
         </li>
       ))}
@@ -214,7 +218,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
   </div>
 
   {lugar.numero > 0 && (
-    <NavegacionDeSubtemas unidad={unidad.id} numero={lugar.numero} total={lugar.total} anterior={lugar.anterior} siguiente={lugar.siguiente} />
+    <NavegacionDeSubtemas unidad={unidad.id} numero={lugar.numero} numeroEtapa={lugar.numeroEtapa} total={lugar.total} anterior={lugar.anterior} siguiente={lugar.siguiente} />
   )}
 </Base>
 
