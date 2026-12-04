@@ -2,15 +2,17 @@
 import { render, type CollectionEntry } from 'astro:content';
 import Avance from '../../components/Avance.astro';
 import EtiquetaProfundidad from '../../components/EtiquetaProfundidad.astro';
+import IndiceDeSubtemas from '../../components/IndiceDeSubtemas.astro';
 import Migas from '../../components/Migas.astro';
 import Base from '../../layouts/Base.astro';
 import { PRUEBA_PENDIENTE } from '../../lib/contenido/esquemas.ts';
 import { estadoDeEtapa } from '../../lib/progreso/derivar.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_ETAPA, rotuloDeUnidad } from '../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../lib/progreso/tipos.ts';
-import { leerContenido } from '../../lib/sitio/contenido.ts';
+import { leerContenido, leerIndices } from '../../lib/sitio/contenido.ts';
 import { rutaDeUnidad } from '../../lib/sitio/lectura.ts';
 import { markdownAHtml } from '../../lib/sitio/markdown.ts';
+import { resumirIndice, sumarResumenes, textoDeDuracion, textoDeResumen } from '../../lib/sitio/plan.ts';
 import { NOMBRE_DE_PROFUNDIDAD } from '../../lib/sitio/textos.ts';
 
 export async function getStaticPaths() {
@@ -32,6 +34,9 @@ const vacio = documentoVacio();
 const codigo = codigoDeEtapa(etapa.id);
 const nombreDe = (id: string) => etapas.find((e) => e.data.id === id)!.data.titulo;
 const propias = unidades.filter((u) => u.data.etapa === etapa.id);
+const indices = await leerIndices();
+const resumenDeEtapa = sumarResumenes(propias.map((u) => resumirIndice(indices.get(u.data.id))));
+const sinPlan = propias.filter((u) => !indices.has(u.data.id)).length;
 const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownAHtml(etapa.pruebaDeEtapa);
 ---
 
@@ -80,27 +85,49 @@ const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownA
       </section>
 
       <section class="tarjeta" aria-labelledby="unidades">
-        <h2 id="unidades">Unidades</h2>
+        <h2 id="unidades">Índice de la etapa</h2>
         {propias.length === 0 ? (
           <p>Todavía no hay unidades en esta etapa.</p>
         ) : (
-          <ul class="unidades">
-            {propias.map(({ data }) => {
-              const unidad = enCatalogo.unidades.find((u) => u.id === data.id)!;
-              return (
-                <li>
-                  {data.contenido === 'planificada' ? (
-                    <span class="nombre">{data.titulo}</span>
-                  ) : (
-                    <a class="nombre" href={rutaDeUnidad(data.id)}>{data.titulo}</a>
-                  )}
-                  <span class="secundario-texto" data-estado-unidad={data.id}>
-                    {rotuloDeUnidad(unidad, vacio)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <Fragment>
+            <p class="secundario-texto resumen-etapa" data-resumen-indice={etapa.id}>
+              {resumenDeEtapa.total === 0
+                ? 'Subtemas por definir.'
+                : `${textoDeResumen(resumenDeEtapa)} · unos ${textoDeDuracion(resumenDeEtapa.minutos)} en total`}
+              {resumenDeEtapa.total > 0 && sinPlan > 0 && ` (${sinPlan} ${sinPlan === 1 ? 'unidad todavía sin plan' : 'unidades todavía sin plan'})`}
+            </p>
+            <ol class="unidades">
+              {propias.map(({ data }, i) => {
+                const unidad = enCatalogo.unidades.find((u) => u.id === data.id)!;
+                const indice = indices.get(data.id);
+                return (
+                  <li data-unidad-del-indice={data.id}>
+                    <div class="cabecera-unidad">
+                      <h3>
+                        <span class="n-unidad">{i + 1}.</span>
+                        {data.contenido === 'planificada' ? (
+                          <span class="nombre">{data.titulo}</span>
+                        ) : (
+                          <a class="nombre" href={rutaDeUnidad(data.id)}>{data.titulo}</a>
+                        )}
+                      </h3>
+                      <span class="secundario-texto" data-estado-unidad={data.id}>
+                        {rotuloDeUnidad(unidad, vacio)}
+                      </span>
+                    </div>
+                    {indice ? (
+                      <Fragment>
+                        <p class="secundario-texto resumen-unidad">{textoDeResumen(resumirIndice(indice))}</p>
+                        <IndiceDeSubtemas entradas={indice} unidad={data.id} etiqueta={`Subtemas de ${data.titulo}`} />
+                      </Fragment>
+                    ) : (
+                      <p class="secundario-texto resumen-unidad">Subtemas por definir.</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </Fragment>
         )}
       </section>
 
@@ -201,26 +228,40 @@ const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownA
   }
 
   .unidades li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    min-height: var(--alto-control);
+    padding: 0.75rem 0 0.25rem;
   }
 
   .unidades li + li {
     border-top: 1px solid var(--borde);
   }
 
-  .unidades .nombre {
-    font-weight: 600;
+  .cabecera-unidad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .cabecera-unidad h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  .n-unidad {
+    margin-right: 0.375rem;
+    color: var(--texto-secundario);
   }
 
   .unidades a.nombre {
     display: inline-flex;
     align-items: center;
     min-height: var(--alto-control);
+    font-weight: 700;
+  }
+
+  .tarjeta .resumen-unidad {
+    margin: 0 0 0.25rem;
   }
 
   .destacado {

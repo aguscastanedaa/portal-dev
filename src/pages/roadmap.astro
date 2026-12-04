@@ -5,12 +5,17 @@ import Base from '../layouts/Base.astro';
 import { estadoDeEtapa } from '../lib/progreso/derivar.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_ETAPA } from '../lib/progreso/textos.ts';
 import { documentoVacio } from '../lib/progreso/tipos.ts';
-import { leerContenido } from '../lib/sitio/contenido.ts';
+import { leerContenido, leerIndices } from '../lib/sitio/contenido.ts';
+import { resumirIndice, sumarResumenes, textoDeResumen } from '../lib/sitio/plan.ts';
 import { CAPAS_TRANSVERSALES, NOMBRE_DE_PROFUNDIDAD } from '../lib/sitio/textos.ts';
 
-const { etapas, catalogo } = await leerContenido();
+const { etapas, unidades, catalogo } = await leerContenido();
+const indices = await leerIndices();
 const filas = etapas.map(({ data }) => ({
   ...data,
+  resumen: textoDeResumen(
+    sumarResumenes(unidades.filter((u) => u.data.etapa === data.id).map((u) => resumirIndice(indices.get(u.data.id)))),
+  ),
   enCatalogo: catalogo.find((e) => e.id === data.id)!,
 }));
 ---
@@ -40,7 +45,10 @@ const filas = etapas.map(({ data }) => ({
             <td class="nombre">
               <a href={`/etapas/${etapa.id}`}>{etapa.titulo}</a>
             </td>
-            <td class="secundario-texto">{etapa.contenidoBreve}</td>
+            <td class="secundario-texto">
+              {etapa.contenidoBreve}
+              <span class="resumen-subtemas" data-resumen-indice={etapa.id}>{etapa.resumen}</span>
+            </td>
             <td><EtiquetaProfundidad nivel={etapa.profundidad} /></td>
             <td class="secundario-texto requisitos">
               {etapa.requiere.length > 0 ? (
@@ -69,6 +77,14 @@ const filas = etapas.map(({ data }) => ({
 </Base>
 
 <style>
+  .resumen-subtemas {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--texto);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
   .desplazable {
     overflow-x: auto;
     /* Lugar para el contorno de foco. */

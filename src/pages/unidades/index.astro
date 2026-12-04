@@ -3,16 +3,19 @@ import EtiquetaProfundidad from '../../components/EtiquetaProfundidad.astro';
 import Base from '../../layouts/Base.astro';
 import { codigoDeEtapa, rotuloDeUnidad } from '../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../lib/progreso/tipos.ts';
-import { leerContenido } from '../../lib/sitio/contenido.ts';
+import { leerContenido, leerIndices } from '../../lib/sitio/contenido.ts';
+import { resumirIndice, textoDeResumen } from '../../lib/sitio/plan.ts';
 import { rutaDeUnidad } from '../../lib/sitio/lectura.ts';
 
 const { etapas, recorrido, catalogo } = await leerContenido();
+const indices = await leerIndices();
 const filas = recorrido.map(({ data }) => {
   const enCatalogo = catalogo.flatMap((e) => e.unidades).find((u) => u.id === data.id)!;
   return {
     ...data,
     // La profundidad de una unidad es la de su etapa.
     profundidad: etapas.find((e) => e.data.id === data.etapa)!.data.profundidad,
+    resumen: textoDeResumen(resumirIndice(indices.get(data.id))),
     rotulo: rotuloDeUnidad(enCatalogo, documentoVacio()),
     ruta: data.contenido === 'planificada' ? null : rutaDeUnidad(data.id),
   };
@@ -30,7 +33,10 @@ const filas = recorrido.map(({ data }) => {
         <li data-unidad={unidad.id}>
           <Fila class="fila" href={unidad.ruta ?? undefined}>
             <span class="etapa"><span class="solo-lectores">Etapa </span>{codigoDeEtapa(unidad.etapa)}</span>
-            <span class="nombre">{unidad.titulo}</span>
+            <span class="nombre">
+              {unidad.titulo}
+              <span class="resumen" data-resumen-indice={unidad.id}>{unidad.resumen}</span>
+            </span>
             <span><span class="solo-lectores">Profundidad </span><EtiquetaProfundidad nivel={unidad.profundidad} /></span>
             <span class="estado">
               <span class="solo-lectores">Estado: </span>
@@ -91,6 +97,14 @@ const filas = recorrido.map(({ data }) => {
 
   .nombre {
     font-weight: 600;
+  }
+
+  .resumen {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+    font-weight: 400;
   }
 
   .estado {
