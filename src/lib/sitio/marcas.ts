@@ -4,6 +4,7 @@
  * o del recurso nunca se interpreta como formato. Funciones puras.
  */
 import { reemplazarMarcas, type TipoDeMarca } from '../contenido/presentacion.ts';
+import { insigniaDeAcceso } from './acceso.ts';
 import { enlaceAFuente } from './fuentes.ts';
 import type { Cita } from './lectura.ts';
 
@@ -87,7 +88,9 @@ export function colocarMarcas(html: string, marcas: Marca[], resolutor: Resoluto
     const { cita } = resuelta;
     if (enlaces > 0) return escaparHtml(cita.texto);
     const detalle = `<a class="referencia" href="/bibliografia?recurso=${encodeURIComponent(cita.recurso)}">${escaparHtml(cita.texto)}</a>`;
-    return cita.fuente ? `${detalle} ${enlaceAFuente(cita.fuente)}` : detalle;
+    if (!cita.fuente) return detalle;
+    const insignia = cita.fuente.acceso ? ` ${insigniaDeAcceso(cita.fuente.acceso)}` : '';
+    return `${detalle}${insignia} ${enlaceAFuente(cita.fuente)}`;
   };
 
   const enAtributo = (marca: Marca): string => {

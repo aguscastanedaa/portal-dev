@@ -2,6 +2,8 @@
  * Filtros y ficha elegida. Sin este script se ven todos los recursos y todas
  * las fichas, y cada recurso de la lista salta a la suya.
  */
+import { esVisible, textoDeConteo } from '../lib/sitio/bibliografia.ts';
+
 const raiz = document.querySelector<HTMLElement>('[data-biblioteca]')!;
 const todos = <T extends HTMLElement = HTMLElement>(selector: string) => [...raiz.querySelectorAll<T>(selector)];
 const uno = <T extends HTMLElement = HTMLElement>(selector: string) => raiz.querySelector<T>(selector)!;
@@ -41,15 +43,24 @@ function cerrar() {
   enlaces.find((e) => e.dataset.abrir === id)?.focus();
 }
 
-function filtrar(filtro: string) {
-  for (const boton of botonesDeFiltro) boton.setAttribute('aria-pressed', String(boton.dataset.filtro === filtro));
+const botonGratuitos = uno<HTMLButtonElement>('button[data-solo-gratuitos]');
+let filtroDeTipo = 'todos';
+let soloGratuitos = false;
+
+/** Aplica juntos el filtro de tipo y "Solo gratuitos". */
+function filtrar() {
+  for (const boton of botonesDeFiltro) boton.setAttribute('aria-pressed', String(boton.dataset.filtro === filtroDeTipo));
+  botonGratuitos.setAttribute('aria-pressed', String(soloGratuitos));
   let visibles = 0;
   for (const elemento of todos('li[data-filtro-de-tipo]')) {
-    elemento.hidden = filtro !== 'todos' && elemento.dataset.filtroDeTipo !== filtro;
+    elemento.hidden = !esVisible(
+      { filtro: filtroDeTipo, soloGratuitos },
+      { filtro: elemento.dataset.filtroDeTipo!, acceso: elemento.dataset.accesoDe! },
+    );
     if (!elemento.hidden) visibles += 1;
   }
   uno('[data-sin-resultados]').hidden = visibles > 0;
-  uno('[data-conteo]').textContent = visibles === 1 ? '1 recurso' : `${visibles} recursos`;
+  uno('[data-conteo]').textContent = textoDeConteo(visibles, soloGratuitos);
 
   // Si el recurso abierto quedó fuera del filtro, se cierra su ficha.
   const abierto = enlaces.find((e) => e.dataset.abrir === idDeLaDireccion());
@@ -71,7 +82,16 @@ for (const enlace of enlaces) {
   });
 }
 
-for (const boton of botonesDeFiltro) boton.addEventListener('click', () => filtrar(boton.dataset.filtro!));
+for (const boton of botonesDeFiltro) {
+  boton.addEventListener('click', () => {
+    filtroDeTipo = boton.dataset.filtro!;
+    filtrar();
+  });
+}
+botonGratuitos.addEventListener('click', () => {
+  soloGratuitos = !soloGratuitos;
+  filtrar();
+});
 for (const boton of todos('[data-cerrar]')) {
   boton.hidden = false;
   boton.addEventListener('click', cerrar);

@@ -3,10 +3,10 @@ import type { Recurso } from '../lib/contenido/esquemas.ts';
 import { codigoDeEtapa, fechaLegible } from '../lib/progreso/textos.ts';
 import {
   dividirEnlaces,
-  NOMBRE_DE_COSTO,
   NOMBRE_DE_VERIFICACION,
   type Uso,
 } from '../lib/sitio/bibliografia.ts';
+import { insigniaDeAcceso } from '../lib/sitio/acceso.ts';
 import { enlaceExterno } from '../lib/sitio/fuentes.ts';
 
 interface Props {
@@ -32,8 +32,11 @@ const listas = [
     <dd class="direccion">{r.url}</dd>
     <dt>Idioma del sitio</dt>
     <dd>{r.idioma === 'en' ? 'Inglés' : r.idioma === 'es' ? 'Español' : 'Sin datos'}</dd>
-    <dt>Costo</dt>
-    <dd>{NOMBRE_DE_COSTO[r.costo]}</dd>
+    <dt>Acceso</dt>
+    <dd>
+      <span set:html={insigniaDeAcceso(r.acceso)} />
+      {r.accesoNota && <span class="nota-acceso"> {r.accesoNota}</span>}
+    </dd>
     <dt>Licencia</dt>
     <dd>{r.licencia ?? 'Sin datos'}</dd>
     <dt>Nivel</dt>

@@ -32,6 +32,9 @@ const TEXTO: [string, string, string][] = [
   ['Rótulo del cuadro de error', 'advertencia', 'etiqueta-f-fondo'],
   ['Enlace dentro del cuadro de error', 'acento', 'etiqueta-f-fondo'],
   ['Enlace dentro del cuadro de ejemplo', 'acento', 'etiqueta-c-fondo'],
+  ['Insignia «De pago»', 'etiqueta-f-texto', 'etiqueta-f-fondo'],
+  ['Insignia «Gratis»', 'acento', 'acento-suave'],
+  ['Insignia «Acceso sin verificar»', 'advertencia', 'fondo-tarjeta'],
 ];
 
 /** WCAG 1.4.11 pide 3 : 1 a lo que hace falta ver para identificar un control o un gráfico. */

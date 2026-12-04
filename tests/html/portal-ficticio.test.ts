@@ -122,12 +122,15 @@ describe('detalle de unidad', () => {
 
   test('todas las referencias, obligatorias primero, con su parte exacta', async () => {
     const referencias = texto(trozo(tarjeta(await pagina('unidades/e0-alfa'), 'e0-alfa-primero'), '<ul class="referencias"', '</ul>'));
-    const sinFuentes = referencias.replace(/ Abrir la fuente[^.]*. Se abre en una pestaña nueva./g, '');
+    const sinFuentes = referencias
+      .replace(/ Abrir la fuente[^.]*. Se abre en una pestaña nueva./g, '')
+      .replace(/ Acceso: Gratis/g, '');
     assert.equal(
       sinFuentes.replace(/^<ul class="referencias" ?>? ?/, ''),
       'Obligatoria Curso ficticio · Clase ficticia 3 Obligatoria Libro ficticio · Recurso completo Opcional Libro ficticio · Capítulo ficticio 1',
     );
     assert.equal((referencias.match(/Abrir la fuente/g) ?? []).length, 3, 'una fuente por referencia');
+    assert.equal((referencias.match(/Acceso: Gratis/g) ?? []).length, 3, 'una insignia de acceso por referencia');
   });
 
   test('solo la primera consigna, con su tipo, y "Ver todas"', async () => {
@@ -282,7 +285,7 @@ describe('página de subtema', () => {
     const bibliografia = texto(trozo(await pagina(ruta), 'aria-labelledby="bibliografia"', '</section>'));
     const orden = ['Curso ficticio', 'Recurso completo', 'Capítulo ficticio 1'].map((s) => bibliografia.indexOf(s));
     assert.deepEqual(orden, [...orden].sort((a, b) => a - b));
-    assert.match(bibliografia, /Obligatoria Curso ficticio Clase ficticia 3 .*Por qué leerla acá: .* Verificación del recurso: Parcial\. Parte verificada\./);
+    assert.match(bibliografia, /Obligatoria Acceso: Gratis Curso ficticio Clase ficticia 3 .*Por qué leerla acá: .* Verificación del recurso: Parcial\. Parte verificada\./);
     assert.match(bibliografia, /Verificación del recurso: Verificado\. Parte sin verificar\./);
   });
 
@@ -545,7 +548,7 @@ describe('enlaces a las fuentes originales (M5.1)', () => {
   test('cada fila de Bibliografía tiene su enlace al sitio original, aparte del que abre la ficha', async () => {
     const html = await pagina('bibliografia');
     const filas = [...html.matchAll(/<li data-filtro-de-tipo[\s\S]*?<\/li>/g)].map((m) => m[0]);
-    assert.equal(filas.length, 3);
+    assert.equal(filas.length, 4);
     for (const fila of filas) {
       assert.equal((fila.match(/<a /g) ?? []).length, 2, 'un enlace a la ficha y uno a la fuente, sin anidar');
       assert.match(fila, /target="_blank" rel="noopener noreferrer"/);
@@ -574,7 +577,7 @@ describe('enlaces a las fuentes originales (M5.1)', () => {
 
   test('{{ref:id}} mantiene el enlace al detalle y agrega "Abrir la fuente" al lado', async () => {
     const html = await pagina('unidades/e0-alfa/e0-alfa-primero');
-    assert.match(html, /<a class="referencia" href="\/bibliografia\?recurso=[^"]+">[^<]*<\/a> <a class="fuente" href="https:\/\/example\.com\//);
+    assert.match(html, /<a class="referencia" href="\/bibliografia\?recurso=[^"]+">[^<]*<\/a> <span class="insignia-acceso acceso-gratuito"[\s\S]*?Gratis<\/span> <a class="fuente" href="https:\/\/example\.com\//);
   });
 
   test('en el glosario, las fuentes de un término tienen enlace a la ficha y al sitio original', async () => {
@@ -644,5 +647,55 @@ describe('cuadros destacados en el visor (M5.2)', () => {
     assert.match(html, /<div class="cuadro cuadro-error">[\s\S]*?<a href="\/bibliografia">bibliografía<\/a>/);
     assert.match(html, /<div class="cuadro cuadro-ojo">[\s\S]*?<a class="referencia"/);
     assert.match(html, /<div class="cuadro cuadro-ejemplo">[\s\S]*?<figure class="bloque bloque-comando">/);
+  });
+});
+
+describe('acceso gratuito o de pago (ADR 009)', () => {
+  test('cada fila de /bibliografia tiene su insignia, con ícono oculto y texto, sin JavaScript', async () => {
+    const html = await pagina('bibliografia');
+    const filas = [...html.matchAll(/<li data-filtro-de-tipo[\s\S]*?<\/li>/g)].map((m) => m[0]);
+    assert.equal(filas.length, 4);
+    const esperado = ['gratuito', 'gratuito', 'no-verificado', 'pago'];
+    // El orden de las filas es el del archivo: libro, curso, sin-usar y curso de pago.
+    assert.deepEqual(filas.map((f) => /data-acceso-de="([^"]+)"/.exec(f)![1]), esperado);
+    for (const fila of filas) {
+      assert.equal(veces(fila, /class="insignia-acceso /g), 1);
+      assert.match(fila, /<svg class="icono-acceso" aria-hidden="true"/);
+    }
+    assert.match(texto(filas[3]!), /Acceso: De pago/);
+    assert.match(texto(filas[0]!), /Acceso: Gratis/);
+    assert.match(texto(filas[2]!), /Acceso: Acceso sin verificar/);
+  });
+
+  test('"Solo gratuitos" está en el grupo de filtros (oculto hasta que corra el script) y la lista queda completa', async () => {
+    const html = await pagina('bibliografia');
+    const filtros = trozo(html, 'data-filtros', '</div>');
+    assert.match(filtros, /^data-filtros hidden/);
+    assert.match(filtros, /<button type="button" class="secundario separado" data-solo-gratuitos aria-pressed="false">\s*Solo gratuitos\s*<\/button>/);
+    const lista = trozo(html, '<ul class="lista">', '</ul>');
+    assert.equal(veces(lista, /<li data-filtro-de-tipo/g), 4);
+    assert.doesNotMatch(lista, /<li [^>]*hidden/);
+  });
+
+  test('la ficha muestra el acceso y su nota', async () => {
+    const html = await pagina('bibliografia');
+    const ficha = trozo(html, 'id="ficha-curso-de-pago-ficticio"', '</article>');
+    assert.match(texto(ficha), /Acceso Acceso: De pago Dato ficticio: curso de pago inventado para ver la insignia\./);
+    assert.doesNotMatch(texto(ficha), /Costo/);
+    assert.match(texto(trozo(html, 'id="ficha-libro-ficticio"', '</article>')), /Acceso Acceso: Gratis/);
+  });
+
+  test('el subtema marca la lectura de pago en su bibliografía', async () => {
+    const html = await pagina('unidades/e0-alfa/e0-alfa-segundo');
+    const biblio = trozo(html, 'aria-labelledby="bibliografia"', '</section>');
+    assert.match(texto(biblio), /Opcional Acceso: De pago Curso de pago ficticio/);
+    assert.match(texto(biblio), /Obligatoria Acceso: Gratis Libro ficticio/);
+  });
+
+  test('el detalle de unidad y las fuentes del glosario también la muestran', async () => {
+    const unidad = texto(trozo(await pagina('unidades/e0-alfa'), 'data-subtema="e0-alfa-segundo"', 'data-subtema="e0-alfa-visor"'));
+    assert.match(unidad, /Curso de pago ficticio · Recurso completo Acceso: De pago/);
+    const glosario = trozo(await pagina('glosario'), 'id="ficticio-con-alias-y-fuente"', '</li>\n');
+    assert.match(glosario, /class="insignia-acceso acceso-gratuito"/);
   });
 });

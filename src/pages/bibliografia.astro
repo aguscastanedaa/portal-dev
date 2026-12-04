@@ -11,6 +11,7 @@ import {
   NOMBRE_DE_VERIFICACION,
   usosDeRecursos,
 } from '../lib/sitio/bibliografia.ts';
+import { insigniaDeAcceso } from '../lib/sitio/acceso.ts';
 import { enlaceAFuente } from '../lib/sitio/fuentes.ts';
 import { leerContenido } from '../lib/sitio/contenido.ts';
 
@@ -39,16 +40,20 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
             {nombre}
           </button>
         ))}
+        <button type="button" class="secundario separado" data-solo-gratuitos aria-pressed="false">
+          Solo gratuitos
+        </button>
       </div>
       <p class="solo-lectores" role="status" data-conteo></p>
 
       <ul class="lista">
         {recursos.map((r) => (
-          <li data-filtro-de-tipo={FILTRO_DE_TIPO[r.tipo]}>
+          <li data-filtro-de-tipo={FILTRO_DE_TIPO[r.tipo]} data-acceso-de={r.acceso}>
             <a class="fila" href={`/bibliografia?recurso=${r.id}#ficha-${r.id}`} data-abrir={r.id}>
               <span class="titulo">{r.titulo}</span>
               <span class="secundario-texto">{autorDe(r.autor)}</span>
               <span class="secundario-texto">{NOMBRE_DE_TIPO[r.tipo]}</span>
+              <span set:html={insigniaDeAcceso(r.acceso)} />
               <span class={`verificacion ${r.estadoVerificacion}`}>
                 <span class="solo-lectores">Verificación: </span>
                 {NOMBRE_DE_VERIFICACION[r.estadoVerificacion]}
@@ -58,7 +63,7 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
           </li>
         ))}
       </ul>
-      <p class="tarjeta" data-sin-resultados hidden>No hay recursos de este tipo todavía.</p>
+      <p class="tarjeta" data-sin-resultados hidden>No hay recursos que cumplan los filtros elegidos.</p>
     </div>
 
     <div class="fichas">
@@ -115,6 +120,11 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
     content: '✓ ' / '';
   }
 
+  /* "Solo gratuitos" no es un tipo: queda separado de los de tipo. */
+  .filtros .separado {
+    margin-left: 0.5rem;
+  }
+
   .lista {
     margin: 0;
     padding: 0;
@@ -138,7 +148,7 @@ const autorDe = (autor: string) => (autor === 'no-verificado' ? 'Autor no verifi
   .lista a.fila {
     display: grid;
     flex: 1 1 24rem;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 6.75rem 6.5rem;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 6.25rem 9.5rem 6.25rem;
     align-items: center;
     gap: 0.75rem;
     min-height: 3rem;

@@ -5,6 +5,7 @@
   tipo: libro
   url: https://example.com/libro
   costo: gratis
+  acceso: gratuito
   nivel: no-verificado
   etapas: [e0]
   estadoVerificacion: verificado

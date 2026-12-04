@@ -21,6 +21,7 @@ import {
   subtemaEsBorrador,
   textoDeParte,
 } from '../../../lib/sitio/lectura.ts';
+import { insigniaDeAcceso } from '../../../lib/sitio/acceso.ts';
 import { enlaceAFuente } from '../../../lib/sitio/fuentes.ts';
 import { fragmentoConMarcas, prepararDiapositivas } from '../../../lib/sitio/markdown.ts';
 
@@ -184,7 +185,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
         <ul class="referencias">
           {referencias.map((r) => (
             <li class="tarjeta">
-              <p class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'}</p>
+              <p class="obligatoriedad">{r.obligatoria ? 'Obligatoria' : 'Opcional'} <span set:html={insigniaDeAcceso(r.datos.acceso)} /></p>
               <p class="recurso"><a href={`/bibliografia?recurso=${r.recurso}`}>{r.datos.titulo}</a></p>
               <p>{textoDeParte(r)}</p>
               <p class="abrir-fuente" set:html={enlaceAFuente({ url: r.datos.url, titulo: r.datos.titulo, idioma: r.datos.idioma })} />

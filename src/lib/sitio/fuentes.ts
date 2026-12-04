@@ -19,6 +19,8 @@ export interface Fuente {
   url: string;
   titulo: string;
   idioma?: 'es' | 'en' | undefined;
+  /** Si se conoce, las referencias `{{ref}}` muestran su insignia (ADR 009). */
+  acceso?: 'gratuito' | 'pago' | 'no-verificado' | undefined;
 }
 
 export interface OpcionesDeEnlace {

@@ -627,6 +627,50 @@ export function reglaC13Verificados(c: Contenido): Problema[] {
   return p;
 }
 
+/* ---------- C15: acceso de los recursos (ADR 009) ---------- */
+
+/**
+ * Una referencia obligatoria no puede ser a un recurso de pago ni de acceso sin verificar.
+ * Una opcional a un recurso de pago es válida (la pantalla la marca). Además, `costo` (dato
+ * del documento de origen) no puede contradecir lo comprobado en `acceso`.
+ */
+export function reglaC15Acceso(c: Contenido): Problema[] {
+  const p: Problema[] = [];
+  const accesos = new Map(c.recursos.map((r) => [r.datos.id, r.datos.acceso]));
+  for (const { archivo, datos } of c.recursos) {
+    const contradice =
+      (datos.costo === 'gratis' && datos.acceso === 'pago') || (datos.costo === 'pago' && datos.acceso === 'gratuito');
+    if (contradice) {
+      p.push(
+        problema(
+          ERROR,
+          'C15',
+          archivo,
+          datos.id,
+          `"costo" dice "${datos.costo}" y "acceso" dice "${datos.acceso}": se contradicen. Corregí el que no coincida con lo que se ve en la fuente.`,
+        ),
+      );
+    }
+  }
+  for (const { archivo, datos } of c.subtemas) {
+    datos.referencias.forEach((referencia, indice) => {
+      const acceso = accesos.get(referencia.recurso);
+      if (!referencia.obligatoria || acceso === undefined || acceso === 'gratuito') return;
+      const motivo = acceso === 'pago' ? 'es de pago' : 'tiene el acceso sin verificar';
+      p.push(
+        problema(
+          ERROR,
+          'C15',
+          archivo,
+          datos.id,
+          `Referencia ${indice + 1} (${referencia.recurso}): es obligatoria y el recurso ${motivo}. Una lectura obligatoria tiene que ser gratuita: pasala a opcional o elegí otra fuente.`,
+        ),
+      );
+    });
+  }
+  return p;
+}
+
 /* ---------- C14: ids de las referencias ---------- */
 
 export function reglaC14IdsDeReferencia(c: Contenido): Problema[] {
@@ -721,6 +765,7 @@ export function aplicarReglas(c: Contenido, opciones: OpcionesDeValidacion): Pro
     ...reglaC12Planificados(c),
     ...reglaC13Verificados(c),
     ...reglaC14IdsDeReferencia(c),
+    ...reglaC15Acceso(c),
     ...reglasDeFormato(c),
   ];
 }

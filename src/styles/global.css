@@ -812,6 +812,46 @@ a.boton-fuente .fuente-texto {
   min-height: var(--alto-control);
 }
 
+/* ---------- Insignias de acceso (ADR 009) ---------- */
+
+/*
+ * "De pago", "Gratis" y "Acceso sin verificar". Colores de pares que ya existen en la paleta
+ * (y están en check:contrast); el ícono y el texto dicen lo mismo que el color.
+ */
+.insignia-acceso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.insignia-acceso .icono-acceso {
+  flex: none;
+}
+
+.insignia-acceso.acceso-pago {
+  background: var(--etiqueta-f-fondo);
+  color: var(--etiqueta-f-texto);
+}
+
+.insignia-acceso.acceso-gratuito {
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+
+.insignia-acceso.acceso-no-verificado {
+  background: var(--fondo-tarjeta);
+  color: var(--advertencia);
+  border-style: dashed;
+}
+
 /* ---------- Cuadros destacados (especificación v1.1.4, ADR 008) ---------- */
 
 /*

@@ -17,6 +17,11 @@ referencias:
     parteVerificada: true
     obligatoria: true
     motivo: "Dato ficticio: es la base de este subtema."
+  - recurso: curso-de-pago-ficticio
+    parteTipo: completo
+    parteVerificada: true
+    obligatoria: false
+    motivo: "Dato ficticio: lectura opcional de pago, para ver la insignia."
 consignas:
   - tipo: explicar
     enunciado: "Dato ficticio: explicá con tus palabras la idea principal."

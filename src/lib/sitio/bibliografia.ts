@@ -37,7 +37,24 @@ export const NOMBRE_DE_VERIFICACION: Record<Recurso['estadoVerificacion'], strin
   'no-verificado': 'No verificado',
 };
 
-export const NOMBRE_DE_COSTO: Record<Recurso['costo'], string> = { gratis: 'Gratis', pago: 'Pago', mixto: 'Mixto' };
+/**
+ * ¿Se ve el recurso con el filtro de tipo y el de "Solo gratuitos" elegidos?
+ * Los dos se combinan (ambos tienen que cumplirse). Con "Solo gratuitos" quedan únicamente los
+ * de acceso `gratuito`: uno sin verificar no se cuenta como gratuito.
+ */
+export function esVisible(
+  elegido: { filtro: string; soloGratuitos: boolean },
+  recurso: { filtro: string; acceso: string },
+): boolean {
+  if (elegido.filtro !== 'todos' && recurso.filtro !== elegido.filtro) return false;
+  return !elegido.soloGratuitos || recurso.acceso === 'gratuito';
+}
+
+/** Lo que anuncia el lector de pantalla después de filtrar. */
+export function textoDeConteo(visibles: number, soloGratuitos: boolean): string {
+  const base = visibles === 1 ? '1 recurso' : `${visibles} recursos`;
+  return soloGratuitos ? `${base}, solo gratuitos` : base;
+}
 
 export interface Uso {
   subtema: string;

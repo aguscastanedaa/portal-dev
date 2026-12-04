@@ -5,6 +5,10 @@
 # idioma: "es" o "en", el del sitio de la fuente. Se comprobó el atributo lang de la
 # página o su título (2026-12-01). Opcional: sin él no se muestra aviso de idioma.
 #
+# acceso: lo que se vio al abrir la fuente (ADR 009): gratuito, pago o no-verificado.
+# accesoNota: solo texto comprobado, con su fecha. costo es el dato del documento de origen y
+# no se muestra; no puede contradecir a acceso.
+#
 # estadoVerificacion: "no-verificado" si no se pudo ver la página oficial (no se
 # puede citar); "parcial" si la ficha tiene algo marcado [no verificado];
 # "verificado" en caso contrario.
@@ -16,6 +20,7 @@
   url: https://missing.csail.mit.edu/
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: CC BY-NC-SA
   nivel: no-verificado
   cubre:
@@ -50,6 +55,7 @@
   url: https://git-scm.com/book/en/v2
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: CC BY-NC-SA 3.0
   nivel: no-verificado
   etapas: [e0]
@@ -71,6 +77,7 @@
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
   idioma: en
   costo: gratis
+  acceso: gratuito
   nivel: no-verificado
   cubre:
     - Qué es HTTP
@@ -95,6 +102,7 @@
   url: https://www.udemy.com/course/fundamentals-of-networking-for-effective-backend-design
   idioma: en
   costo: pago
+  acceso: no-verificado
   nivel: no-verificado
   cubre:
     - "Protocolos IP, TCP y UDP [no verificado (fuente de terceros)]"
@@ -122,6 +130,7 @@
   url: https://linuxcommand.sourceforge.io/tlcl.php
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: CC BY-NC-ND 3.0 US
   nivel: Pensado para usuarios nuevos de la línea de comandos; O'Reilly lo clasifica como principiante
   cubre:
@@ -152,6 +161,7 @@
   url: https://hpbn.co
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: CC BY-NC-ND 4.0
   nivel: "O'Reilly lo clasifica como intermedio-avanzado: hay que leerlo con ayuda"
   cubre:
@@ -178,6 +188,7 @@
   url: https://www.rfc-editor.org/rfc/rfc9110.html
   idioma: en
   costo: gratis
+  acceso: gratuito
   nivel: Documento normativo, no didáctico
   cubre:
     - Semántica común a HTTP/1.1, HTTP/2 y HTTP/3
@@ -205,6 +216,7 @@
   url: https://cloudflare.com/learning/dns
   idioma: en
   costo: gratis
+  acceso: no-verificado
   nivel: Introductorio
   cubre:
     - Qué es DNS
@@ -227,6 +239,7 @@
   url: https://beta.computer-networking.info/syllabus/default/index.html
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: CC BY
   nivel: Texto universitario, de introducción a nivel intermedio
   cubre:
@@ -260,6 +273,7 @@
   url: https://tls13.xargs.org/
   idioma: en
   costo: gratis
+  acceso: gratuito
   licencia: MIT (código fuente del proyecto)
   nivel: Avanzado para empezar
   cubre:
@@ -282,6 +296,7 @@
   url: https://www.rfc-editor.org/rfc/rfc9114.html
   idioma: en
   costo: gratis
+  acceso: gratuito
   nivel: Documento normativo, no didáctico
   cubre:
     - HTTP/3 como la misma semántica de HTTP sobre QUIC
@@ -303,6 +318,7 @@
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
   idioma: en
   costo: gratis
+  acceso: gratuito
   nivel: no-verificado
   cubre:
     - Historia de HTTP/0.9, 1.0 y 1.1
