@@ -183,3 +183,53 @@
   termino: código de salida
   definicion: "El número con que un {{t:comando}} avisa cómo terminó: 0 si salió bien y otro número si falló."
   ejemplo: "`echo $?` muestra el código de salida del último comando."
+
+# Subtema e0-git-concepto-config, en orden de aparición. Cada definición usa
+# solo términos anteriores.
+- id: control-de-versiones
+  termino: control de versiones
+  definicion: Un sistema que registra los cambios de un proyecto a lo largo del tiempo, para volver a una versión anterior y saber qué cambió y quién lo cambió.
+  ejemplo: "En vez de guardar informe-v2.txt e informe-final.txt, un solo informe.txt con toda su historia."
+
+- id: repositorio
+  termino: repositorio
+  definicion: La carpeta de un proyecto junto con todo el registro de sus cambios.
+  ejemplo: "La carpeta de un proyecto que Git ya sigue, con su historia completa."
+  vease: [control-de-versiones]
+
+- id: git
+  termino: Git
+  definicion: Un sistema de {{t:control-de-versiones}} distribuido, que se usa desde la {{t:terminal}} con comandos que empiezan con la palabra git.
+  ejemplo: "`git --version` muestra qué versión de Git está instalada."
+  vease: [control-de-versiones, repositorio]
+
+- id: instantanea
+  termino: instantánea
+  definicion: Una foto de cómo se ven todos los {{t:archivo}} de un proyecto en un momento dado.
+  ejemplo: "Como una foto de tu carpeta de trabajo el martes a las diez: te deja ver cómo estaba."
+  alias: [snapshot]
+
+- id: hash
+  termino: hash
+  definicion: Un código de letras y números que se calcula a partir del contenido de un dato y lo identifica; si el contenido cambia, el código cambia.
+  ejemplo: "Git identifica cada contenido con un hash de 40 caracteres."
+
+- id: commit
+  termino: commit
+  definicion: Una {{t:instantanea}} guardada en la historia de un {{t:repositorio}}, con un mensaje, un autor y una fecha.
+  ejemplo: "El registro de que hoy terminaste la primera versión del informe."
+  vease: [instantanea, repositorio]
+  alias: [confirmación]
+
+- id: area-de-preparacion
+  termino: área de preparación
+  definicion: El lugar intermedio donde se eligen los cambios que van a entrar en el próximo {{t:commit}}.
+  ejemplo: "Cambiaste cinco archivos, pero solo dos están en el área de preparación: solo esos dos entran en el próximo commit."
+  vease: [commit]
+  alias: [staging area]
+
+- id: nivel-de-configuracion
+  termino: nivel de configuración
+  definicion: Cada uno de los lugares donde {{t:git}} guarda sus ajustes (sistema, usuario o global, y repositorio o local); si un ajuste está en varios, gana el más específico.
+  ejemplo: "Tu nombre se guarda en el nivel global, con git config --global user.name."
+  vease: [git, repositorio]

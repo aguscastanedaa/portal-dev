@@ -1,0 +1,57 @@
+# Cuestionario de la unidad. Por ahora, solo las preguntas de los subtemas escritos.
+unidad: e0-git
+preguntas:
+  - id: q1
+    subtema: e0-git-concepto-config
+    tipo: razonamiento
+    enunciado: "Un equipo de tres personas trabaja con un sistema de control de versiones distribuido. El disco del servidor donde compartían el proyecto se rompe. ¿Qué pasa con la historia del proyecto?"
+    correcta: c
+    explicacion: "En un sistema distribuido cada persona tiene una copia completa del repositorio, con toda la historia. El servidor era cómodo para compartir, pero no era el único lugar donde la historia existía."
+    opciones:
+      - id: a
+        texto: "Se pierde toda la historia, porque el servidor era el único lugar donde estaba guardada"
+        error: "Describe un sistema centralizado: acá cada copia tiene la historia completa."
+      - id: b
+        texto: "Queda solo la última versión que cada persona bajó, sin el resto de la historia"
+        error: "Cree que cada persona guarda únicamente lo más reciente, como pasa en un sistema centralizado."
+      - id: c
+        texto: "La historia sigue completa en la copia del repositorio que tiene cada persona"
+      - id: d
+        texto: "Se puede reconstruir solo si alguien había guardado antes copias a mano con nombres como informe-v2"
+        error: "Cree que sin copias manuales no hay vuelta atrás, que es justamente el problema que el control de versiones resuelve."
+  - id: q2
+    subtema: e0-git-concepto-config
+    tipo: razonamiento
+    enunciado: "Estrenás una computadora. Escribís git config --get user.name, no aparece nada en la pantalla y echo $? muestra 1. ¿Qué significa?"
+    correcta: a
+    explicacion: "Git reconoció el comando y buscó la clave user.name en todos los niveles, pero no la encontró: tu nombre todavía no está configurado. No es un error de sintaxis ni de instalación."
+    opciones:
+      - id: a
+        texto: "Que Git buscó ese ajuste en sus niveles y no está configurado todavía"
+      - id: b
+        texto: "Que escribiste mal el comando y Git no lo reconoció"
+        error: "Si no lo hubiera reconocido, Git mostraría un mensaje de error y sugeriría un subcomando parecido."
+      - id: c
+        texto: "Que Git no está instalado en esa computadora, así que no puede responder"
+        error: "Si Git no estuviera instalado, el shell diría «command not found»; acá Git respondió con un código."
+      - id: d
+        texto: "Que user.name existe pero guarda un texto vacío"
+        error: "Un valor vacío se mostraría como una línea en blanco y terminaría con 0: el 1 indica que no encontró la clave."
+  - id: q3
+    subtema: e0-git-concepto-config
+    tipo: razonamiento
+    enunciado: "Cambiaste a.txt y b.txt. Después marcaste solo a.txt para que entre en el próximo commit. ¿En qué estado está cada archivo?"
+    correcta: d
+    explicacion: "Marcar un archivo modificado, en su versión actual, para el próximo commit lo deja preparado. b.txt cambió pero no se marcó: sigue modificado. Ninguno está confirmado, porque todavía no se guardó el commit."
+    opciones:
+      - id: a
+        texto: "a.txt confirmado y b.txt modificado"
+        error: "Confunde preparar con confirmar: la confirmación recién ocurre al guardar el commit."
+      - id: b
+        texto: "Los dos quedan preparados ya"
+        error: "Cree que cambiar un archivo alcanza para prepararlo; hace falta marcarlo."
+      - id: c
+        texto: "a.txt modificado y b.txt preparado"
+        error: "Invierte los estados: el archivo marcado queda preparado, no vuelve a modificado."
+      - id: d
+        texto: "a.txt preparado y b.txt modificado"
