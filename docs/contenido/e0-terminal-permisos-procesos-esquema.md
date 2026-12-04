@@ -45,7 +45,7 @@ Ubuntu en WSL2. Solo se crean y cambian archivos y carpetas dentro de `~/practic
 | 10 | Notación octal | notación octal | 143 + 85 |
 | 11 | Carpetas sin x | — (`x` en carpetas) | 107 + 81 |
 | 12 | El administrador y sudo | administrador; `sudo` (solo se explica) | 100 + 80 |
-| 13 | Qué es un proceso | proceso, PID; `ps` | 102 + 74 |
+| 13 | Qué es un proceso | proceso, PID; `ps` | 118 + 62 |
 | 14 | Un proceso que dura: sleep, segundo plano y jobs | segundo plano, trabajo; `sleep`, `&`, `jobs` | 173 + 65 |
 | 15 | Interrumpir con Ctrl-C | Ctrl-C | 67 + 86 |
 | 16 | Pausar y reanudar: Ctrl-Z, bg y fg | Ctrl-Z, `bg`, `fg`, `%n` | 124 + 77 |
@@ -66,10 +66,10 @@ Fórmula del validador (`estimarMinutos`, importada de `src/lib/contenido/presen
 
 | Cálculo | Diapositivas | Palabras | Minutos |
 |---|---|---|---|
-| **Texto escrito** | 26 | 4788 | **49.8** |
+| **Texto escrito** | 26 | 4792 | **49.9** |
 | Rango pedido | — | — | 38 a 50 |
 
-La primera versión daba 54,1 minutos. Se llegó a 49.8 con dos fusiones (`jobs` dentro de la diapositiva de `sleep` y `&`; `KILL` dentro de la de `STOP` y `CONT`), sin pegar la salida de `kill -l` y recortando notas.
+La primera versión daba 54,1 minutos. Se llegó a 49.9 con dos fusiones (`jobs` dentro de la diapositiva de `sleep` y `&`; `KILL` dentro de la de `STOP` y `CONT`), sin pegar la salida de `kill -l` y recortando notas.
 
 ### Término, dónde se define y dónde se usa por primera vez
 
@@ -182,7 +182,7 @@ Correcta: **c**. Un archivo recién creado con > no tiene el permiso x, y sin é
 
 - **a)** Que el nombre termine en .exe, porque el shell solo ejecuta archivos con ese tipo de nombre — _Error: Cree que la extensión decide si se ejecuta; lo decide el permiso x._
 - **b)** Escribir sleep ./espera.sh, para que sleep sea quien lo ejecute y no el shell — _Error: Confunde ejecutar el archivo con pasárselo como argumento a otro comando._
-- **c)** Darle el permiso x al propietario, con chmod u+x espera.sh — _correcta_
+- **c)** Darle el permiso x al propietario, con chmod u+x espera.sh, y volver a ejecutarlo — _correcta_
 - **d)** Darle el permiso r al grupo, con chmod g+r espera.sh, porque sin ese bloque no corre — _Error: Mezcla el bloque del grupo con el del propietario; lo que falta es la x de quien lo ejecuta._
 
 ### Pregunta q11: Tenés una carpeta datos con un archivo a.txt adentro, y ejecutás chmod u-x datos. Después, desde la carpeta que la contiene, escribís cat datos/a.txt. ¿Qué pasa?
@@ -190,7 +190,7 @@ Correcta: **c**. Un archivo recién creado con > no tiene el permiso x, y sin é
 Correcta: **b**. Sin x en la carpeta no se puede pasar por ella para llegar a lo que tiene adentro, aunque el archivo tenga sus permisos intactos. Con chmod u+x datos se arregla.
 
 - **a)** Muestra el contenido, porque los permisos de a.txt no cambiaron y son los únicos que importan — _Error: Mira solo el archivo; para llegar a él hace falta x en cada carpeta del camino._
-- **b)** Falla con «Permission denied»: sin x no se puede pasar por la carpeta — _correcta_
+- **b)** Falla con «Permission denied»: sin x no se puede pasar por la carpeta para llegar a a.txt — _correcta_
 - **c)** Borra a.txt, porque quitarle x a una carpeta la deja vacía y lo de adentro se pierde — _Error: Cree que quitar un permiso cambia el contenido; los permisos solo deciden qué se puede hacer._
 - **d)** Falla, porque cat necesita que la carpeta tenga w para poder leer lo que tiene dentro — _Error: Confunde w, que sirve para crear o borrar dentro de la carpeta, con x, que permite pasar por ella._
 
@@ -620,18 +620,18 @@ carpeta temporal borrada: True
 2. **`sudo` solo se explica.** Una diapositiva dice que existe, que pide la contraseña y que el administrador puede cambiar casi cualquier cosa; ninguna consigna lo usa ni lo pide. `su`, `chown`, `chgrp` y `umask` quedaron afuera.
 3. **Señales: cinco.** `INT`, `TERM`, `STOP`, `CONT` y `KILL`. Se menciona `kill -l` y no se pega la lista (64 señales) para no gastar la duración en datos que no hace falta memorizar.
 4. **`kill` solo con `%n` o con el PID de un `sleep` recién iniciado.** Lo mismo para las consignas, que lo repiten.
-5. **Fusiones.** `jobs` entra en la diapositiva de `sleep` y `&`, y `KILL` en la de `STOP` y `CONT`. Con eso, la duración baja de 54,1 a 49.8 minutos y ninguna diapositiva trae más de dos términos nuevos.
+5. **Fusiones.** `jobs` entra en la diapositiva de `sleep` y `&`, y `KILL` en la de `STOP` y `CONT`. Con eso, la duración baja de 54,1 a 49.9 minutos y ninguna diapositiva trae más de dos términos nuevos.
 6. **`%1` en la diapositiva de Ctrl-Z, `bg` y `fg`.** Ahí se presenta la notación `%` antes de usarla en `kill %1`.
 7. **Id del término `senal`.** Los ids no admiten la eñe; el término se muestra como «señal».
 8. **Mensajes de `chmod` y `ls`.** Este Ubuntu usa *uutils*: «invalid operator (expected +, -, or =, but found z)» y «cannot access» difieren de GNU. La nota de la diapositiva 23 dice que el texto exacto depende de la versión.
 9. **Referencias opcionales.** La clase 2 de Missing Semester y los ejercicios 2 y 9 de la clase 1 son opcionales: el ejercicio 9 depende del script del ejercicio 8, que se escribe en el subtema 5.
 10. **Preguntas.** q10 a q12; las respuestas correctas son c, b y d y no son la opción más larga.
-11. **`minutosEstimados: 100`.** La lista dice 75. La presentación da 49.8; con cuatro lecturas y cinco consignas el total pasa de los 75. No se tocaron las horas de E0.
-12. **Duración al borde.** 49.8 minutos es menos de la mitad de 100, así que no salta el aviso de R12 por presentación demasiado larga.
+11. **`minutosEstimados: 100`.** La lista dice 75. La presentación da 49.9; con cuatro lecturas y cinco consignas el total pasa de los 75. No se tocaron las horas de E0.
+12. **Duración al borde.** 49.9 minutos es menos de la mitad de 100, así que no salta el aviso de R12 por presentación demasiado larga.
 
 ### Dudas
 
 1. **Duración del plan.** Fijé 100 minutos en vez de 75. Si querés respetar los 75, hay que sacar una consigna y una lectura.
 2. **`sudo` sin probar.** Lo que dice la diapositiva 12 sale del libro (cap. 9, pp. 106–107). No se ejecutó, por la regla.
 3. **Versión de la especificación.** El pedido cita «v1.1.5» y «D13», y la copia de trabajo de `docs/referencia/ESPECIFICACION_v1.1.md` (modificada y sin confirmar) está en v1.1.4 y no los trae.
-4. **Densidad.** 26 diapositivas y 49.8 minutos. Se puede recortar la 12 (administrador) o la 22 (cuándo cambiar permisos).
+4. **Densidad.** 26 diapositivas y 49.9 minutos. Se puede recortar la 12 (administrador) o la 22 (cuándo cambiar permisos).

@@ -3,7 +3,7 @@
  * Funciones puras.
  */
 import type { EtapaDeCatalogo, SubtemaDeCatalogo, UnidadDeCatalogo } from './catalogo.ts';
-import type { DocumentoDeProgreso, EstadoDeSubtema, IntentoDeCuestionario } from './tipos.ts';
+import { ALCANCE_UNIDAD, PREFIJO_ALCANCE_SUBTEMA, type DocumentoDeProgreso, type EstadoDeSubtema, type IntentoDeCuestionario } from './tipos.ts';
 
 export type EstadoDeUnidad = 'no-iniciada' | 'en-estudio' | 'completada';
 export type EstadoDeEtapa = 'no-iniciada' | 'en-practica' | 'aprobada';
@@ -65,6 +65,37 @@ export function mejorIntento(intentos: IntentoDeCuestionario[]): IntentoDeCuesti
     (mejor, i) => (mejor === null || i.aciertos * mejor.total >= mejor.aciertos * i.total ? i : mejor),
     null,
   );
+}
+
+/** El alcance de un intento; los guardados antes de existir el campo cuentan como «toda la unidad». */
+export const alcanceDeIntento = (intento: IntentoDeCuestionario): string => intento.alcance ?? ALCANCE_UNIDAD;
+
+export interface MejorPorAlcance {
+  alcance: string;
+  mejor: IntentoDeCuestionario;
+}
+
+/**
+ * El mejor intento de cada alcance (toda la unidad y cada subtema por separado;
+ * mismo criterio que `mejorIntento`). Primero «toda la unidad», después los
+ * subtemas en el orden dado y al final los que no estén en esa lista, por
+ * orden de aparición. Un alcance sin intentos no aparece.
+ */
+export function mejoresPorAlcance(intentos: IntentoDeCuestionario[], orden: string[] = []): MejorPorAlcance[] {
+  const grupos = new Map<string, IntentoDeCuestionario[]>();
+  for (const intento of intentos) {
+    const alcance = alcanceDeIntento(intento);
+    grupos.set(alcance, [...(grupos.get(alcance) ?? []), intento]);
+  }
+  const posicion = (alcance: string): number => {
+    if (alcance === ALCANCE_UNIDAD) return -1;
+    const i = orden.findIndex((id) => alcance === `${PREFIJO_ALCANCE_SUBTEMA}${id}`);
+    return i < 0 ? orden.length : i;
+  };
+  return [...grupos.keys()]
+    .map((alcance, aparicion) => ({ alcance, aparicion }))
+    .sort((a, b) => posicion(a.alcance) - posicion(b.alcance) || a.aparicion - b.aparicion)
+    .map(({ alcance }) => ({ alcance, mejor: mejorIntento(grupos.get(alcance)!)! }));
 }
 
 export const subtemasDeEtapa =(etapa: EtapaDeCatalogo): SubtemaDeCatalogo[] =>

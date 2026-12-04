@@ -180,7 +180,10 @@ const tarjetas = await Promise.all(
     {preguntas > 0 && (
       <div class="historial" data-historial={unidad.id} data-subtemas={titulosDeSubtemas}>
         <p data-sin-intentos>Todavía sin intentos.</p>
-        <p data-con-intentos hidden><strong>Mejor resultado:</strong> <span data-mejor /></p>
+        <div data-con-intentos hidden>
+          <p><strong>Mejor resultado, por alcance:</strong></p>
+          <ul data-mejores />
+        </div>
         <p data-con-intentos hidden><strong>Último:</strong> <span data-ultimo /></p>
         <details data-con-intentos hidden>
           <summary>Ver el historial (<span data-cantidad />)</summary>
@@ -285,6 +288,11 @@ const tarjetas = await Promise.all(
   .historial ol {
     margin: 0;
     padding-left: 2rem;
+  }
+
+  .historial ul {
+    margin: 0.125rem 0 0.5rem;
+    padding-left: 1.25rem;
   }
 
   .detalles {

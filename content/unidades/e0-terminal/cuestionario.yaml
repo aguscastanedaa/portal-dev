@@ -69,7 +69,7 @@ preguntas:
         texto: "Aparece un error: mv no permite un destino que ya existe"
         error: "Cree que mv avisa o rechaza un nombre repetido, como hace mkdir."
       - id: c
-        texto: "No muestra nada: datos.txt ahora es el archivo vacío"
+        texto: "No muestra nada: mv reemplazó datos.txt y ahora es el archivo vacío"
       - id: d
         texto: "Muestra las líneas de datos.txt dos veces, porque mv junta los dos archivos"
         error: "Confunde mover con combinar el contenido de dos archivos."
@@ -90,7 +90,7 @@ preguntas:
         texto: "saludar es un comando interno del shell y no un programa aparte"
         error: "Confunde un programa que existe como archivo con un comando interno del shell."
       - id: d
-        texto: "/opt/herramientas no está en la lista de PATH"
+        texto: "/opt/herramientas no figura en la lista de directorios de PATH"
   - id: q6
     subtema: e0-terminal-archivos-comandos
     tipo: razonamiento
@@ -120,7 +120,7 @@ preguntas:
         texto: "uno, dos y tres, porque cada línea suma su texto"
         error: "Cree que > agrega al final, como hace >>."
       - id: b
-        texto: "Solo tres, porque la última > pisa lo anterior"
+        texto: "Solo tres, porque la última > pisa lo que había antes"
       - id: c
         texto: "dos y tres, porque solo la primera línea pisa el archivo"
         error: "Cree que > pisa únicamente cuando el archivo se crea por primera vez."
@@ -135,7 +135,7 @@ preguntas:
     explicacion: "El mensaje de error va al error estándar, y > solo redirige la salida estándar. Por eso el mensaje se ve en la pantalla y el archivo, que se creó, no recibe nada."
     opciones:
       - id: a
-        texto: "El mensaje va al error estándar y > redirige solo la salida"
+        texto: "El mensaje va al error estándar y > solo redirige la salida estándar, no el error"
       - id: b
         texto: "ls no puede escribir en un archivo si el directorio no existe, así que resultado.txt quedó sin crear"
         error: "Cree que el archivo no se crea; el shell lo crea antes de ejecutar ls."
@@ -177,7 +177,7 @@ preguntas:
         texto: "Escribir sleep ./espera.sh, para que sleep sea quien lo ejecute y no el shell"
         error: "Confunde ejecutar el archivo con pasárselo como argumento a otro comando."
       - id: c
-        texto: "Darle el permiso x al propietario, con chmod u+x espera.sh"
+        texto: "Darle el permiso x al propietario, con chmod u+x espera.sh, y volver a ejecutarlo"
       - id: d
         texto: "Darle el permiso r al grupo, con chmod g+r espera.sh, porque sin ese bloque no corre"
         error: "Mezcla el bloque del grupo con el del propietario; lo que falta es la x de quien lo ejecuta."
@@ -192,7 +192,7 @@ preguntas:
         texto: "Muestra el contenido, porque los permisos de a.txt no cambiaron y son los únicos que importan"
         error: "Mira solo el archivo; para llegar a él hace falta x en cada carpeta del camino."
       - id: b
-        texto: "Falla con «Permission denied»: sin x no se puede pasar por la carpeta"
+        texto: "Falla con «Permission denied»: sin x no se puede pasar por la carpeta para llegar a a.txt"
       - id: c
         texto: "Borra a.txt, porque quitarle x a una carpeta la deja vacía y lo de adentro se pierde"
         error: "Cree que quitar un permiso cambia el contenido; los permisos solo deciden qué se puede hacer."
@@ -225,7 +225,7 @@ preguntas:
     explicacion: "Una variable común vive solo en tu shell. bash -c lanza un shell hijo que recibe únicamente las variables de entorno, así que $nombre queda vacía y se ve []. Con export nombre se vería [Ana]."
     opciones:
       - id: a
-        texto: "Muestra [], porque la variable no se exportó y el hijo no la recibe"
+        texto: "Muestra [], porque la variable no se exportó y el proceso hijo no la recibe"
       - id: b
         texto: "Muestra [Ana], porque todas las variables pasan a los programas que lanzás"
         error: "Cree que toda variable llega a los hijos; solo llegan las exportadas."

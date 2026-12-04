@@ -387,6 +387,32 @@ Note: `else` marca qué hacer si la condición no se cumple. Los dos espacios de
 
 ---
 
+## Encadenar con && y ||
+
+Dos operadores unen comandos según el código de salida. `a && b` ejecuta `b` solo si `a` terminó con 0. `a || b` ejecuta `b` solo si `a` terminó con un código distinto de 0.
+
+```consola
+estudiante@equipo:~/practica/entorno$ [ -f hola.sh ] && echo "hola.sh existe"
+hola.sh existe
+estudiante@equipo:~/practica/entorno$ [ -f nada.txt ] && echo "nada.txt existe"
+estudiante@equipo:~/practica/entorno$ echo $?
+1
+estudiante@equipo:~/practica/entorno$ [ -f nada.txt ] || echo "nada.txt no existe"
+nada.txt no existe
+estudiante@equipo:~/practica/entorno$ [ -d datos ] || mkdir datos
+estudiante@equipo:~/practica/entorno$ [ -d datos ] && echo "datos existe"
+datos existe
+```
+
+- `[ -f hola.sh ] && echo ...`: `hola.sh` existe, el código es 0 y el `echo` corre.
+- `[ -f nada.txt ] && echo ...`: no existe, el código es 1 y el `echo` no corre. `echo $?` muestra ese 1.
+- `[ -f nada.txt ] || echo ...`: falló, así que el `echo` de después sí corre.
+- `[ -d datos ] || mkdir datos`: crea la carpeta solo si no estaba. El segundo comando confirma que existe.
+
+Note: Es una forma corta de un `if` con un solo comando adentro; sirve para líneas sueltas en la terminal y en scripts. El código de salida de toda la cadena es el del último comando que se ejecutó. Cuando hay que hacer varias cosas o tomar dos caminos, el `if` con `else` se lee mejor.
+
+---
+
 ## Repetir: for
 
 Un {{t:bucle}} repite comandos. `for variable in lista; do comandos; done` ejecuta los comandos una vez por cada elemento de la lista, y en cada vuelta la variable vale ese elemento:

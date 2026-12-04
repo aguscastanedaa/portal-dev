@@ -70,7 +70,7 @@ try {
   comprobar('el subtema sigue sin estado', Object.keys(doc.subtemas).length === 0);
   await p.ir(UNIDAD);
   const h = await p.evaluar(`document.querySelector('[data-historial]').innerText.replace(/\\s+/g, ' ')`);
-  comprobar('la unidad muestra mejor, último y 3 intentos', new RegExp(`Mejor resultado: 1 de ${preguntas.length} aciertos \\(${Math.floor(100 / preguntas.length)} %\\).*Último: 1 de ${preguntas.length} aciertos.*historial \\(3\\)`).test(h), h);
+  comprobar('la unidad muestra mejor, último y 3 intentos', new RegExp(`Mejor resultado, por alcance: Toda la unidad — 1 de ${preguntas.length} aciertos \\(${Math.floor(100 / preguntas.length)} %\\).*Último: 1 de ${preguntas.length} aciertos.*historial \\(3\\)`).test(h), h);
 
   // Exportar e importar con los ids reales.
   await p.clic('[data-portatil-accion="exportar"]');

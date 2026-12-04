@@ -53,7 +53,7 @@ async function responder(p, bien, hasta = Infinity) {
 }
 
 const historial = (p) => p.evaluar(`(() => { const c = document.querySelector('[data-historial]'); const v = (s) => { const e = c.querySelector(s); return e && e.getClientRects().length ? e.textContent : null; };
-  return { vacio: v('[data-sin-intentos]'), mejor: v('[data-mejor]'), ultimo: v('[data-ultimo]'), cantidad: c.querySelector('[data-cantidad]').textContent,
+  return { vacio: v('[data-sin-intentos]'), mejor: v('[data-mejores] li'), mejores: [...c.querySelectorAll('[data-mejores] li')].map((l) => l.textContent), ultimo: v('[data-ultimo]'), cantidad: c.querySelector('[data-cantidad]').textContent,
     lista: [...c.querySelectorAll('[data-intentos] li')].map((l) => l.textContent), desplegado: c.querySelector('details').open }; })()`);
 
 const dialogo = (p) => p.evaluar(`(() => { const d = document.querySelector('[data-portatil-dialogo]'); const t = (s) => d.querySelector(s).textContent.trim();
@@ -142,12 +142,12 @@ try {
 
   await p.ir(UNIDAD);
   h = await historial(p);
-  comprobar('mejor y último', h.vacio === null && h.mejor === `9 de 11 aciertos (81 %) · ${legible} · Toda la unidad` && h.ultimo === `5 de 11 aciertos (45 %) · ${legible} · Toda la unidad`, `${h.mejor} / ${h.ultimo}`);
+  comprobar('mejor y último', h.vacio === null && h.mejor === `Toda la unidad — 9 de 11 aciertos (81 %) · ${legible}` && h.mejores.length === 1 && h.ultimo === `5 de 11 aciertos (45 %) · ${legible} · Toda la unidad`, `${h.mejor} / ${h.ultimo}`);
   comprobar('historial cerrado, con los dos, del más nuevo al más viejo', !h.desplegado && h.cantidad === '2' && h.lista.length === 2 && h.lista[0].startsWith('5 de') && h.lista[1].startsWith('9 de'), h.lista.join(' | '));
   await p.clic('[data-historial] summary');
   comprobar('se despliega', (await historial(p)).desplegado);
   await p.recargar();
-  comprobar('sobrevive a recargar', (await historial(p)).mejor === `9 de 11 aciertos (81 %) · ${legible} · Toda la unidad`);
+  comprobar('sobrevive a recargar', (await historial(p)).mejor === `Toda la unidad — 9 de 11 aciertos (81 %) · ${legible}`);
   comprobar('los subtemas siguen "No iniciado"', await p.evaluar(`[...document.querySelectorAll('[data-estado-subtema]')].every((e) => e.textContent.trim() === 'No iniciado')`));
   await p.ir(`${sitio.url}/unidades/e0-alfa`);
   comprobar('el historial es de cada unidad', (await historial(p)).vacio !== null);
@@ -207,7 +207,7 @@ try {
   comprobar('lo guardado es el archivo, sin lo descartado ni lo ignorado', Object.keys(doc.subtemas).join() === 'e0-beta-uno,e0-beta-dos' && !('nota' in doc.subtemas['e0-beta-uno']) && !('comentario' in doc) && Object.keys(doc.cuestionarios).join() === 'e0-beta' && doc.etapas.e0.pruebaDeEtapa === 'aprobada', JSON.stringify(doc).slice(0, 120));
   await cerrar(p);
   h = await historial(p);
-  comprobar('la página se actualiza sin recargar', h.cantidad === '2' && h.mejor === '10 de 11 aciertos (90 %) · 21/11/2026' && h.ultimo === '6 de 11 aciertos (54 %) · 22/11/2026', `${h.mejor} / ${h.ultimo}`);
+  comprobar('la página se actualiza sin recargar', h.cantidad === '2' && h.mejor === 'Toda la unidad — 10 de 11 aciertos (90 %) · 21/11/2026' && h.ultimo === '6 de 11 aciertos (54 %) · 22/11/2026', `${h.mejor} / ${h.ultimo}`);
   comprobar('el avance global cambió', (await p.evaluar(`document.querySelector('[data-global="porcentaje"]').textContent`)) !== global);
   await p.recargar();
   comprobar('lo importado sobrevive a recargar', (await historial(p)).cantidad === '2');

@@ -415,7 +415,7 @@ describe('historial y progreso portátil (M4)', () => {
     assert.match(tarjeta, /<div class="historial" data-historial="e0-beta" data-subtemas="[^"]*">/);
     assert.match(tarjeta, /<p data-sin-intentos>Todavía sin intentos\.<\/p>/);
     assert.equal(veces(tarjeta, /data-con-intentos hidden/g), 3);
-    assert.match(tarjeta, /<span data-mejor><\/span>/);
+    assert.match(tarjeta, /<ul data-mejores><\/ul>/);
     assert.match(tarjeta, /<ol data-intentos reversed><\/ol>/);
   });
 

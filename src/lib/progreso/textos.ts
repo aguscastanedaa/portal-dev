@@ -11,6 +11,7 @@ import {
   type EstadoDeEscritos,
   type EstadoDeEtapa,
   type EstadoDeUnidad,
+  type MejorPorAlcance,
 } from './derivar.ts';
 import { ALCANCE_UNIDAD, PREFIJO_ALCANCE_SUBTEMA, type DocumentoDeProgreso, type EstadoDeSubtema, type IntentoDeCuestionario } from './tipos.ts';
 
@@ -81,14 +82,21 @@ export function fechaLegible(fecha: string): string {
   return `${dia}/${mes}/${anio}`;
 }
 
-/** "8 de 10 aciertos (80 %) · 01/12/2026" */
-export function textoDeIntento(
-  { aciertos, total, fecha, alcance }: IntentoDeCuestionario,
-  titulos: Record<string, string> = {},
-): string {
+/** "8 de 10 aciertos (80 %) · 01/12/2026" (sin el alcance). */
+function textoDeResultado({ aciertos, total, fecha }: IntentoDeCuestionario): string {
   const palabra = total === 1 ? 'acierto' : 'aciertos';
-  const base = `${aciertos} de ${total} ${palabra} (${porcentaje(aciertos / total)}) · ${fechaLegible(fecha)}`;
-  return alcance === undefined ? base : `${base} · ${textoDeAlcance(alcance, titulos)}`;
+  return `${aciertos} de ${total} ${palabra} (${porcentaje(aciertos / total)}) · ${fechaLegible(fecha)}`;
+}
+
+/** "8 de 10 aciertos (80 %) · 01/12/2026 · Toda la unidad" (el alcance solo si el intento lo tiene). */
+export function textoDeIntento(intento: IntentoDeCuestionario, titulos: Record<string, string> = {}): string {
+  const base = textoDeResultado(intento);
+  return intento.alcance === undefined ? base : `${base} · ${textoDeAlcance(intento.alcance, titulos)}`;
+}
+
+/** "Toda la unidad — 8 de 10 aciertos (80 %) · 01/12/2026": el mejor de un alcance, con el alcance siempre a la vista. */
+export function textoDeMejor({ alcance, mejor }: MejorPorAlcance, titulos: Record<string, string> = {}): string {
+  return `${textoDeAlcance(alcance, titulos)} — ${textoDeResultado(mejor)}`;
 }
 
 /** "Toda la unidad" o "Solo: Título del subtema" (con el id si el subtema ya no existe). */

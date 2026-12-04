@@ -20,7 +20,7 @@ Se da por sabido: lo de los subtemas 1 a 4, incluidos `$PATH` (subtema 2), `$?` 
 | Variables de entorno: `printenv`, `export`, `unset`, valor solo para un comando | Archivos de inicio (`.bashrc`, `.profile`), `source`, `alias`, cambiar `PATH` |
 | Qué es un script, el shebang, los comentarios, `exit` y el código de salida | `~/bin`, instalar scripts, `set -euo pipefail`, `trap`, `shift`, `getopts` |
 | Argumentos: `$1` y `$#` | `$@`, `$0`, `$!` y los demás parámetros especiales |
-| `if`, `else`, `fi`; `true`, `false`; `[ ]` con `-f`, `-d`, `-s`, `=`, `!=`, `-eq`, `-gt` | `[[ ]]`, `(( ))`, expresiones combinadas, `&&` y `\|\|` |
+| `if`, `else`, `fi`; `true`, `false`; `&&` y `||` (C5); `[ ]` con `-f`, `-d`, `-s`, `=`, `!=`, `-eq`, `-gt` | `[[ ]]`, `(( ))`, expresiones combinadas dentro de `[ ]` (`-a`, `-o`) |
 | `for` con listas, llaves (`{1..3}`) y comodines | `for` estilo C, `seq`, sustitución de comandos dentro de la lista |
 
 ### Entorno y reglas de seguridad
@@ -48,15 +48,16 @@ Ubuntu en WSL2. Todos los scripts se crean **dentro de la carpeta de práctica**
 | 13 | Preguntar con [ ]: archivos y carpetas | `[ ]`; `-f`, `-d`, `-s` | 114 + 38 |
 | 14 | Comparar textos y números | `=`, `!=`, `-eq`, `-gt` | 91 + 39 |
 | 15 | if y else dentro de un script | `else` | 134 + 38 |
-| 16 | Repetir: for | bucle; `for`, `do`, `done`; `{1..3}` | 129 + 35 |
-| 17 | for sobre archivos | `for` con comodines | 122 + 42 |
-| 18 | Ejemplo guiado: revisar archivos | — (ejemplo guiado) | 125 + 46 |
-| 19 | Lectura | — | 20 + 49 |
-| 20 | Cuándo conviene un script y cuándo no | — | 132 + 40 |
-| 21 | Errores frecuentes: variables | — | 72 + 49 |
-| 22 | Errores frecuentes: scripts y corchetes | — | 99 + 45 |
-| 23 | Consignas | — | 101 + 57 |
-| 24 | Cierre | — | 101 + 37 |
+| 16 | Encadenar con && y \|\| | `&&`, `\|\|` | 137 + 55 |
+| 17 | Repetir: for | bucle; `for`, `do`, `done`; `{1..3}` | 129 + 35 |
+| 18 | for sobre archivos | `for` con comodines | 122 + 42 |
+| 19 | Ejemplo guiado: revisar archivos | — (ejemplo guiado) | 125 + 46 |
+| 20 | Lectura | — | 20 + 49 |
+| 21 | Cuándo conviene un script y cuándo no | — | 132 + 40 |
+| 22 | Errores frecuentes: variables | — | 72 + 49 |
+| 23 | Errores frecuentes: scripts y corchetes | — | 99 + 45 |
+| 24 | Consignas | — | 101 + 57 |
+| 25 | Cierre | — | 101 + 37 |
 
 ### Duración
 
@@ -64,7 +65,7 @@ Fórmula del validador (`estimarMinutos`, importada de `src/lib/contenido/presen
 
 | Cálculo | Diapositivas | Palabras | Minutos |
 |---|---|---|---|
-| **Texto escrito** | 24 | 3627 | **39,9** |
+| **Texto escrito** | 25 | 3819 | **41,9** |
 | Rango pedido | — | — | 38 a 50 |
 
 ### Término, dónde se define y dónde se usa por primera vez
@@ -78,7 +79,7 @@ Generada y verificada por un programa temporal fuera del repositorio. Busca cada
 | script | 8 | 8 | No |
 | shebang | 9 | 9 | No |
 | condicional | 12 | 12 | No |
-| bucle | 16 | 16 | No |
+| bucle | 17 | 17 | No |
 
 ## B3. Glosario borrador
 
@@ -173,7 +174,7 @@ Después cambiá el `=` por `!=`, volvé a predecir y comparalo con lo que muest
 
 Correcta: **a**. Una variable común vive solo en tu shell. bash -c lanza un shell hijo que recibe únicamente las variables de entorno, así que $nombre queda vacía y se ve []. Con export nombre se vería [Ana].
 
-- **a)** Muestra [], porque la variable no se exportó y el hijo no la recibe — _correcta_
+- **a)** Muestra [], porque la variable no se exportó y el proceso hijo no la recibe — _correcta_
 - **b)** Muestra [Ana], porque todas las variables pasan a los programas que lanzás — _Error: Cree que toda variable llega a los hijos; solo llegan las exportadas._
 - **c)** Da un error de sintaxis, porque bash -c no acepta variables entre comillas — _Error: Cree que el problema es de sintaxis; no hay error, la variable llega vacía._
 - **d)** Muestra [$nombre] tal cual, porque las comillas simples de afuera impiden cualquier reemplazo — _Error: Confunde quién reemplaza: las comillas simples evitan que lo haga tu shell, pero el shell hijo sí reemplaza $nombre, y como no la recibió queda vacía._
@@ -206,7 +207,7 @@ Correcta: **b**. Cuando un comodín no coincide con nada, el shell deja el patr�
 - Cada sesión corrió en una carpeta temporal de Linux creada con `tempfile.mkdtemp`, con `HOME` apuntando adentro, sin archivos de inicio (`--norc --noprofile`) y sin historial (`HISTFILE=/dev/null`). La carpeta se borró al terminar («carpeta temporal borrada: True»).
 - Todo se creó **dentro** de esa carpeta. No se ejecutó `sudo`, `rm`, `kill` ni ningún bucle sin fin; no se tocó `.bashrc` ni ningún archivo de inicio; no se instaló nada ni se tocó Windows ni el repositorio. El programa de verificación rechaza cualquier comando del guion con `rm`, `kill`, `sudo`, `while`, `until`, `sleep`, archivos de inicio o `~/bin`.
 - Al final se comprobó que `~/.bash_history` quedó igual (mismo tamaño y fecha: `998 1796166860` antes y después), que no quedó ningún proceso `sleep` ni carpeta `sesion-*` en `/tmp`.
-- Un verificador compara cada comando y cada `consola` del texto con la transcripción real: 119 comandos y 19 consolas, sin diferencias.
+- Un verificador compara cada comando y cada `consola` del texto con la transcripción real: 125 comandos y 20 consolas, sin diferencias.
 
 ### Comandos
 
@@ -293,34 +294,40 @@ Correcta: **b**. Cuando un comodín no coincide con nada, el shell deja el patr�
 | `cat chequeo.sh` | 15 | Ejecutado |
 | `./chequeo.sh hola.sh` | 15 | Ejecutado |
 | `./chequeo.sh nada.txt` | 15 | Ejecutado |
-| `for n in 1 2 3; do echo "vuelta $n"; done` | 16 | Ejecutado |
-| `for n in {1..3}; do echo "otra vuelta $n"; done` | 16 | Ejecutado |
-| `for color in rojo verde azul; do echo "color: $color"; done` | 16 | Ejecutado |
-| `echo hola > uno.txt` | 17 | Ejecutado |
-| `for f in *.txt; do echo "$f"; done` | 17 | Ejecutado |
-| `for f in *.zip; do echo "$f"; done` | 17 | Ejecutado |
-| `for f in *.txt; do echo "$f: $(wc -l < "$f") líneas"; done` | 17 | Ejecutado |
-| `echo '#!/bin/bash' > revisar.sh` | 18 | Ejecutado |
-| `echo 'for f in *.txt; do' >> revisar.sh` | 18 | Ejecutado |
-| `echo '  if [ -s "$f" ]; then' >> revisar.sh` | 18 | Ejecutado |
-| `echo '    echo "$f tiene contenido"' >> revisar.sh` | 18 | Ejecutado |
-| `echo '  else' >> revisar.sh` | 18 | Ejecutado |
-| `echo '    echo "$f está vacío"' >> revisar.sh` | 18 | Ejecutado |
-| `echo '  fi' >> revisar.sh` | 18 | Ejecutado |
-| `echo 'done' >> revisar.sh` | 18 | Ejecutado |
-| `chmod u+x revisar.sh` | 18 | Ejecutado |
-| `./revisar.sh` | 18 | Ejecutado |
-| `animal = gato` | 21 | Ejecutado |
-| `nombre=Ana Pérez` | 21 | Ejecutado |
-| `echo "[$noexiste]"` | 21 | Ejecutado |
-| `echo $?` | 21 | Ejecutado |
-| `echo 'echo hola' > nuevo.sh` | 22 | Ejecutado |
-| `./nuevo.sh` | 22 | Ejecutado |
-| `hola.sh` | 22 | Ejecutado |
-| `[-f hola.sh]` | 22 | Ejecutado |
-| `[ -f hola.sh` | 22 | Ejecutado |
-| `vacia=` | 22 | Ejecutado |
-| `[ $vacia = x ]` | 22 | Ejecutado |
+| `[ -f hola.sh ] && echo "hola.sh existe"` | 16 | Ejecutado |
+| `[ -f nada.txt ] && echo "nada.txt existe"` | 16 | Ejecutado |
+| `echo $?` | 16 | Ejecutado |
+| `[ -f nada.txt ] \|\| echo "nada.txt no existe"` | 16 | Ejecutado |
+| `[ -d datos ] \|\| mkdir datos` | 16 | Ejecutado |
+| `[ -d datos ] && echo "datos existe"` | 16 | Ejecutado |
+| `for n in 1 2 3; do echo "vuelta $n"; done` | 17 | Ejecutado |
+| `for n in {1..3}; do echo "otra vuelta $n"; done` | 17 | Ejecutado |
+| `for color in rojo verde azul; do echo "color: $color"; done` | 17 | Ejecutado |
+| `echo hola > uno.txt` | 18 | Ejecutado |
+| `for f in *.txt; do echo "$f"; done` | 18 | Ejecutado |
+| `for f in *.zip; do echo "$f"; done` | 18 | Ejecutado |
+| `for f in *.txt; do echo "$f: $(wc -l < "$f") líneas"; done` | 18 | Ejecutado |
+| `echo '#!/bin/bash' > revisar.sh` | 19 | Ejecutado |
+| `echo 'for f in *.txt; do' >> revisar.sh` | 19 | Ejecutado |
+| `echo '  if [ -s "$f" ]; then' >> revisar.sh` | 19 | Ejecutado |
+| `echo '    echo "$f tiene contenido"' >> revisar.sh` | 19 | Ejecutado |
+| `echo '  else' >> revisar.sh` | 19 | Ejecutado |
+| `echo '    echo "$f está vacío"' >> revisar.sh` | 19 | Ejecutado |
+| `echo '  fi' >> revisar.sh` | 19 | Ejecutado |
+| `echo 'done' >> revisar.sh` | 19 | Ejecutado |
+| `chmod u+x revisar.sh` | 19 | Ejecutado |
+| `./revisar.sh` | 19 | Ejecutado |
+| `animal = gato` | 22 | Ejecutado |
+| `nombre=Ana Pérez` | 22 | Ejecutado |
+| `echo "[$noexiste]"` | 22 | Ejecutado |
+| `echo $?` | 22 | Ejecutado |
+| `echo 'echo hola' > nuevo.sh` | 23 | Ejecutado |
+| `./nuevo.sh` | 23 | Ejecutado |
+| `hola.sh` | 23 | Ejecutado |
+| `[-f hola.sh]` | 23 | Ejecutado |
+| `[ -f hola.sh` | 23 | Ejecutado |
+| `vacia=` | 23 | Ejecutado |
+| `[ $vacia = x ]` | 23 | Ejecutado |
 | `.bashrc` y `~/bin` | 19 (nota de lectura) y 20 | **No ejecutado**: solo se nombran para decir que no se usan |
 | `stress --cpu 8 &` y el `while` de la clase 1 | referencia `ms-shell` | **No ejecutado**: queda fuera del uso |
 
@@ -505,6 +512,18 @@ estudiante@equipo:~/practica/entorno$ ./chequeo.sh nada.txt
 nada.txt no existe
 estudiante@equipo:~/practica/entorno$ 
 ## diapositiva 16
+[ -f hola.sh ] && echo "hola.sh existe"
+hola.sh existe
+estudiante@equipo:~/practica/entorno$ [ -f nada.txt ] && echo "nada.txt existe"
+estudiante@equipo:~/practica/entorno$ echo $?
+1
+estudiante@equipo:~/practica/entorno$ [ -f nada.txt ] || echo "nada.txt no existe"
+nada.txt no existe
+estudiante@equipo:~/practica/entorno$ [ -d datos ] || mkdir datos
+estudiante@equipo:~/practica/entorno$ [ -d datos ] && echo "datos existe"
+datos existe
+estudiante@equipo:~/practica/entorno$ 
+## diapositiva 17
 for n in 1 2 3; do echo "vuelta $n"; done
 vuelta 1
 vuelta 2
@@ -518,7 +537,7 @@ color: rojo
 color: verde
 color: azul
 estudiante@equipo:~/practica/entorno$ 
-## diapositiva 17
+## diapositiva 18
 echo hola > uno.txt
 estudiante@equipo:~/practica/entorno$ for f in *.txt; do echo "$f"; done
 dos.txt
@@ -529,7 +548,7 @@ estudiante@equipo:~/practica/entorno$ for f in *.txt; do echo "$f: $(wc -l < "$f
 dos.txt: 0 líneas
 uno.txt: 1 líneas
 estudiante@equipo:~/practica/entorno$ 
-## diapositiva 18
+## diapositiva 19
 echo '#!/bin/bash' > revisar.sh
 estudiante@equipo:~/practica/entorno$ echo 'for f in *.txt; do' >> revisar.sh
 estudiante@equipo:~/practica/entorno$ echo '  if [ -s "$f" ]; then' >> revisar.sh
@@ -543,7 +562,7 @@ estudiante@equipo:~/practica/entorno$ ./revisar.sh
 dos.txt está vacío
 uno.txt tiene contenido
 estudiante@equipo:~/practica/entorno$ 
-## diapositiva 21
+## diapositiva 22
 animal = gato
 bash: animal: command not found
 estudiante@equipo:~/practica/entorno$ nombre=Ana Pérez
@@ -553,7 +572,7 @@ estudiante@equipo:~/practica/entorno$ echo "[$noexiste]"
 estudiante@equipo:~/practica/entorno$ echo $?
 0
 estudiante@equipo:~/practica/entorno$ 
-## diapositiva 22
+## diapositiva 23
 echo 'echo hola' > nuevo.sh
 estudiante@equipo:~/practica/entorno$ ./nuevo.sh
 bash: ./nuevo.sh: Permission denied
@@ -726,19 +745,18 @@ carpeta temporal borrada: True
 2. **Los scripts se arman con `echo` y `>>`.** No se pide un editor. Cada línea se escribe con comillas simples para que el `$` quede literal. Es más largo que un editor, pero no suma conceptos.
 3. **`$PATH` y `$?` no se redefinen.** Aparecen como recordatorio (diapositivas 5 y 10 a 13) y sin nuevo concepto.
 4. **Solo `for`.** Los bucles `while` y `until` quedan afuera: el plan de lecturas (cap. 33) cubre `for`, y un `while` mal escrito puede no terminar. `for` siempre termina, porque la lista es finita.
-5. **Solo `[ ]`, sin `[[ ]]`, `&&` ni `||`.** Alcanza con una forma de condición. `&&` y `||` quedan para una revisión posterior (la lista del subtema 3 los anotaba como de este subtema; ver dudas).
+5. **Solo `[ ]`, sin `[[ ]]`.** Alcanza con una forma de condición. `&&` y `||` entraron en C5 en una diapositiva propia (la 16), con comandos de lectura o que solo escriben en la carpeta de práctica, y sin términos nuevos del glosario.
 6. **`bash -c` para mostrar el entorno de un hijo.** Es la forma más corta y se explica como «otro shell que ejecuta el texto y termina», sin usar `ps`.
 7. **Un solo `exit` con número.** Se presenta en el script que devuelve un código, junto con `$?` del subtema 3.
 8. **Las consolas del guion quedaron sin el `exit` final de la sesión.** El `exit` con que se cierra la sesión de prueba no es parte de lo que se enseña, así que no se pegó.
 9. **Referencias.** `ms-shell` es opcional porque su script de ejemplo usa un programa que consume procesador y una repetición que puede no terminar; `ms-entorno` es obligatoria porque es la única fuente listada que trae `$1` y `$#`.
 10. **`unidad.md` pasa a `escrita`.** Con 5 subtemas y 15 preguntas el validador acepta la unidad (mínimo 8, máximo `max(12, 3 × 5) = 15`); se agregó `terminos` con los 49 términos de los cinco subtemas.
 11. **Preguntas.** q13, q14 y q15; las respuestas correctas son a, c y b y no son la opción más larga.
-12. **`minutosEstimados: 90`.** Coincide con el plan. La presentación da 39,9 minutos.
+12. **`minutosEstimados: 90`.** Coincide con el plan. La presentación da 41,9 minutos.
 
 ### Dudas
 
-1. **`&&` y `||`.** El esquema del subtema 3 los asignaba a este subtema y quedaron fuera para no pasar de dos conceptos por diapositiva. ¿Querés una diapositiva más?
-2. **`.bashrc` y las variables que duran.** La consigna no pide tocar archivos de inicio y la diapositiva 20 lo dice. Si querés que se enseñe a dejar una variable fija, hace falta un subtema o una diapositiva con una copia de seguridad previa.
-3. **Comillas.** El texto dice que `"$nombre"` se escribe «casi siempre» con comillas dobles. La razón de fondo (separación de palabras) se ve solo en los errores de la diapositiva 22.
-4. **Densidad.** 24 diapositivas y 39,9 minutos: queda margen frente al tope de 50 y al mínimo de 38 por poco. Se puede sumar una diapositiva.
-5. **Especificación.** El pedido cita «v1.1.5» y «D13», y la copia de trabajo de `docs/referencia/ESPECIFICACION_v1.1.md` (modificada y sin confirmar) está en v1.1.4 y no los trae.
+1. **`.bashrc` y las variables que duran.** La consigna no pide tocar archivos de inicio y la diapositiva 21 lo dice. Si querés que se enseñe a dejar una variable fija, hace falta un subtema o una diapositiva con una copia de seguridad previa.
+2. **Comillas.** El texto dice que `"$nombre"` se escribe «casi siempre» con comillas dobles. La razón de fondo (separación de palabras) se ve solo en los errores de la diapositiva 23.
+3. **Densidad.** 25 diapositivas y 41,9 minutos: dentro del rango de 38 a 50, con unos 8 minutos de margen frente al tope.
+4. **`&&` y `||`.** `a && b || c` no es un `if/else` (si `b` falla, corre `c`); la diapositiva no lo trata y manda a `if` y `else` cuando hay dos caminos.

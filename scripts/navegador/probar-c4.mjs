@@ -151,10 +151,24 @@ try {
     // El historial de la página de la unidad muestra el alcance de cada intento.
     await ir(`${sitio.url}/unidades/${UNIDAD}`);
     await esperar(300);
-    const h = await evaluar(`(() => { const c = document.querySelector('[data-historial]'); return { ultimo: c.querySelector('[data-ultimo]').textContent, mejor: c.querySelector('[data-mejor]').textContent, lista: [...c.querySelectorAll('[data-intentos] li')].map((x) => x.textContent) }; })()`);
+    const h = await evaluar(`(() => { const c = document.querySelector('[data-historial]'); return { ultimo: c.querySelector('[data-ultimo]').textContent, mejores: [...c.querySelectorAll('[data-mejores] li')].map((x) => x.textContent), lista: [...c.querySelectorAll('[data-intentos] li')].map((x) => x.textContent) }; })()`);
     comprobar(`${ancho} px: el historial de la unidad dice el alcance de cada intento`, h.lista.length === 3 && h.lista[0].endsWith('· Toda la unidad') && h.lista.slice(1).every((x) => x.includes('· Solo: ')), h.lista.join(' | '));
     comprobar(`${ancho} px: «Último» dice el alcance`, h.ultimo.endsWith('· Toda la unidad'), h.ultimo);
-    comprobar(`${ancho} px: «Mejor resultado» dice el alcance`, h.mejor.includes('· Solo: ') || h.mejor.endsWith('· Toda la unidad'), h.mejor);
+    comprobar(`${ancho} px: «Mejor resultado» separa los alcances: toda la unidad primero y un renglón por subtema`, h.mejores.length === 2 && h.mejores[0].startsWith('Toda la unidad — ') && h.mejores[1].startsWith('Solo: ') && h.mejores[1].includes(' — '), h.mejores.join(' | '));
+
+    // Un 3 de 3 de un subtema no tapa el mejor de la unidad: cada alcance tiene el suyo, y lo guardado sin alcance cuenta como toda la unidad.
+    await evaluar(`(() => { const d = JSON.parse(localStorage.getItem('formacion.progreso.v1')); d.cuestionarios['${UNIDAD}'] = [
+      { fecha: '2026-12-01', aciertos: 9, total: ${TOTAL}, semilla: 1 },
+      { fecha: '2026-12-02', aciertos: 3, total: 3, semilla: 2, alcance: 'subtema:${IDS[0]}' },
+      { fecha: '2026-12-03', aciertos: 12, total: ${TOTAL}, semilla: 3, alcance: 'unidad' },
+      { fecha: '2026-12-04', aciertos: 2, total: 3, semilla: 4, alcance: 'subtema:${IDS[1]}' },
+      { fecha: '2026-12-05', aciertos: 1, total: 3, semilla: 5, alcance: 'subtema:${IDS[0]}' }];
+      localStorage.setItem('formacion.progreso.v1', JSON.stringify(d)); })()`);
+    await ir(`${sitio.url}/unidades/${UNIDAD}`);
+    await esperar(300);
+    const mj = await evaluar(`[...document.querySelectorAll('[data-historial] [data-mejores] li')].map((x) => x.textContent)`);
+    comprobar(`${ancho} px: el mejor de cada alcance (unidad 12, primer subtema 3 de 3, segundo 2 de 3) y el intento viejo sin alcance cuenta como unidad`,
+      mj.length === 3 && mj[0] === `Toda la unidad — 12 de ${TOTAL} aciertos (${Math.floor((12 / TOTAL) * 100 + 1e-9)} %) · 03/12/2026` && mj[1].startsWith('Solo: ') && mj[1].endsWith(' — 3 de 3 aciertos (100 %) · 02/12/2026') && mj[2].endsWith(' — 2 de 3 aciertos (66 %) · 04/12/2026'), mj.join(' | '));
   }
 
   console.log('\n######## Sin JavaScript');

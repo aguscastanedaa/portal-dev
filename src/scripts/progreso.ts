@@ -19,7 +19,7 @@ import {
   fechaDeEstadoDeSubtema,
   intentosDe,
   listaParaLaPrueba,
-  mejorIntento,
+  mejoresPorAlcance,
   requisitosPendientes,
 } from '../lib/progreso/derivar.ts';
 import {
@@ -28,6 +28,7 @@ import {
   NOMBRE_DE_ESTADO_DE_SUBTEMA,
   porcentaje,
   rotuloDeUnidad,
+  textoDeMejor,
   textoDeAvance,
   textoDeIntento,
 } from '../lib/progreso/textos.ts';
@@ -79,12 +80,17 @@ function mostrarSubtemas(documento: DocumentoDeProgreso) {
 function mostrarCuestionarios(documento: DocumentoDeProgreso) {
   for (const caja of todos('[data-historial]')) {
     const intentos = intentosDe(documento, caja.dataset.historial!);
-    const mejor = mejorIntento(intentos);
     const titulos = JSON.parse(caja.dataset.subtemas ?? '{}') as Record<string, string>;
-    mostrarSi('[data-sin-intentos]', mejor === null, caja);
-    mostrarSi('[data-con-intentos]', mejor !== null, caja);
-    escribir('[data-mejor]', mejor ? textoDeIntento(mejor, titulos) : '', caja);
-    escribir('[data-ultimo]', mejor ? textoDeIntento(intentos.at(-1)!, titulos) : '', caja);
+    const hay = intentos.length > 0;
+    mostrarSi('[data-sin-intentos]', !hay, caja);
+    mostrarSi('[data-con-intentos]', hay, caja);
+    // Un mejor resultado por alcance: toda la unidad y cada subtema por separado.
+    caja.querySelector('[data-mejores]')?.replaceChildren(
+      ...mejoresPorAlcance(intentos, Object.keys(titulos)).map((m) =>
+        Object.assign(document.createElement('li'), { textContent: textoDeMejor(m, titulos) }),
+      ),
+    );
+    escribir('[data-ultimo]', hay ? textoDeIntento(intentos.at(-1)!, titulos) : '', caja);
     escribir('[data-cantidad]', String(intentos.length), caja);
     // Del más nuevo al más viejo.
     caja.querySelector('[data-intentos]')?.replaceChildren(

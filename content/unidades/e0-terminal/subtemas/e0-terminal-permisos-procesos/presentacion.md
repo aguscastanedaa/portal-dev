@@ -338,11 +338,11 @@ ps
     475 pts/2    00:00:00 ps
 ```
 
-Cada línea es un proceso: su PID, la terminal a la que pertenece, el tiempo de procesador que usó y el programa que ejecuta.
+Cada línea es un proceso y cada columna dice algo: `PID`, su número; `TTY`, la terminal a la que pertenece (`pts/2` es el nombre de esa terminal); `TIME`, el tiempo de procesador que usó; y `CMD`, el programa que ejecuta.
 
 Note: Hay dos: `bash` es el shell que estás usando, y `ps` es el comando que acabás de ejecutar (aparece porque estaba corriendo en el momento de la foto). Cada vez que corrés un comando se crea un proceso nuevo, que termina cuando el comando termina; el shell, en cambio, sigue vivo mientras la terminal esté abierta.
 
-Los PID y los tiempos que vas a ver son otros: dependen de tu máquina y del momento.
+Tus PID y tiempos serán otros.
 
 ---
 

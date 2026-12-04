@@ -10,8 +10,8 @@ const nav = await abrirNavegador(path.join(PERFILES, 'perfil-c4t'), 9392);
 const { comprobar, resumen } = informe();
 const ROTULO = { MODELO: 'Modelo mental', ERROR: 'Error típico', EJEMPLO: 'Ejemplo', OJO: 'Ojo' };
 const SUBTEMAS = [
-  { id: 'e0-terminal-permisos-procesos', titulo: 'Permisos y procesos: quién puede hacer qué y cómo controlar lo que está corriendo', min: '100 min estimados', preguntas: 3 },
-  { id: 'e0-terminal-entorno-scripts', titulo: 'Variables de entorno y scripts: guardar valores y automatizar comandos', min: '90 min estimados', preguntas: 3 },
+  { id: 'e0-terminal-permisos-procesos', titulo: 'Permisos y procesos: quién puede hacer qué y cómo controlar lo que está corriendo', min: '100 min estimados', preguntas: 3, diapositivas: 26 },
+  { id: 'e0-terminal-entorno-scripts', titulo: 'Variables de entorno y scripts: guardar valores y automatizar comandos', min: '90 min estimados', preguntas: 3, diapositivas: 25 },
 ];
 const recursos = Object.fromEntries([...readFileSync(`${repo}/content/datos/recursos.yaml`, 'utf8').matchAll(/^- id: (\S+)\n(?:.*\n)*?  url: (\S+)\n/gm)].map((m) => [m[1], m[2]]));
 
@@ -45,6 +45,18 @@ try {
         comprobar('las pestañas de subtemas no actuales usan --borde-control (rgb 140,138,132)', portada.pestanas === 5 && portada.borde.length === 4 && portada.borde.every((c) => c === 'rgb(140, 138, 132)'), JSON.stringify(portada.borde));
         await captura(`${capturas}/${st.id}-portada-1280.png`);
       } else await captura(`${capturas}/${st.id}-portada-390.png`);
+      if (ancho === 1280) {
+        comprobar(`el subtema tiene ${st.diapositivas} diapositivas`, total === st.diapositivas, String(total));
+        if (st.id === 'e0-terminal-entorno-scripts') {
+          // C5: la diapositiva 16 enseña `&&` y `||` con comandos de la sesión real.
+          const d = await evaluar(`(() => { const s = document.querySelector('[data-diapositiva="16"]'); return { titulo: s.querySelector('h3')?.textContent ?? '', texto: s.textContent.replace(/\\s+/g, ' ') }; })()`);
+          comprobar('diapositiva 16: «Encadenar con && y ||», con el comando de la sesión real y la salida del código', d.titulo === 'Encadenar con && y ||' && d.texto.includes('[ -f hola.sh ] && echo "hola.sh existe"') && d.texto.includes('[ -d datos ] || mkdir datos') && d.texto.includes('nada.txt no existe'), d.titulo + ' | ' + d.texto.slice(0, 120));
+        }
+        if (st.id === 'e0-terminal-permisos-procesos') {
+          const d = await evaluar(`(() => { const s = document.querySelector('[data-diapositiva="13"]'); return s.textContent.replace(/\\s+/g, ' '); })()`);
+          comprobar('diapositiva 13: explica las columnas TTY y TIME de ps', /TTY, la terminal/.test(d) && /TIME, el tiempo de procesador/.test(d), d.slice(0, 160));
+        }
+      }
       const malos = { contador: [], cuadros: [], nota: [], desborde: [], marcas: [], terminos: [], refs: [] };
       for (let n = 1; n <= total; n++) {
         const l = await evaluar(`(() => {
