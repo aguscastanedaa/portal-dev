@@ -28,12 +28,11 @@ subtemasPlan:
     minutos: 100
     requiere: [e0-terminal-archivos-comandos]
   - id: e0-terminal-permisos-procesos
-    titulo: "Permisos y procesos"
-    alcance: "Permisos de archivos; qué es un proceso; señales y trabajos."
-    lectura: "The Linux Command Line, cap. 9 (Permissions) y cap. 10 (Processes); Missing Semester, clase 1, ejercicios 2 y 9."
+    titulo: "Permisos y procesos: quién puede hacer qué y cómo controlar lo que está corriendo"
+    alcance: "Permisos de archivos y carpetas (ls -l, chmod); qué es un proceso; interrumpir, pausar y terminar con el teclado y con señales."
     nivel: F
-    minutos: 75
-    requiere: [e0-terminal-archivos-comandos]
+    minutos: 100
+    requiere: [e0-terminal-archivos-comandos, e0-terminal-redireccion-pipes]
   - id: e0-terminal-entorno-scripts
     titulo: "Variables de entorno y scripts"
     alcance: "Variables de entorno; primer script de shell, condicionales y bucles."

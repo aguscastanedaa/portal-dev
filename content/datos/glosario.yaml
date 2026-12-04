@@ -184,6 +184,58 @@
   definicion: "El número con que un {{t:comando}} avisa cómo terminó: 0 si salió bien y otro número si falló."
   ejemplo: "`echo $?` muestra el código de salida del último comando."
 
+# Subtema e0-terminal-permisos-procesos, en orden de aparición. Cada definición
+# usa solo términos anteriores.
+- id: usuario
+  termino: usuario
+  definicion: "Cada cuenta con la que se trabaja en el sistema: el sistema anota a nombre de qué usuario se hace cada cosa."
+  ejemplo: "`whoami` muestra con qué usuario estás trabajando."
+
+- id: grupo
+  termino: grupo
+  definicion: "Un conjunto de cuentas de {{t:usuario}} al que se le puede dar acceso a ciertos {{t:archivo}}."
+  ejemplo: "`id -gn` muestra el nombre de tu grupo."
+
+- id: propietario
+  termino: propietario
+  definicion: "El {{t:usuario}} dueño de un {{t:archivo}} o de un {{t:directorio}}: el que decide qué pueden hacer con él los demás."
+  ejemplo: "En `ls -l`, el primer nombre que aparece después del número es el propietario y el segundo es el {{t:grupo}}."
+
+- id: permisos
+  termino: permisos
+  definicion: "Las reglas de un {{t:archivo}} o de un {{t:directorio}} que dicen qué puede hacer cada clase de persona: leer (`r`), escribir (`w`) o ejecutar (`x`)."
+  ejemplo: "`-rw-r--r--` significa que el {{t:propietario}} lee y escribe, y el {{t:grupo}} y los demás solo leen."
+
+- id: administrador
+  termino: administrador
+  definicion: "El {{t:usuario}} que puede cambiar casi cualquier cosa del sistema, por eso se usa solo para lo que lo necesita."
+  ejemplo: "Instalar un programa para todo el sistema lo hace el administrador; en este subtema no se usa."
+
+- id: proceso
+  termino: proceso
+  definicion: "Un {{t:programa}} mientras se está ejecutando."
+  ejemplo: "`ps` lista los procesos de tu {{t:terminal}}: el {{t:shell}} y el propio `ps`."
+
+- id: pid
+  termino: PID
+  definicion: "El número con que el sistema identifica a un {{t:proceso}}."
+  ejemplo: "En la salida de `ps`, la columna `PID` muestra ese número."
+
+- id: segundo-plano
+  termino: segundo plano
+  definicion: "Forma de ejecutar un {{t:comando}} sin esperar a que termine: el {{t:shell}} devuelve el {{t:prompt}} enseguida."
+  ejemplo: "`sleep 300 &` arranca una espera en segundo plano."
+
+- id: trabajo
+  termino: trabajo
+  definicion: "Un {{t:proceso}} que lanzaste desde una {{t:terminal}} y que el {{t:shell}} tiene anotado con un número corto."
+  ejemplo: "`jobs` lista los trabajos de la terminal; `[1]` es el número del primero."
+
+- id: senal
+  termino: señal
+  definicion: "Un aviso corto que se le manda a un {{t:proceso}} para pedirle algo: terminar, pausar o continuar."
+  ejemplo: "Ctrl-C manda la señal `INT`; `kill` manda `TERM` si no se indica otra."
+
 # Subtema e0-git-concepto-config, en orden de aparición. Cada definición usa
 # solo términos anteriores.
 - id: control-de-versiones

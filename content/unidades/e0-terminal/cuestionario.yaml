@@ -1,4 +1,4 @@
-# Cuestionario de la unidad. Por ahora, solo las preguntas del primer subtema.
+# Cuestionario de la unidad. Preguntas de los subtemas escritos, en orden.
 unidad: e0-terminal
 preguntas:
   - id: q1
@@ -163,3 +163,57 @@ preguntas:
         error: "Descarta el error y no cuenta nada: el resultado de ls igual se muestra."
       - id: d
         texto: "ls /usr | wc -l, porque la tubería no guarda nada"
+  - id: q10
+    subtema: e0-terminal-permisos-procesos
+    tipo: razonamiento
+    enunciado: "En practica creás espera.sh con echo 'sleep 120' > espera.sh y escribís ./espera.sh. El shell responde «Permission denied». El archivo existe y su contenido es correcto. ¿Qué falta?"
+    correcta: c
+    explicacion: "Un archivo recién creado con > no tiene el permiso x, y sin él el shell no lo ejecuta. Con chmod u+x espera.sh el propietario puede ejecutarlo. El nombre del archivo no decide nada."
+    opciones:
+      - id: a
+        texto: "Que el nombre termine en .exe, porque el shell solo ejecuta archivos con ese tipo de nombre"
+        error: "Cree que la extensión decide si se ejecuta; lo decide el permiso x."
+      - id: b
+        texto: "Escribir sleep ./espera.sh, para que sleep sea quien lo ejecute y no el shell"
+        error: "Confunde ejecutar el archivo con pasárselo como argumento a otro comando."
+      - id: c
+        texto: "Darle el permiso x al propietario, con chmod u+x espera.sh"
+      - id: d
+        texto: "Darle el permiso r al grupo, con chmod g+r espera.sh, porque sin ese bloque no corre"
+        error: "Mezcla el bloque del grupo con el del propietario; lo que falta es la x de quien lo ejecuta."
+  - id: q11
+    subtema: e0-terminal-permisos-procesos
+    tipo: razonamiento
+    enunciado: "Tenés una carpeta datos con un archivo a.txt adentro, y ejecutás chmod u-x datos. Después, desde la carpeta que la contiene, escribís cat datos/a.txt. ¿Qué pasa?"
+    correcta: b
+    explicacion: "Sin x en la carpeta no se puede pasar por ella para llegar a lo que tiene adentro, aunque el archivo tenga sus permisos intactos. Con chmod u+x datos se arregla."
+    opciones:
+      - id: a
+        texto: "Muestra el contenido, porque los permisos de a.txt no cambiaron y son los únicos que importan"
+        error: "Mira solo el archivo; para llegar a él hace falta x en cada carpeta del camino."
+      - id: b
+        texto: "Falla con «Permission denied»: sin x no se puede pasar por la carpeta"
+      - id: c
+        texto: "Borra a.txt, porque quitarle x a una carpeta la deja vacía y lo de adentro se pierde"
+        error: "Cree que quitar un permiso cambia el contenido; los permisos solo deciden qué se puede hacer."
+      - id: d
+        texto: "Falla, porque cat necesita que la carpeta tenga w para poder leer lo que tiene dentro"
+        error: "Confunde w, que sirve para crear o borrar dentro de la carpeta, con x, que permite pasar por ella."
+  - id: q12
+    subtema: e0-terminal-permisos-procesos
+    tipo: razonamiento
+    enunciado: "Ejecutás sleep 300 & y el shell responde [1] 481. Después escribís kill %1. ¿Qué hace ese kill?"
+    correcta: d
+    explicacion: "Con % se indica el número de trabajo, el que está entre corchetes: 1. Sin otra indicación, kill manda la señal TERM, que le pide al proceso que termine. 481 es el PID, que se usaría sin el porcentaje."
+    opciones:
+      - id: a
+        texto: "Manda TERM al proceso cuyo PID es 1, que es el que corresponde al número entre corchetes"
+        error: "Lee %1 como un PID; el porcentaje indica el número de trabajo, y un PID 1 sería un proceso del sistema."
+      - id: b
+        texto: "Termina el trabajo número 481, porque ese es el número que el shell mostró al arrancarlo"
+        error: "Confunde el PID con el número de trabajo; con % se usa el número entre corchetes."
+      - id: c
+        texto: "Pausa el trabajo con la señal STOP; para terminarlo hace falta escribir kill -9"
+        error: "Cree que kill sin opción pausa; sin otra indicación manda TERM, que pide terminar."
+      - id: d
+        texto: "Le manda TERM al trabajo 1, el sleep, y le pide que termine"
