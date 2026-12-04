@@ -6,8 +6,7 @@
 # página o su título (2026-12-01). Opcional: sin él no se muestra aviso de idioma.
 #
 # acceso: lo que se vio al abrir la fuente (ADR 009): gratuito, pago o no-verificado.
-# accesoNota: solo texto comprobado, con su fecha. costo es el dato del documento de origen y
-# no se muestra; no puede contradecir a acceso.
+# accesoNota: solo texto comprobado, con su fecha. (El campo costo se eliminó: lo reemplaza acceso.)
 #
 # estadoVerificacion: "no-verificado" si no se pudo ver la página oficial (no se
 # puede citar); "parcial" si la ficha tiene algo marcado [no verificado];
@@ -19,7 +18,6 @@
   tipo: curso
   url: https://missing.csail.mit.edu/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: temario y clases se leen sin pago ni registro."
   licencia: CC BY-NC-SA
@@ -55,7 +53,6 @@
   tipo: libro
   url: https://git-scm.com/book/en/v2
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: libro completo en línea y descarga PDF y EPUB sin pago; la versión impresa se vende aparte."
   licencia: CC BY-NC-SA 3.0
@@ -78,7 +75,6 @@
   tipo: documentacion
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
   idioma: en
-  costo: gratis
   acceso: gratuito
   nivel: no-verificado
   cubre:
@@ -103,7 +99,6 @@
   tipo: curso
   url: https://www.udemy.com/course/fundamentals-of-networking-for-effective-backend-design
   idioma: en
-  costo: pago
   acceso: pago
   accesoNota: "Confirmado por el usuario el 2026-12-03 (es de pago). No se pudo comprobar en la página: Udemy respondió 403 y, en Edge sin ventana, mostró una verificación contra bots; precio y temario sin ver."
   nivel: no-verificado
@@ -132,7 +127,6 @@
   tipo: libro
   url: https://linuxcommand.sourceforge.io/tlcl.php
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: descarga gratuita en PDF; el libro impreso lo vende No Starch Press."
   licencia: CC BY-NC-ND 3.0 US
@@ -164,7 +158,6 @@
   tipo: libro
   url: https://hpbn.co
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: los capítulos se leen en el sitio sin pago ni registro (se abrió el capítulo 1)."
   licencia: CC BY-NC-ND 4.0
@@ -192,7 +185,6 @@
   tipo: rfc
   url: https://www.rfc-editor.org/rfc/rfc9110.html
   idioma: en
-  costo: gratis
   acceso: gratuito
   nivel: Documento normativo, no didáctico
   cubre:
@@ -220,7 +212,6 @@
   tipo: documentacion
   url: https://cloudflare.com/learning/dns
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Confirmado por el usuario el 2026-12-03 (es gratuito). No se pudo comprobar en la página: Cloudflare respondió 403 y, en Edge sin ventana, mostró una verificación contra bots."
   nivel: Introductorio
@@ -244,7 +235,6 @@
   tipo: libro
   url: https://beta.computer-networking.info/syllabus/default/index.html
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el índice y el texto se ven sin pago. La barra del sitio ofrece «Log in» y «Register»; la página no aclara si hacen falta para otras secciones."
   licencia: CC BY
@@ -279,7 +269,6 @@
   tipo: documentacion
   url: https://tls13.xargs.org/
   idioma: en
-  costo: gratis
   acceso: gratuito
   licencia: MIT (código fuente del proyecto)
   nivel: Avanzado para empezar
@@ -302,7 +291,6 @@
   tipo: rfc
   url: https://www.rfc-editor.org/rfc/rfc9114.html
   idioma: en
-  costo: gratis
   acceso: gratuito
   nivel: Documento normativo, no didáctico
   cubre:
@@ -324,7 +312,6 @@
   tipo: documentacion
   url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
   idioma: en
-  costo: gratis
   acceso: gratuito
   nivel: no-verificado
   cubre:
@@ -347,7 +334,6 @@
   tipo: video
   url: https://www.youtube.com/watch?v=0OrmKCB0UrQ
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
   nivel: no-verificado
@@ -368,7 +354,6 @@
   tipo: video
   url: https://www.youtube.com/watch?v=qqRYkcta6IE
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
   nivel: no-verificado
@@ -387,7 +372,6 @@
   tipo: video
   url: https://www.youtube.com/watch?v=dh406O2v_1c
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
   nivel: no-verificado
@@ -407,7 +391,6 @@
   tipo: video
   url: https://www.youtube.com/watch?v=AlE5X1NlHgg
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
   nivel: no-verificado
@@ -426,7 +409,6 @@
   tipo: libro
   url: https://beej.us/guide/bgnet0/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: descarga y lectura en HTML y PDF sin pago ni registro."
   licencia: "CC BY-NC-ND 3.0 (sección 1.6 de la guía); el código fuente, dominio público"
@@ -458,7 +440,6 @@
   tipo: libro
   url: https://beej.us/guide/bgnet/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: lectura y descarga en línea sin pago ni registro; la versión impresa se vende aparte."
   licencia: "CC BY-NC-ND 3.0 (sección 1.9 de la guía); el código C, dominio público"
@@ -486,7 +467,6 @@
   tipo: libro
   url: https://book.systemsapproach.org/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: se lee en línea sin precio ni registro; las copias impresas y los solucionarios para docentes son aparte."
   licencia: "CC BY 4.0 (prefacio, sección «Open Source»); la atribución de copyright indica «Elsevier, 2012»"
@@ -514,7 +494,6 @@
   tipo: video
   url: https://www.youtube.com/watch?v=qiQR5rTSshw
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: el video se reproduce sin pago ni sesión iniciada (Edge sin ventana)."
   nivel: no-verificado
@@ -541,7 +520,6 @@
   tipo: curso
   url: https://learngitbranching.js.org/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: la aplicación carga en el navegador sin pago ni registro."
   nivel: "Para principiantes y avanzados: la página recomienda empezar por el primer nivel o saltar a los más difíciles"
@@ -568,7 +546,6 @@
   tipo: documentacion
   url: https://ubuntu.com/desktop/docs/en/latest/tutorial/the-linux-command-line-for-beginners/
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: se lee sin precio ni registro."
   nivel: "Para principiantes: «We'll assume no prior knowledge»"
@@ -592,7 +569,6 @@
   tipo: documentacion
   url: https://git-scm.com/docs/gittutorial
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: documentación de lectura abierta, sin precio ni registro."
   nivel: Introductorio
@@ -618,7 +594,6 @@
   tipo: curso
   url: https://labex.io/linuxjourney
   idioma: en
-  costo: gratis
   acceso: gratuito
   accesoNota: "Comprobado el 2026-12-03: la página dice «No cost, no sign-up required» y que el curso sigue siendo gratuito. No se evaluaron los laboratorios ni las certificaciones del sitio de LabEx."
   nivel: "De principiante a avanzado, en cinco recorridos"

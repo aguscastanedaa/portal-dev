@@ -11,14 +11,13 @@ Algunas fuentes son cursos pagos (por ejemplo el de Hussein Nasser en Udemy). El
 
 - `acceso` (obligatorio): `gratuito`, `pago` o `no-verificado`. Es lo que se **vio al abrir la fuente** el día de `verificadoEn`: sin pago ni tarjeta es `gratuito`; si exige pago es `pago`; si no se pudo abrir o la página no lo aclara, `no-verificado`.
 - `accesoNota` (opcional): texto comprobado y con fecha («gratis con registro», «se lee sin pago ni registro»). Si el dato lo confirmó el usuario y no se pudo ver en la página, la nota lo dice.
-- **`costo` se conserva** (viene del documento de origen y está en la especificación) pero ya **no se muestra**: la ficha muestra `acceso`. Para que no se contradigan, la regla C15 marca error si `costo: gratis` con `acceso: pago`, o `costo: pago` con `acceso: gratuito`. `mixto` y `acceso: no-verificado` no contradicen.
+- **`costo` se eliminó** (M6, parte A5, a pedido del usuario): era redundante con `acceso`. Se quitó del esquema, de los datos reales y de los datos de prueba; un recurso que todavía lo traiga da error de campo no reconocido (hay prueba). Antes del cambio se había conservado sin mostrarlo y con una regla que lo comparaba con `acceso`; esa regla también se retiró.
 - Un acceso `gratuito` no se supone de memoria: se declara solo con la fuente abierta y leída ese día.
 
 ## Regla C15 (validador)
 
 - Error: una referencia **obligatoria** a un recurso `pago` o `no-verificado` en cuanto a acceso.
 - Válido: una referencia **opcional** a un recurso de pago (sale marcada) o con acceso sin verificar.
-- Error: `costo` contradice a `acceso` (ver arriba).
 - Falta de `acceso`: error de esquema («Falta el campo obligatorio "acceso"»).
 
 ## Insignias

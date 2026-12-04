@@ -18,9 +18,8 @@ export const TIPOS_DE_PARTE = ['capitulo', 'seccion', 'paginas', 'minutos', 'cla
 export const TIPOS_DE_CONSIGNA = ['explicar', 'dibujar', 'predecir', 'romper', 'implementar'] as const;
 export const TIPOS_DE_RECURSO = ['libro', 'curso', 'documentacion', 'video', 'rfc', 'repositorio'] as const;
 export const IDIOMAS = ['es', 'en'] as const;
-export const COSTOS = ['gratis', 'pago', 'mixto'] as const;
 export const ESTADOS_DE_VERIFICACION = ['verificado', 'parcial', 'no-verificado'] as const;
-/** ADR 009: lo que se vio al abrir la fuente. Distinto de `costo`, que es el dato del documento de origen. */
+/** ADR 009: lo que se vio al abrir la fuente (reemplaza al campo `costo`, eliminado en M6 parte A5). */
 export const ACCESOS = ['gratuito', 'pago', 'no-verificado'] as const;
 export const TIPOS_DE_PREGUNTA = ['razonamiento', 'recuerdo'] as const;
 
@@ -125,8 +124,6 @@ export const esquemaRecurso = z.strictObject({
   url: z.url({ protocol: /^https?$/ }),
   /** Idioma del sitio de la fuente, si se comprobó; se muestra junto al enlace. */
   idioma: z.enum(IDIOMAS).optional(),
-  /** Dato del documento de origen; no se muestra. El que vale es `acceso`. */
-  costo: z.enum(COSTOS),
   /** ADR 009: acceso comprobado al abrir la fuente. Obligatorio. */
   acceso: z.enum(ACCESOS),
   /** Solo texto comprobado, por ejemplo «gratis con registro». */

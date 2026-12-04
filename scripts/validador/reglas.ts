@@ -631,27 +631,11 @@ export function reglaC13Verificados(c: Contenido): Problema[] {
 
 /**
  * Una referencia obligatoria no puede ser a un recurso de pago ni de acceso sin verificar.
- * Una opcional a un recurso de pago es válida (la pantalla la marca). Además, `costo` (dato
- * del documento de origen) no puede contradecir lo comprobado en `acceso`.
+ * Una opcional a un recurso de pago es válida (la pantalla la marca).
  */
 export function reglaC15Acceso(c: Contenido): Problema[] {
   const p: Problema[] = [];
   const accesos = new Map(c.recursos.map((r) => [r.datos.id, r.datos.acceso]));
-  for (const { archivo, datos } of c.recursos) {
-    const contradice =
-      (datos.costo === 'gratis' && datos.acceso === 'pago') || (datos.costo === 'pago' && datos.acceso === 'gratuito');
-    if (contradice) {
-      p.push(
-        problema(
-          ERROR,
-          'C15',
-          archivo,
-          datos.id,
-          `"costo" dice "${datos.costo}" y "acceso" dice "${datos.acceso}": se contradicen. Corregí el que no coincida con lo que se ve en la fuente.`,
-        ),
-      );
-    }
-  }
   for (const { archivo, datos } of c.subtemas) {
     datos.referencias.forEach((referencia, indice) => {
       const acceso = accesos.get(referencia.recurso);

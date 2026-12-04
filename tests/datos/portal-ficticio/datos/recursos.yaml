@@ -5,7 +5,6 @@
   tipo: libro
   url: https://example.com/libro-ficticio
   idioma: en
-  costo: gratis
   acceso: gratuito
   nivel: no-verificado
   etapas: [e0, e1]
@@ -18,7 +17,6 @@
   tipo: curso
   url: https://example.com/curso-ficticio
   idioma: es
-  costo: gratis
   acceso: gratuito
   nivel: no-verificado
   etapas: [e0]
@@ -30,7 +28,6 @@
   autor: Nadie (dato ficticio)
   tipo: documentacion
   url: https://example.com/sin-usar-ficticio
-  costo: gratis
   acceso: no-verificado
   nivel: no-verificado
   etapas: [e1]
@@ -43,7 +40,6 @@
   tipo: curso
   url: https://example.com/curso-de-pago-ficticio
   idioma: en
-  costo: pago
   acceso: pago
   accesoNota: "Dato ficticio: curso de pago inventado para ver la insignia."
   nivel: no-verificado

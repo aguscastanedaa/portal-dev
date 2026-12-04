@@ -1,4 +1,4 @@
-/** ADR 009: campo `acceso`, regla C15 (obligatorias gratuitas) y coherencia con `costo`. */
+/** ADR 009: campo `acceso` y regla C15 (obligatorias gratuitas). El campo `costo` ya no existe. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
@@ -7,7 +7,6 @@ import {
   editarYaml,
   esperarError,
   RUTA,
-  sinErrores,
   sinProblemas,
   soloErroresDe,
   validar,
@@ -15,9 +14,9 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-function conAcceso(acceso: string, costo = 'mixto') {
+function conAcceso(acceso: string) {
   const d = datosValidos();
-  editarYaml(d, RUTA.recursos, (l) => Object.assign(l[0], { acceso, costo }));
+  editarYaml(d, RUTA.recursos, (l) => Object.assign(l[0], { acceso }));
   return d;
 }
 
@@ -78,33 +77,21 @@ describe('C15: las lecturas obligatorias son gratuitas', () => {
 
   test('un recurso de pago que nadie cita se admite', () => {
     const d = datosValidos();
-    editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'sin-citar', costo: 'pago', acceso: 'pago' }));
+    editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'sin-citar', acceso: 'pago' }));
     sinProblemas(validar(d));
   });
 });
 
-describe('C15: costo y acceso no se contradicen', () => {
-  test('costo gratis con acceso pago: error en el recurso', () => {
+describe('el campo costo se eliminó (M6, parte A5)', () => {
+  test('un recurso que todavía lo trae es un error de campo no reconocido', () => {
     const d = datosValidos();
-    editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'raro', costo: 'gratis', acceso: 'pago' }));
-    esperarError(validar(d), 'C15', /se contradicen/, 'raro');
+    editarYaml(d, RUTA.recursos, (l) => (l[0].costo = 'gratis'));
+    esperarError(validar(d), 'esquema', /Campo no reconocido: "costo"/, 'recurso-de-prueba');
   });
 
-  test('costo pago con acceso gratuito: error en el recurso', () => {
+  test('los datos válidos y el contenido real no lo traen', () => {
     const d = datosValidos();
-    editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'raro', costo: 'pago', acceso: 'gratuito' }));
-    esperarError(validar(d), 'C15', /se contradicen/, 'raro');
-  });
-
-  test('costo mixto admite cualquier acceso, y no-verificado no contradice', () => {
-    for (const acceso of ['gratuito', 'pago', 'no-verificado']) {
-      const d = datosValidos();
-      editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'otro', costo: 'mixto', acceso }));
-      sinErrores(validar(d));
-    }
-    const d = datosValidos();
-    editarYaml(d, RUTA.recursos, (l) => l.push({ ...l[0], id: 'otro', costo: 'pago', acceso: 'no-verificado' }));
-    sinErrores(validar(d));
-    assert.ok(true);
+    assert.doesNotMatch(d.get(RUTA.recursos)!, /costo/);
+    sinProblemas(validar(d));
   });
 });
