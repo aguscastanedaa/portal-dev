@@ -205,6 +205,36 @@ button.secundario {
   font-weight: 600;
 }
 
+.etapas {
+  margin-top: 0.75rem;
+}
+
+.etapas summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: 0 0.75rem;
+  border-radius: var(--radio-boton);
+  color: var(--texto-medio);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-etapas {
+  gap: 0.125rem;
+  padding-left: 0.5rem;
+}
+
+.menu-etapas a {
+  font-size: 0.8125rem;
+}
+
+.menu-etapas .codigo {
+  margin-right: 0.375rem;
+  font-weight: 700;
+}
+
 .avance-global {
   margin-top: auto;
   padding: 0.75rem;

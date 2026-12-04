@@ -10,9 +10,11 @@ import '../styles/global.css';
 interface Props {
   titulo: string;
   seccion?: Seccion | undefined;
+  /** Id de la etapa a la que pertenece la página, si pertenece a alguna. */
+  etapa?: string | undefined;
 }
 
-const { titulo, seccion } = Astro.props;
+const { titulo, seccion, etapa } = Astro.props;
 const { catalogo, etapas, unidades, subtemas } = await leerContenido();
 const inicial = avanceGlobal(catalogo, documentoVacio());
 // "<" escapado: el JSON no puede cerrar la etiqueta <script>.
@@ -42,7 +44,7 @@ const idsJson = json({
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <div class="marco">
-      <BarraLateral seccion={seccion}>
+      <BarraLateral seccion={seccion} etapa={etapa} etapas={etapas.map((e) => ({ id: e.data.id, titulo: e.data.titulo }))}>
         <div class="avance-global">
           <p>Avance global: <strong data-global="porcentaje">{porcentaje(inicial.fraccion)}</strong></p>
           <div class="barra" aria-hidden="true"><span data-global="barra"></span></div>

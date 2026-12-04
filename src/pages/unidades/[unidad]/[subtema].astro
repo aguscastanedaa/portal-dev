@@ -96,7 +96,7 @@ const referencias = ordenarReferencias(subtema.referencias).map((r) => ({
 }));
 ---
 
-<Base titulo={subtema.titulo} seccion="unidades">
+<Base titulo={subtema.titulo} seccion="unidades" etapa={etapa.id}>
   <Migas
     pasos={[
       { texto: 'Unidades', ruta: '/unidades' },

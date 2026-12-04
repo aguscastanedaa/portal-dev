@@ -72,7 +72,7 @@ const tarjetas = await Promise.all(
 );
 ---
 
-<Base titulo={unidad.titulo} seccion="unidades">
+<Base titulo={unidad.titulo} seccion="unidades" etapa={etapa.id}>
   <Migas
     pasos={[
       { texto: 'Unidades', ruta: '/unidades' },

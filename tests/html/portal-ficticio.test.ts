@@ -170,7 +170,7 @@ describe('página de subtema', () => {
 
   test('migas y pestañas con la actual marcada', async () => {
     const html = await pagina(ruta);
-    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › Unidad alfa \(parcial\) › Subtema ficticio completo/);
+    assert.match(texto(trozo(html, '<nav class="migas"', '</nav>')), /Unidades › E0 Etapa ficticia cero › Unidad alfa \(parcial\) › Subtema ficticio completo/);
     const pestanas = trozo(html, 'aria-label="Subtemas de la unidad"', '</nav>');
     assert.equal(veces(pestanas, /<a href=/g), 3);
     assert.equal(veces(pestanas, /aria-current="page"/g), 1);
@@ -180,7 +180,7 @@ describe('página de subtema', () => {
   test('Requiere: nada; otro de la unidad; y uno de otra unidad con su nombre', async () => {
     const requiere = async (r: string) => texto(trozo(await pagina(r), '<div class="requiere"', '<div class="columnas"'));
     assert.match(await requiere(ruta), /Requiere: ningún subtema previo\./);
-    assert.match(await requiere('unidades/e0-alfa/e0-alfa-segundo'), /Requiere: Subtema ficticio completo Estado: No iniciado/);
+    assert.match(await requiere('unidades/e0-alfa/e0-alfa-segundo'), /Requiere: 1. Subtema ficticio completo Estado: No iniciado/);
     assert.match(
       await requiere('unidades/e0-beta/e0-beta-uno'),
       /Subtema ficticio completo \(unidad Unidad alfa \(parcial\)\) Estado: No iniciado/,

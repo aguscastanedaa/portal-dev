@@ -1,11 +1,16 @@
 ---
 export type Seccion = 'roadmap' | 'bibliografia' | 'unidades' | 'glosario';
 
+import { codigoDeEtapa } from '../lib/progreso/textos.ts';
+
 interface Props {
   seccion?: Seccion | undefined;
+  /** Etapa a la que pertenece la página (la de una etapa, una unidad o un subtema). */
+  etapa?: string | undefined;
+  etapas?: { id: string; titulo: string }[];
 }
 
-const { seccion } = Astro.props;
+const { seccion, etapa, etapas = [] } = Astro.props;
 const secciones: { id: Seccion; nombre: string }[] = [
   { id: 'roadmap', nombre: 'Roadmap' },
   { id: 'bibliografia', nombre: 'Bibliografía' },
@@ -38,6 +43,22 @@ const actual = (id: Seccion) => (ruta === `/${id}` ? 'page' : id === seccion ? '
         ))}
       </ul>
     </nav>
+    {etapas.length > 0 && (
+      <nav aria-label="Índice de etapas" class="etapas">
+        <details open={etapa !== undefined} data-menu-etapas>
+          <summary>Índice de etapas</summary>
+          <ul class="menu menu-etapas">
+            {etapas.map((e) => (
+              <li>
+                <a href={`/etapas/${e.id}`} aria-current={ruta === `/etapas/${e.id}` ? 'page' : e.id === etapa ? 'true' : undefined}>
+                  <span class="codigo">{codigoDeEtapa(e.id)}</span> {e.titulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
+    )}
     <slot />
   </div>
 </header>
