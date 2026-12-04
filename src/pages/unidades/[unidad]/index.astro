@@ -1,13 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Borrador from '../../../components/Borrador.astro';
+import IndiceDeSubtemas from '../../../components/IndiceDeSubtemas.astro';
 import EtiquetaProfundidad from '../../../components/EtiquetaProfundidad.astro';
 import Migas from '../../../components/Migas.astro';
 import Base from '../../../layouts/Base.astro';
 import { analizarPresentacion, reemplazarMarcas } from '../../../lib/contenido/presentacion.ts';
 import { codigoDeEtapa, NOMBRE_DE_ESTADO_DE_SUBTEMA, rotuloDeUnidad } from '../../../lib/progreso/textos.ts';
 import { documentoVacio } from '../../../lib/progreso/tipos.ts';
-import { leerContenido, leerCuestionarios, leerMaterial } from '../../../lib/sitio/contenido.ts';
+import { leerContenido, leerCuestionarios, leerIndices, leerMaterial } from '../../../lib/sitio/contenido.ts';
 import { insigniaDeAcceso } from '../../../lib/sitio/acceso.ts';
 import { enlaceAFuente } from '../../../lib/sitio/fuentes.ts';
 import {
@@ -19,6 +20,7 @@ import {
   textoDeParte,
 } from '../../../lib/sitio/lectura.ts';
 import { fragmentoAHtml } from '../../../lib/sitio/markdown.ts';
+import { resumirIndice, textoDeDuracion, textoDeResumen } from '../../../lib/sitio/plan.ts';
 import { NOMBRE_DE_PROFUNDIDAD } from '../../../lib/sitio/textos.ts';
 
 export async function getStaticPaths() {
@@ -41,6 +43,8 @@ const etapa = etapas.find((e) => e.data.id === unidad.etapa)!.data;
 const enCatalogo = catalogo.flatMap((e) => e.unidades).find((u) => u.id === unidad.id)!;
 const nombrar = crearNombrador(material.terminos, material.titulosDeRecursos);
 const descripcion = await fragmentoAHtml(entrada.body ?? '', nombrar, { prefijo: 'u-', bajar: 0, minimo: 2 });
+const indice = (await leerIndices()).get(unidad.id);
+const resumen = resumirIndice(indice);
 const preguntas = (await leerCuestionarios()).get(unidad.id)?.length ?? 0;
 
 const tarjetas = await Promise.all(
@@ -89,7 +93,22 @@ const tarjetas = await Promise.all(
   </p>
   <div class="descripcion markdown" set:html={descripcion} />
 
-  {tarjetas.length === 0 && <p class="tarjeta">Todavía no hay subtemas en esta unidad.</p>}
+  <section class="tarjeta indice-unidad" aria-labelledby="indice">
+    <h2 id="indice">Índice de la unidad</h2>
+    {indice ? (
+      <Fragment>
+        <p class="secundario-texto resumen-indice" data-resumen-indice={unidad.id}>
+          {textoDeResumen(resumen)} · unos {textoDeDuracion(resumen.minutos)} en total
+        </p>
+        <IndiceDeSubtemas entradas={indice} unidad={unidad.id} etiqueta={`Subtemas de ${unidad.titulo}`} />
+      </Fragment>
+    ) : (
+      <p>Subtemas por definir.</p>
+    )}
+  </section>
+
+  {tarjetas.length === 0 && <p class="tarjeta">Todavía no hay subtemas escritos en esta unidad.</p>}
+  {tarjetas.length > 0 && <h2 class="escritos">Subtemas escritos</h2>}
 
   <ol class="subtemas">
     {tarjetas.map((s) => (
@@ -169,6 +188,20 @@ const tarjetas = await Promise.all(
 </Base>
 
 <style>
+  .indice-unidad {
+    max-width: 48rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .resumen-indice {
+    margin: 0 0 0.5rem;
+  }
+
+  h2.escritos {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
   .datos {
     display: flex;
     flex-wrap: wrap;

@@ -1,6 +1,7 @@
 /** Carga el contenido para las páginas (solo se ejecuta al compilar o en `dev`). */
 import { getCollection } from 'astro:content';
 import { construirCatalogo } from '../progreso/catalogo.ts';
+import { construirIndices } from './plan.ts';
 
 async function cargar() {
   const [etapas, unidades, subtemas] = await Promise.all([
@@ -58,4 +59,13 @@ export async function leerMaterial() {
 export async function leerGlosario() {
   const glosario = await getCollection('glosario');
   return glosario.map((t) => t.data).sort((a, b) => a.termino.localeCompare(b.termino, 'es', { sensitivity: 'base' }));
+}
+
+/** El índice de subtemas (plan + lo escrito) de cada unidad que tiene plan, por id de unidad. */
+export async function leerIndices() {
+  const { unidades, subtemas } = await leerContenido();
+  return construirIndices(
+    unidades.map((u) => u.data),
+    subtemas.map((s) => s.data),
+  );
 }
