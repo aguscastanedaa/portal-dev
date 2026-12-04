@@ -1,0 +1,124 @@
+---
+/**
+ * M6: cómo está organizado el portal, explicado con cajas anidadas y un texto equivalente.
+ * Cantidades calculadas de los datos que recibe.
+ */
+interface Props {
+  etapas: number;
+  unidades: number;
+  subtemas: number;
+  escritos: number;
+}
+
+const { etapas, unidades, subtemas, escritos } = Astro.props;
+
+const niveles = [
+  { clave: 'etapa', nombre: 'Etapa', texto: 'Un tramo del recorrido con su objetivo, sus requisitos y una prueba al final.', cuantas: `${etapas} en total` },
+  { clave: 'unidad', nombre: 'Unidad', texto: 'Un tema dentro de la etapa. Tiene un índice de subtemas y un cuestionario de repaso.', cuantas: `${unidades} en total` },
+  { clave: 'subtema', nombre: 'Subtema', texto: 'La pieza que se estudia de una vez: presentación, lectura, consignas y un estado tuyo.', cuantas: `${subtemas} planificados, ${escritos} escritos` },
+];
+---
+
+<section class="tarjeta organizado" id="como-se-organiza" aria-labelledby="titulo-organizado" data-como-se-organiza>
+  <h2 id="titulo-organizado">Cómo está organizado</h2>
+  <p class="secundario-texto">Como el índice de un libro: de lo más grande a lo más chico. Cada paso se abre en una página con su índice.</p>
+  <ol class="niveles">
+    {niveles.map((n, i) => (
+      <li class={`nivel nivel-${n.clave}`} data-nivel={n.clave}>
+        <div class="caja">
+          <p class="nombre"><span class="numero" aria-hidden="true">{i + 1}</span> {n.nombre} <span class="cuantas">({n.cuantas})</span></p>
+          <p class="texto">{n.texto}</p>
+        </div>
+        {i < niveles.length - 1 && (
+          <svg class="flecha" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+            <path d="M12 4v13m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        )}
+      </li>
+    ))}
+  </ol>
+  <p class="secundario-texto">
+    Los subtemas «por escribir» ya figuran en el índice, con su alcance, para que veas qué viene. Se estudian en el orden del
+    índice y cada uno indica qué subtemas requiere.
+  </p>
+</section>
+
+<style>
+  .organizado {
+    max-width: 48rem;
+    margin-top: 1.5rem;
+  }
+
+  .organizado p {
+    margin: 0 0 0.75rem;
+  }
+
+  .niveles {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nivel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .caja {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 2px solid var(--borde-control);
+    border-radius: var(--radio-tarjeta);
+    background: var(--fondo-tarjeta);
+  }
+
+  .nivel-etapa .caja {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+  }
+
+  .nivel-subtema .caja {
+    border-style: dotted;
+  }
+
+  .caja p {
+    margin: 0;
+  }
+
+  .nombre {
+    font-weight: 700;
+  }
+
+  .numero {
+    display: inline-block;
+    min-width: 1.5rem;
+    margin-right: 0.25rem;
+    border-radius: 50%;
+    background: var(--acento);
+    color: #fff;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .cuantas {
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .texto {
+    margin-top: 0.125rem;
+    color: var(--texto-medio);
+    font-size: 0.9375rem;
+  }
+
+  .flecha {
+    color: var(--acento);
+  }
+</style>

@@ -699,3 +699,78 @@ describe('acceso gratuito o de pago (ADR 009)', () => {
     assert.match(glosario, /class="insignia-acceso acceso-gratuito"/);
   });
 });
+
+describe('índice de subtemas (M6)', () => {
+  test('la unidad lista todos los subtemas del plan en orden, escritos y por escribir', async () => {
+    const html = await pagina('unidades/e0-alfa');
+    const indice = trozo(html, 'data-indice-de="e0-alfa"', '</ol>');
+    assert.equal(veces(indice, /<li class="(escrito|por-escribir)"/g), 5);
+    assert.equal(veces(indice, /<li class="escrito"/g), 3);
+    assert.equal(veces(indice, /<li class="por-escribir"/g), 2);
+    const orden = [...indice.matchAll(/data-indice-subtema="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(orden, ['e0-alfa-primero', 'e0-alfa-segundo', 'e0-alfa-visor', 'e0-alfa-pendiente-uno', 'e0-alfa-pendiente-dos']);
+    assert.match(texto(trozo(html, 'data-resumen-indice="e0-alfa"', '</p>')), /5 subtemas: 3 escritos, 2 por escribir · unos 6 h 15 min en total/);
+  });
+
+  test('un subtema escrito lleva enlace; uno por escribir, no, y dice «Por escribir» con texto', async () => {
+    const indice = trozo(await pagina('unidades/e0-alfa'), 'data-indice-de="e0-alfa"', '</ol>');
+    const escrito = trozo(indice, 'data-indice-subtema="e0-alfa-primero"', '</li>');
+    assert.match(escrito, /<a class="titulo" href="\/unidades\/e0-alfa\/e0-alfa-primero">/);
+    assert.match(texto(escrito), /Escrito/);
+    const pendiente = trozo(indice, 'data-indice-subtema="e0-alfa-pendiente-uno"', '</li>');
+    assert.match(pendiente, /<span class="titulo">Subtema ficticio pendiente uno<\/span>/);
+    assert.doesNotMatch(pendiente, /<a class="titulo"/);
+    assert.match(texto(pendiente), /Por escribir/);
+    assert.match(texto(pendiente), /≈ 1 h/);
+    assert.match(pendiente, /<span aria-hidden="true">○ <\/span>/);
+  });
+
+  test('requisitos con número, y los de otra unidad lo dicen', async () => {
+    const indice = trozo(await pagina('unidades/e0-alfa'), 'data-indice-de="e0-alfa"', '</ol>');
+    assert.match(texto(trozo(indice, 'data-indice-subtema="e0-alfa-segundo"', '</li>')), /Requiere: 1\. Subtema ficticio completo/);
+    assert.match(texto(trozo(indice, 'data-indice-subtema="e0-alfa-pendiente-dos"', '</li>')), /Requiere: 2\. Beta dos \(otra unidad\)/);
+  });
+
+  test('la etapa muestra el índice de cada unidad y la suma de sus planes', async () => {
+    const html = await pagina('etapas/e0');
+    assert.match(texto(html), /9 subtemas: 6 escritos, 3 por escribir/);
+    assert.equal(veces(html, /data-indice-de="/g), 2);
+    assert.match(texto(trozo(html, 'data-unidad-del-indice="e0-beta"', '</li>\n')), /4 subtemas: 3 escritos, 1 por escribir/);
+  });
+
+  test('una unidad planificada sin plan dice «Subtemas por definir»; /unidades y el roadmap suman', async () => {
+    assert.match(texto(trozo(await pagina('etapas/e1'), 'data-unidad-del-indice="e1-gama"', '</li>\n')), /Subtemas por definir/);
+    const unidades = await pagina('unidades');
+    assert.match(texto(trozo(unidades, 'data-unidad="e0-alfa"', '</li>')), /5 subtemas: 3 escritos, 2 por escribir/);
+    assert.match(texto(trozo(unidades, 'data-unidad="e1-gama"', '</li>')), /Subtemas por definir/);
+    assert.match(texto(trozo(await pagina('roadmap'), 'data-resumen-indice="e0"', '</td>')), /9 subtemas: 6 escritos, 3 por escribir/);
+  });
+
+  test('el subtema dice su lugar y enlaza al anterior y al siguiente; los por escribir no tienen enlace', async () => {
+    const medio = trozo(await pagina('unidades/e0-alfa/e0-alfa-segundo'), 'class="navegacion"', '</nav>');
+    assert.match(texto(medio), /Subtema 2 de 5/);
+    assert.match(medio, /rel="prev" href="\/unidades\/e0-alfa\/e0-alfa-primero"/);
+    assert.match(medio, /rel="next" href="\/unidades\/e0-alfa\/e0-alfa-visor"/);
+    const ultimoEscrito = trozo(await pagina('unidades/e0-alfa/e0-alfa-visor'), 'class="navegacion"', '</nav>');
+    assert.doesNotMatch(ultimoEscrito, /rel="next"/);
+    assert.match(texto(ultimoEscrito), /Siguiente: 4\. Subtema ficticio pendiente uno \(por escribir\)/);
+    const primero = trozo(await pagina('unidades/e0-alfa/e0-alfa-primero'), 'class="navegacion"', '</nav>');
+    assert.match(texto(primero), /Es el primer subtema de la unidad\./);
+  });
+
+  test('la barra lateral lista las etapas (plegable, sin script) y enlaza «¿Cómo se organiza?»', async () => {
+    const html = await pagina('unidades/e0-alfa');
+    const etapas = trozo(html, 'aria-label="Índice de etapas"', '</nav>');
+    assert.match(etapas, /<details open/);
+    assert.match(etapas, /href="\/etapas\/e0" aria-current="true"/);
+    assert.match(html, /<a href="\/roadmap#como-se-organiza">¿Cómo se organiza\?<\/a>/);
+    assert.doesNotMatch(trozo(await pagina('bibliografia'), 'aria-label="Índice de etapas"', '</nav>'), /<details open/);
+  });
+
+  test('el roadmap explica cómo está organizado con tres niveles y flechas decorativas', async () => {
+    const caja = trozo(await pagina('roadmap'), 'data-como-se-organiza', '</section>');
+    assert.equal(veces(caja, /<li class="nivel /g), 3);
+    assert.equal(veces(caja, /<svg class="flecha"[^>]*aria-hidden="true"/g), 2);
+    assert.match(texto(caja), /Subtema \(\d+ planificados, \d+ escritos\)/);
+  });
+});
