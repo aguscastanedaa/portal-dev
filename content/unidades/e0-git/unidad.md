@@ -23,10 +23,10 @@ subtemasPlan:
     requiere: [e0-git-concepto-config, e0-terminal-archivos-comandos, e0-terminal-redireccion-pipes]
   - id: e0-git-ramas-merge
     titulo: "Ramas y fusión"
-    alcance: "Ramas, fusión y resolución de conflictos."
+    alcance: "Qué es una rama, crear y cambiar de rama, fusionar (avance rápido y commit de fusión), resolver conflictos y abortar una fusión."
     lectura: "Pro Git, cap. 3."
     nivel: F
-    minutos: 90
+    minutos: 100
     requiere: [e0-git-commits-historial]
   - id: e0-git-remotos
     titulo: "Repositorios remotos"

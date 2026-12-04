@@ -109,3 +109,57 @@ preguntas:
       - id: d
         texto: "Git busca los archivos de la carpeta y muestra cada uno como si fuera un commit del historial"
         error: "Cree que el historial sale de los archivos; sale de los commits guardados en .git."
+  - id: q7
+    subtema: e0-git-ramas-merge
+    tipo: razonamiento
+    enunciado: "Creás la rama arreglo desde main y hacés un commit en arreglo. Sin tocar main, volvés con git switch main y escribís git merge arreglo. ¿Qué pasa?"
+    correcta: b
+    explicacion: "main no tuvo commits propios desde que se creó arreglo, así que Git no tiene nada que juntar: solo mueve el nombre main hasta el commit de arreglo (avance rápido, Fast-forward). No hace falta un commit de fusión."
+    opciones:
+      - id: a
+        texto: "Git crea un commit de fusión nuevo con dos commits anteriores, porque toda fusión necesita uno propio que junte las dos ramas en la historia"
+        error: "Cree que toda fusión crea un commit nuevo; el avance rápido solo mueve el nombre de la rama."
+      - id: b
+        texto: "main avanza hasta el commit de arreglo sin crear ningún commit nuevo, porque main no tuvo cambios propios desde la separación"
+      - id: c
+        texto: "Aparece un conflicto en el archivo cambiado, porque las dos ramas salen del mismo commit y Git no sabe cuál elegir"
+        error: "Confunde partir del mismo commit con cambiar las mismas líneas; un conflicto necesita cambios en las dos ramas."
+      - id: d
+        texto: "No pasa nada y Git avisa que ya está todo al día, porque arreglo quedó incluida en main desde que la creaste"
+        error: "Cree que crear una rama la incluye en la otra; los commits nuevos de arreglo no están en main hasta fusionar."
+  - id: q8
+    subtema: e0-git-ramas-merge
+    tipo: razonamiento
+    enunciado: "Después de git merge otra, git status dice «both modified: titulo.txt» y el archivo tiene las líneas <<<<<<< HEAD, ======= y >>>>>>> otra, con un texto de cada lado. ¿Cómo terminás la fusión?"
+    correcta: c
+    explicacion: "Las tres líneas son marcadores de conflicto: Git no eligió nada. Hay que dejar el texto final en el archivo, sin los marcadores, avisar que está resuelto con git add y cerrar con git commit."
+    opciones:
+      - id: a
+        texto: "Escribís git commit directamente: Git ya eligió una de las dos versiones y las tres líneas son solo un aviso para que lo sepas"
+        error: "Cree que Git decidió solo; con un conflicto no eligió nada y se niega a guardar mientras el archivo no esté marcado como resuelto."
+      - id: b
+        texto: "Borrás la rama otra con git branch -d, así el conflicto desaparece y no hace falta tocar el archivo que quedó con las marcas"
+        error: "Cree que el conflicto depende de que exista la otra rama; la fusión sigue a medias y el archivo conserva las marcas."
+      - id: c
+        texto: "Dejás en el archivo el texto final sin las tres líneas de marcas, y después hacés git add titulo.txt y git commit para cerrar"
+      - id: d
+        texto: "Repetís git merge otra hasta que las tres líneas desaparezcan solas, porque Git va resolviendo un poco en cada intento"
+        error: "Cree que Git resuelve de a poco; repetir la fusión no cambia el archivo, la decisión es tuya."
+  - id: q9
+    subtema: e0-git-ramas-merge
+    tipo: razonamiento
+    enunciado: "Estás en main con un cambio sin guardar en receta.txt. Escribís git switch pruebas y Git responde «Your local changes to the following files would be overwritten by checkout: receta.txt». ¿Qué significa?"
+    correcta: d
+    explicacion: "receta.txt es distinto en main y en pruebas, y cambiar de rama pisaría tu cambio sin guardar, así que Git se niega. Hay que guardar el cambio con un commit, o descartarlo con git restore, antes de cambiar."
+    opciones:
+      - id: a
+        texto: "La rama pruebas todavía no existe, y para poder cambiar hay que crearla antes con git switch -c pruebas desde main"
+        error: "Confunde el error con el de una rama inexistente, que dice «invalid reference»; esta rama existe."
+      - id: b
+        texto: "receta.txt quedó con un conflicto de fusión y hay que borrar las líneas de marcas que Git escribió antes de poder seguir"
+        error: "Cree que hay un conflicto; no hubo ninguna fusión, solo un cambio sin guardar."
+      - id: c
+        texto: "Cambiar de rama con archivos modificados solo lo puede hacer una persona administradora del repositorio, no cualquiera"
+        error: "Inventa un permiso especial; Git no pide privilegios, solo protege tu cambio sin guardar."
+      - id: d
+        texto: "Tu cambio sin guardar se perdería porque receta.txt es distinto en pruebas: hay que guardarlo o descartarlo primero"

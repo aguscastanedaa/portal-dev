@@ -343,3 +343,51 @@
   ejemplo: "Al agregar una línea al final de nota.txt, la diferencia muestra solo esa línea con un +."
   vease: [archivo]
   alias: [diff]
+
+# Subtema e0-git-ramas-merge
+- id: rama
+  termino: rama
+  definicion: "Una línea de {{t:historial}} dentro de un {{t:repositorio}}: un nombre que apunta a un {{t:commit}} y se mueve al commit nuevo cada vez que se guarda uno estando en ella."
+  ejemplo: "La rama pruebas guarda tus experimentos sin tocar la rama main."
+  vease: [commit, historial, repositorio]
+  alias: [branch]
+
+- id: head
+  termino: HEAD
+  definicion: "La marca con que {{t:git}} señala dónde estás parado: normalmente, la {{t:rama}} actual y su último {{t:commit}}."
+  ejemplo: "En git log --oneline, (HEAD -> main) indica que estás en la rama main."
+  vease: [rama, commit]
+
+- id: fusion
+  termino: fusión
+  definicion: "Juntar en la {{t:rama}} actual los {{t:commit}} de otra rama."
+  ejemplo: "git merge pruebas trae a tu rama lo que hiciste en pruebas."
+  vease: [rama, commit]
+  alias: [merge, fusionar]
+
+- id: avance-rapido
+  termino: avance rápido
+  definicion: "Una {{t:fusion}} que no necesita un {{t:commit}} nuevo porque la rama actual no tuvo cambios propios; {{t:git}} solo mueve su nombre hasta el último commit de la otra."
+  ejemplo: "Si main no cambió mientras trabajabas en otra rama, fusionarla es un avance rápido."
+  vease: [fusion, commit]
+  alias: [fast-forward]
+
+- id: commit-de-fusion
+  termino: commit de fusión
+  definicion: "El {{t:commit}} que {{t:git}} crea al hacer una {{t:fusion}} de dos ramas que avanzaron por separado; tiene dos commits anteriores."
+  ejemplo: "git log --graph lo muestra como el punto donde dos líneas de historia se juntan."
+  vease: [commit, fusion]
+  alias: [merge commit]
+
+- id: conflicto
+  termino: conflicto
+  definicion: "Situación en que una {{t:fusion}} no puede decidir sola porque las dos ramas cambiaron las mismas líneas de un {{t:archivo}}; hay que elegir el resultado a mano."
+  ejemplo: "Dos ramas cambian el título de titulo.txt de manera distinta y Git avisa CONFLICT al fusionarlas."
+  vease: [fusion, archivo]
+  alias: [conflicto de fusión, merge conflict]
+
+- id: marcadores-de-conflicto
+  termino: marcadores de conflicto
+  definicion: "Las líneas <<<<<<<, ======= y >>>>>>> que {{t:git}} escribe dentro de un {{t:archivo}} en {{t:conflicto}} para separar las dos versiones; hay que borrarlas al resolver."
+  ejemplo: "Entre <<<<<<< HEAD y ======= está la versión de tu rama; entre ======= y >>>>>>> otra, la de la otra rama."
+  vease: [conflicto, archivo]
