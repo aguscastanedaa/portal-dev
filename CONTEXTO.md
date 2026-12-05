@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Última actualización: 2026-12-03 (R1: acceso gratuito o de pago y fuentes nuevas).
+Última actualización: 2026-12-05 (C6: ajustes finales de E0, prueba de etapa y cierre del primer entregable).
 
 ## Qué es
 
@@ -37,7 +37,7 @@ Respondidas por el usuario:
 - La columna "Contenido" del roadmap usa el texto de la maqueta; la lista completa del documento de diseño está en el objetivo de cada etapa.
 - E5 tiene profundidad **P** (el documento de diseño dice "P/F").
 
-Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad) [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md) (enlaces a fuentes, cuadros destacados, portada y tipografía) [ADR 009](docs/adr/009-acceso-gratuito-o-de-pago-y-fuentes.md) (acceso gratuito o de pago, lecturas obligatorias gratuitas y criterios para sumar fuentes), [ADR 010](docs/adr/010-plan-de-subtemas-por-unidad.md) (plan de subtemas) y [ADR 011](docs/adr/011-preguntas-por-unidad-y-cuestionario-por-subtema.md) (cantidad de preguntas por unidad y cuestionario por subtema). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
+Técnicas, ver [ADR 001](docs/adr/001-herramientas.md), [ADR 002](docs/adr/002-estados-y-progreso.md), [ADR 003](docs/adr/003-interfaz-m1.md) (aspecto y estructura), [ADR 004](docs/adr/004-unidades-y-subtema.md) (unidades y subtema), [ADR 005](docs/adr/005-visor.md) (visor) y [ADR 006](docs/adr/006-cuestionario-y-progreso-portatil.md) (cuestionario y progreso portátil) [ADR 007](docs/adr/007-glosario-menu-copia-y-accesibilidad.md) (glosario, menú del celular, copia antes de importar y accesibilidad) [ADR 008](docs/adr/008-cuadros-portada-enlaces-y-tipografia.md) (enlaces a fuentes, cuadros destacados, portada y tipografía) [ADR 009](docs/adr/009-acceso-gratuito-o-de-pago-y-fuentes.md) (acceso gratuito o de pago, lecturas obligatorias gratuitas y criterios para sumar fuentes), [ADR 010](docs/adr/010-plan-de-subtemas-por-unidad.md) (plan de subtemas) [ADR 011](docs/adr/011-preguntas-por-unidad-y-cuestionario-por-subtema.md) (cantidad de preguntas por unidad y cuestionario por subtema), [ADR 012](docs/adr/012-prueba-de-etapa-y-requisito-previo.md) (prueba de etapa con requisito previo) y [ADR 013](docs/adr/013-horas-de-e0-y-corredor-determinista.md) (horas de E0 y corredor de navegador determinista). M0 fue aprobado, incluidos los campos agregados y los ids de las unidades; M1, M2, la parte A de M2.1 y M3 también.
 
 Aprobadas tras M0 (ya en la especificación v1.1.1): unidad `parcial` (C1), `subtemasPlanificados` y `opcional` (C12), build que falla ante recursos `no-verificado` (C13), `id` de referencia (C14), prueba de E0 sin IA, Ubuntu en WSL2, y los tipos `rfc` y `repositorio` en el filtro "Documentación".
 
@@ -123,6 +123,7 @@ Agregados a los documentos de referencia:
 | `resumen` (obligatorio) | subtema | Tarjeta del subtema (especificación 5.5) |
 | `tipo: razonamiento` o `recuerdo` (opcional) | pregunta | Aviso de C4 por exceso de recuerdo |
 | `parte` opcional si `parteTipo: completo` | referencia | "Sin parte" (especificación 8) |
+| `requisitoPrevioDePrueba` (opcional, Markdown) | etapa | Lo que hay que tener antes de empezar el reloj de la prueba; la página lo muestra antes del texto de la prueba (ADR 012) |
 
 La profundidad de una unidad no se guarda: es la de su etapa. El listado de unidades es **orientativo**.
 
@@ -188,17 +189,18 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | C3 | Parte A: [procedimiento para escribir un subtema](docs/contenido/procedimiento-subtema.md) y ajustes al subtema 3. Parte B: subtemas 6 y 7 de E0 (`e0-git-concepto-config` y `e0-git-commits-historial`), con comandos ejecutados en Ubuntu y prueba de navegador `probar-c3.mjs` | Hecho; falta la lectura del usuario |
 | C4 | Parte A: regla de preguntas por unidad (mínimo 8, máximo el mayor entre 12 y 3 por subtema escrito; cada subtema escrito con al menos 3), duración unificada y cuestionario por subtema ([ADR 011](docs/adr/011-preguntas-por-unidad-y-cuestionario-por-subtema.md)). Parte B: subtemas 4 y 5 de E0 (`e0-terminal-permisos-procesos` y `e0-terminal-entorno-scripts`), con sesiones reales en pseudo-terminal en Ubuntu. `e0-terminal` pasa a `escrita`. Prueba de navegador `probar-c4.mjs` (elección del alcance) y `probar-c4t.mjs` (subtemas 4 y 5 y cuestionarios por subtema) | Hecho; falta la lectura del usuario |
 | C5 | Parte A: ajustes de C4 (diapositiva `&&` y `||` en el subtema 5, opciones de las preguntas de `e0-terminal` rebalanceadas, `TTY` y `TIME` explicadas, «Mejor resultado» por alcance, ADR 011). Parte B: subtemas 8 y 9 de E0 (`e0-git-ramas-merge` y `e0-git-remotos`, con SSH mínimo), con sesiones reales en pseudo-terminal en Ubuntu. `e0-git` pasa a `escrita`. Prueba de navegador `probar-c5.mjs` | Hecho; falta la lectura del usuario y probar lo marcado «no probado» (cuenta de GitHub) |
+| C6 | Parte A: diapositiva «Conectar un repositorio que ya existe» (`git remote add`, `git push -u`) en el subtema 9 (26 diapositivas, 49,9 min), nota de `--global`, referencias reabiertas y corredor de navegador determinista (A4, ADR 013). Parte B: prueba de etapa de E0 («Mini proyecto de E0: inventario, permisos y Git», texto del mentor) y campo `requisitoPrevioDePrueba` (ADR 012). Parte C: horas de E0 a 17,7 h, prueba de navegador `probar-c6.mjs` (recorrido completo de E0), README y cierre | Hecho; falta la lectura del usuario y probar lo marcado «no probado» (cuenta de GitHub) |
 
 ## Qué sigue
 
-1. Lectura de los nueve subtemas escritos de E0 en el visor y de la propuesta de contraste ya aplicada (`--borde-control`). Del subtema 9, probar lo marcado «no probado»: cargar la clave pública en una cuenta de GitHub y `ssh -T git@github.com` (ver el [esquema](docs/contenido/e0-git-remotos-esquema.md), B7).
-2. Decidir si E0 sigue en 15 horas: con los cinco subtemas de `e0-terminal` (100, 100, 100, 100 y 90 minutos) y los cuatro de `e0-git` (90, 100, 100 y 100) el núcleo de 9 subtemas suma 880 minutos (unas 14,7 h); con la prueba y el repaso, más (estimación, no medida). Se recalcula al final, como se pidió. Las horas de E0 no se tocaron.
-3. La prueba de la etapa E0 (no empezada).
-4. Siguientes etapas: sin escribir.
+1. Lectura de los nueve subtemas escritos de E0 en el visor, de la prueba de etapa de E0 en `/etapas/e0` y de la propuesta de contraste ya aplicada (`--borde-control`). Si hace falta, reiniciar `npm run dev` para ver el contenido nuevo (un servidor ya iniciado puede seguir mostrando datos viejos de las etapas).
+2. Probar lo marcado «no probado» (lista en la parada de C6): sobre todo cargar la clave pública en una cuenta de GitHub y correr `ssh -T git@github.com`, y la variante por SSH de `git remote add`.
+3. Actualizar la especificación (`docs/referencia/`, solo el usuario): horas de E0 (17,7 h, ver ADR 013), regla de preguntas, D13 y el campo `requisitoPrevioDePrueba` (ADR 012).
+4. Siguientes etapas: sin escribir (D11: E1 después de la primera entrega).
 
 ## Pruebas
 
-`npm test` (unitarias y de HTML), `npm run check:site` (después de `build`) y `npm run test:navegador` (Edge sin ventana; ver [scripts/navegador/README.md](scripts/navegador/README.md)). La batería de navegador vive en el repositorio desde M6.
+`npm test` (unitarias y de HTML), `npm run check:site` (después de `build`) y `npm run test:navegador` (Edge sin ventana; ver [scripts/navegador/README.md](scripts/navegador/README.md)). La batería de navegador vive en el repositorio desde M6; con C6 suma 1783 comprobaciones en 21 scripts y cada ejecución usa puertos libres y perfiles propios (ADR 013). `probar-c6.mjs` es el recorrido completo de E0 con los datos reales.
 
 ## Estado del contenido
 
@@ -215,8 +217,9 @@ El progreso se guarda en el navegador (clave `formacion.progreso.v1`) por direcc
 | `e0-git-concepto-config` | `borrador`: «Control de versiones, Git y configuración inicial», 90 minutos, 27 diapositivas (44,1 min), 8 términos nuevos, 5 consignas, 3 preguntas y 3 referencias gratuitas. Todo comando del texto se ejecutó en Ubuntu salvo `sudo apt install git-all` y `git config --global ...` (no probados). [Esquema](docs/contenido/e0-git-concepto-config-esquema.md) |
 | `e0-git-commits-historial` | `borrador`: «Repositorio, cambios, historia y cómo deshacer», 100 minutos, 26 diapositivas (cerca del tope de 50 min con el contador propio; el validador no avisa), 4 términos nuevos, 5 consignas, 3 preguntas, 5 referencias obligatorias gratuitas y 1 práctica opcional. Todo comando se ejecutó en Ubuntu. [Esquema](docs/contenido/e0-git-commits-historial-esquema.md) |
 | `e0-git-ramas-merge` | `borrador`: «Ramas y fusión», 100 minutos, 25 diapositivas (48,4 min con la fórmula del validador), 7 términos nuevos, 5 consignas, 3 preguntas y 3 referencias gratuitas de Pro Git. Todo comando se ejecutó en Ubuntu; los conflictos se resuelven sin editor, con `echo` y `>`. [Esquema](docs/contenido/e0-git-ramas-merge-esquema.md) |
-| `e0-git-remotos` | `borrador`: «Repositorios remotos», 100 minutos, 25 diapositivas (49,6 min), 10 términos nuevos, 5 consignas, 3 preguntas, 4 referencias obligatorias gratuitas (3 de Pro Git y 1 de GitHub Docs) y 2 opcionales. El «remoto» es un repositorio desnudo creado por el estudiante. SSH mínimo: `ssh -V` y `ssh-keygen` con `-f` dentro de la carpeta de práctica. **No probado** (requiere cuenta de GitHub): cargar la clave pública y `ssh -T git@github.com`. [Esquema](docs/contenido/e0-git-remotos-esquema.md) |
+| `e0-git-remotos` | `borrador`: «Repositorios remotos», 100 minutos, 26 diapositivas (49,9 min; en C6 se agregó «Conectar un repositorio que ya existe»), 10 términos nuevos, 5 consignas, 3 preguntas, 4 referencias obligatorias gratuitas (3 de Pro Git y 1 de GitHub Docs) y 2 opcionales. El «remoto» es un repositorio desnudo creado por el estudiante. SSH mínimo: `ssh -V` y `ssh-keygen` con `-f` dentro de la carpeta de práctica. **No probado** (requiere cuenta de GitHub): cargar la clave pública, `ssh -T git@github.com` y `git remote add origin git@github.com:USUARIO/REPOSITORIO.git`. [Esquema](docs/contenido/e0-git-remotos-esquema.md) |
 | Cuestionario de `e0-git` | 12 preguntas: 3 de cada uno de los 4 subtemas (el máximo de la regla C4 con 4 subtemas). Se puede responder toda la unidad o un solo subtema |
+| Etapa E0 | 17,7 h estimadas (14,7 h de núcleo = 880 minutos de los 9 subtemas, 2 h de prueba y 1 h de repaso; hipótesis). Prueba de etapa cargada («Mini proyecto de E0: inventario, permisos y Git», texto del mentor) con su requisito previo; se hace fuera de la app y las preguntas de la defensa no están en el repositorio |
 | Demás subtemas y unidades | Los 9 subtemas núcleo de E0 están escritos; sin escribir, las etapas siguientes |
 
 Los cambios respecto del esquema aprobado están al final del [esquema](docs/contenido/e0-terminal-shell-basico-esquema.md). El glosario tiene 79 términos: 29 de `e0-git` (8 del subtema 6, 4 del 7, 7 del 8 y 10 del 9) y, de la terminal, 50: 20 del primer subtema, 4 del segundo, 7 del tercero, 10 del cuarto y 6 del quinto, más `archivo`, `programa` (que desde el segundo subtema se usan de verdad) y `editor de texto` (todavía sin usar).

@@ -17,6 +17,17 @@ npm run dev
 
 La terminal muestra la dirección (por defecto <http://localhost:4321>). Para detenerlo: `Ctrl+C`.
 
+## Dónde está el contenido
+
+- **`content/`** es lo que se estudia: `content/etapas/` (una por etapa, con su prueba), `content/unidades/<unidad>/` (la unidad, su cuestionario y sus subtemas con `subtema.md` y `presentacion.md`) y `content/datos/` (bibliografía en `recursos.yaml` y glosario en `glosario.yaml`). Todo está en Markdown y YAML; `npm run validate` revisa que esté bien escrito.
+- **`docs/contenido/`** tiene el procedimiento para escribir un subtema y el esquema de cada subtema ya escrito (con lo que se verificó y lo que quedó «no probado»).
+- **`docs/adr/`** explica las decisiones técnicas; **`docs/referencia/`** y **`docs/maqueta/`** son la especificación y la maqueta (solo lectura).
+- **`src/`** es la aplicación; `src/content.config.ts` conecta `content/` con Astro y los esquemas están en `src/lib/contenido/esquemas.ts`. Para estudiar no hace falta tocar `src/`.
+
+## Hacé una copia de tu progreso
+
+El progreso vive en el navegador y se pierde si borrás los datos del sitio. En la barra lateral, **Exportar progreso** descarga un `.json`: guardalo fuera del navegador. Para recuperarlo, **Importar progreso** (ver «Tu progreso» más abajo).
+
 ## Scripts
 
 | Comando | Qué hace |
