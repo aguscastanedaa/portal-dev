@@ -92,7 +92,8 @@ for (const prueba of PRUEBAS) {
   const lineasConFalla = salida.split('\n').filter((l) => /^\s*FALLA\b/.test(l) || /EXCEP/.test(l));
   if (!resumen) {
     sinResumen.push(prueba.nombre);
-    console.log(`${prueba.nombre.padEnd(10)} SIN RESUMEN (el script no terminó bien)\n${salida.slice(-600)}`);
+    const motivo = r.error ? r.error.message : r.signal ? `señal ${r.signal}` : `código de salida ${r.status}`;
+    console.log(`${prueba.nombre.padEnd(10)} SIN RESUMEN (el script no terminó bien: ${motivo})\n${salida.slice(-1200)}`);
     continue;
   }
   const [, correctas, comprobaciones, malas] = resumen.map(Number) as [number, number, number, number];

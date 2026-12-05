@@ -11,7 +11,7 @@ const { comprobar, resumen } = informe();
 const ROTULO = { MODELO: 'Modelo mental', ERROR: 'Error típico', EJEMPLO: 'Ejemplo', OJO: 'Ojo' };
 const SUBTEMAS = [
   { id: 'e0-git-ramas-merge', titulo: 'Ramas y fusión', min: '100 min estimados', preguntas: 3, diapositivas: 25 },
-  { id: 'e0-git-remotos', titulo: 'Repositorios remotos', min: '100 min estimados', preguntas: 3, diapositivas: 25 },
+  { id: 'e0-git-remotos', titulo: 'Repositorios remotos', min: '100 min estimados', preguntas: 3, diapositivas: 26 },
 ];
 const UNIDAD = 'e0-git';
 const recursos = Object.fromEntries([...readFileSync(`${repo}/content/datos/recursos.yaml`, 'utf8').matchAll(/^- id: (\S+)\n(?:.*\n)*?  url: (\S+)\n/gm)].map((m) => [m[1], m[2]]));
@@ -60,11 +60,13 @@ try {
         if (st.id === 'e0-git-remotos') {
           const d = await texto(10);
           comprobar('diapositiva 10: el envío rechazado, con el mensaje real de Git', d.titulo === 'Un envío rechazado' && d.texto.includes('[rejected]') && d.texto.includes('fetch first'), d.titulo + ' | ' + d.texto.slice(0, 100));
-          const k = await texto(15);
-          comprobar('diapositiva 15: ssh-keygen con -f dentro de la carpeta de práctica, sin tocar .ssh', k.titulo === 'Crear el par con ssh-keygen' && k.texto.includes('ssh-keygen -t ed25519 -f claves/mi_clave') && !/\/\.ssh\//.test(k.texto), k.titulo);
-          const g = await texto(18);
-          comprobar('diapositiva 18: lo que necesita GitHub está marcado como no probado', /no probado/i.test(g.titulo) && /no se probó/.test(g.texto) && /cuenta de GitHub/.test(g.texto), g.titulo);
-          const t = (await Promise.all([14, 15, 16, 17].map(texto))).map((x) => x.texto).join(' ');
+          const c = await texto(13);
+          comprobar('diapositiva 13: git remote add y git push -u, con git status y git branch -vv, y la variante de GitHub por SSH marcada como no probada', c.titulo === 'Conectar un repositorio que ya existe' && ['git remote add origin ../nuevo.git', 'git push -u origin main', 'git branch -vv', 'git status', "branch 'main' set up to track 'origin/main'", 'git@github.com:USUARIO/REPOSITORIO.git'].every((x) => c.texto.includes(x)) && /No probado/.test(c.texto), c.titulo);
+          const k = await texto(16);
+          comprobar('diapositiva 16: ssh-keygen con -f dentro de la carpeta de práctica, sin tocar .ssh', k.titulo === 'Crear el par con ssh-keygen' && k.texto.includes('ssh-keygen -t ed25519 -f claves/mi_clave') && !/\/\.ssh\//.test(k.texto), k.titulo);
+          const g = await texto(19);
+          comprobar('diapositiva 19: lo que necesita GitHub está marcado como no probado', /no probado/i.test(g.titulo) && /no se probó/.test(g.texto) && /cuenta de GitHub/.test(g.texto), g.titulo);
+          const t = (await Promise.all([15, 16, 17, 18].map(texto))).map((x) => x.texto).join(' ');
           comprobar('ninguna diapositiva de claves muestra el contenido de una clave privada', !/BEGIN OPENSSH PRIVATE KEY|PRIVATE KEY-----/.test(t) && t.includes('ssh-ed25519 AAAA'), '');
         }
       }

@@ -1,6 +1,7 @@
 // Control mínimo de Edge sin interfaz por el protocolo de depuración. Sin dependencias.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -10,7 +11,32 @@ export const PERFILES = path.join(tmpdir(), 'portal-navegador');
 
 export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function servir(raiz, puerto) {
+/**
+ * A4 (C6): antes cada script tenía puertos y perfiles de Edge fijos. Si otra ejecución (o un Edge que todavía no
+ * había terminado) usaba lo mismo, el script moría al arrancar —por ejemplo con EPERM al borrar el perfil— y el
+ * corredor lo mostraba como «SIN RESUMEN». Ahora cada ejecución pide un puerto libre al sistema y un perfil propio.
+ */
+function puertoLibre() {
+  return new Promise((ok, mal) => {
+    const servidor = net.createServer();
+    servidor.on('error', mal);
+    servidor.listen(0, '127.0.0.1', () => {
+      const { port } = servidor.address();
+      servidor.close(() => ok(port));
+    });
+  });
+}
+
+/** Termina el proceso y todo lo que lanzó (en Windows, `kill()` deja procesos hijos de Edge vivos un rato). */
+function terminarArbol(proceso) {
+  if (proceso.exitCode !== null || proceso.pid === undefined) return;
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(proceso.pid), '/T', '/F'], { stdio: 'ignore' });
+  else proceso.kill();
+}
+
+/** El argumento `puertoSugerido` se conserva por compatibilidad con los scripts, pero ya no se usa. */
+export async function servir(raiz, _puertoSugerido) {
+  const puerto = await puertoLibre();
   const proceso = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(puerto)], {
     cwd: raiz,
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
@@ -19,19 +45,23 @@ export async function servir(raiz, puerto) {
   let salida = '';
   proceso.stdout.on('data', (d) => (salida += d));
   proceso.stderr.on('data', (d) => (salida += d));
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 300 && proceso.exitCode === null; i++) {
     await esperar(200);
     try {
       const r = await fetch(`http://localhost:${puerto}/roadmap`);
-      if (r.ok) return { url: `http://localhost:${puerto}`, cerrar: () => proceso.kill(), salida: () => salida };
+      if (r.ok) return { url: `http://localhost:${puerto}`, cerrar: () => terminarArbol(proceso), salida: () => salida };
     } catch {}
   }
-  proceso.kill();
+  terminarArbol(proceso);
   throw new Error(`El servidor no respondió:\n${salida}`);
 }
 
-export async function abrirNavegador(perfil, puerto = 9333, preferencias = null) {
-  rmSync(perfil, { recursive: true, force: true });
+/** `perfilSugerido` solo da el nombre base: la carpeta real es única por proceso y por llamada. `_puertoSugerido` ya no se usa. */
+let abiertos = 0;
+export async function abrirNavegador(perfilSugerido, _puertoSugerido = 0, preferencias = null) {
+  const puerto = await puertoLibre();
+  const perfil = `${perfilSugerido}-${process.pid}-${++abiertos}`;
+  rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   mkdirSync(perfil, { recursive: true });
   if (preferencias) {
     mkdirSync(path.join(perfil, 'Default'), { recursive: true });
@@ -44,11 +74,11 @@ export async function abrirNavegador(perfil, puerto = 9333, preferencias = null)
     '--window-size=1280,800', 'about:blank',
   ], { stdio: 'ignore' });
   let version;
-  for (let i = 0; i < 100 && !version; i++) {
+  for (let i = 0; i < 300 && !version && proceso.exitCode === null; i++) {
     await esperar(200);
     try { version = await (await fetch(`http://127.0.0.1:${puerto}/json/version`)).json(); } catch {}
   }
-  if (!version) throw new Error('Edge no abrió el puerto de depuración');
+  if (!version) { terminarArbol(proceso); throw new Error('Edge no abrió el puerto de depuración'); }
 
   async function pestana() {
     const destino = await (await fetch(`http://127.0.0.1:${puerto}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -79,7 +109,7 @@ export async function abrirNavegador(perfil, puerto = 9333, preferencias = null)
       pendientes.set(++id, { ok, mal, metodo });
       ws.send(JSON.stringify({ id, method: metodo, params }));
     });
-    const evento = (metodo, ms = 10000) => new Promise((ok, mal) => {
+    const evento = (metodo, ms = 30000) => new Promise((ok, mal) => {
       const reloj = setTimeout(() => mal(new Error(`sin evento ${metodo}`)), ms);
       if (!oyentes.has(metodo)) oyentes.set(metodo, []);
       oyentes.get(metodo).push((p) => { clearTimeout(reloj); ok(p); });
@@ -142,7 +172,12 @@ export async function abrirNavegador(perfil, puerto = 9333, preferencias = null)
     return { enviar, evento, evaluar, ir, recargar, cargada, tecla, clic, empezar, captura, tamano, errores, pedidos };
   }
 
-  return { version: version.Browser, pestana, cerrar: () => proceso.kill() };
+  const cerrar = () => {
+    terminarArbol(proceso);
+    // El perfil es de esta ejecución: se borra si se puede; si Edge todavía lo tiene tomado, no importa (otro nombre la próxima vez).
+    try { rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* sin consecuencias */ }
+  };
+  return { version: version.Browser, pestana, cerrar };
 }
 
 export function informe() {

@@ -28,7 +28,7 @@ referencias:
     parte: "Capítulo 2, «Git Basics»: sección «Working with Remotes»"
     parteVerificada: true
     obligatoria: true
-    motivo: "Ver los remotos, clonar, traer con fetch y pull, enviar con push y por qué un envío se rechaza. También muestra git remote add, rename y remove, que acá no se usan. Está en inglés."
+    motivo: "Ver los remotos, clonar, traer con fetch y pull, enviar con push y por qué un envío se rechaza. También muestra git remote add (que se usa para conectar un repositorio que ya existe), rename y remove (que acá no se usan). Está en inglés."
   - id: pg-ramas-remotas
     recurso: pro-git
     parteTipo: seccion

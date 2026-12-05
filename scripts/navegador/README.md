@@ -12,6 +12,10 @@ Hace, en orden: valida el contenido, compila el sitio real (`dist/`), arma y com
 
 Opciones: `-- --solo m3,m5a-real` corre solo esos scripts; `-- --sin-compilar` reutiliza `dist/` y la copia ya armada. Las capturas van a `capturas/` (ignorada por git).
 
+## Por qué es determinista (A4, C6)
+
+Antes cada script usaba puertos y carpetas de perfil de Edge fijos. Si otra ejecución o un Edge que todavía no había terminado usaba lo mismo, el script moría al arrancar (se reprodujo con dos copias de `probar-paso2.mjs` a la vez: `EPERM` al borrar el perfil) y el corredor mostraba «SIN RESUMEN». Ahora `servir` y `abrirNavegador` piden un puerto libre al sistema, cada perfil es propio de la ejecución, al cerrar se termina todo el árbol de procesos (`taskkill /T`) y las esperas de carga son de 30 s. Los puertos y nombres que se pasan desde los scripts son solo sugerencias. Si un script no imprime su resumen, el corredor dice por qué (código de salida, señal o tiempo agotado) y muestra el final de su salida.
+
 ## Requisitos
 
 Edge instalado (en Windows) y que `npm run build` funcione. Cada script sirve el sitio con `astro preview` en un puerto libre.

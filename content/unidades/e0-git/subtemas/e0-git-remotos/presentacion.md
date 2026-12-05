@@ -31,7 +31,7 @@ Hasta ahora tu repositorio vive en una sola carpeta de una sola computadora. Par
 
 Los servicios como GitHub funcionan así: ofrecen ese lugar común por internet. Para practicar sin cuentas, ese lugar va a ser una carpeta más de tu máquina, y «la otra persona» va a ser una segunda copia tuya en otra carpeta.
 
-Note: Lo que aprendas con una carpeta vale igual con un servicio: lo único que cambia es la dirección del lugar común. Por eso conviene practicar primero así, donde nada puede salir mal fuera de tu máquina. Probalo vos: pensá con quién compartirías un proyecto y cómo se pasarían los cambios hoy.
+Note: Lo que aprendas con una carpeta vale igual con un servicio: lo único que cambia es la dirección del lugar común. Probalo vos: pensá con quién compartirías un proyecto y cómo se pasarían los cambios hoy.
 
 ---
 
@@ -51,7 +51,7 @@ HEAD  config  description  hooks  info	objects	 refs
 - `git init --bare -b main remoto.git`: crea un repositorio desnudo. `-b main` le pone nombre a su rama inicial.
 - `ls remoto.git`: adentro está lo que antes estaba escondido en `.git`.
 
-Note: Por convención, los repositorios desnudos terminan en `.git`. No lo vas a tocar a mano: solo recibe y entrega commits. En un servicio como GitHub, el repositorio que ves en la web es uno de estos. Acá hace de lugar común.
+Note: Por convención, los repositorios desnudos terminan en `.git`. No lo tocás a mano: solo recibe y entrega commits. En GitHub, el repositorio de la web es uno de estos.
 
 ---
 
@@ -115,7 +115,7 @@ branch 'main' set up to track 'origin/main'.
 - `git push -u origin main`: manda `main` a `origin`.
 - `[new branch] main -> main`: en el remoto se creó la rama `main`.
 
-Note: La identidad se pone en cada copia porque después vamos a simular a dos personas distintas; si ya tenés tu identidad global, no es necesario. La salida muestra cuántos objetos se enviaron: no hace falta entenderla, solo comprobar que no termina con un error. Tus números serán otros.
+Note: La identidad se pone en cada copia porque después vamos a simular a dos personas distintas. De la salida alcanza con comprobar que no termina con un error. Tus números serán otros.
 
 ---
 
@@ -139,7 +139,7 @@ Note: No trabajás sobre `origin/main`: se mueve sola cuando te comunicás con e
 
 ## Una segunda persona
 
-Para simular a otra persona, otra copia en otra carpeta, con otra identidad. Ya tiene la historia completa:
+Para simular a otra persona: otra copia en otra carpeta, con otra identidad. Ya tiene la historia completa:
 
 ```consola
 estudiante@equipo:~/practica/remotos/ana$ cd ..
@@ -157,7 +157,7 @@ fa88542 (HEAD -> main, origin/main, origin/HEAD) Empieza la lista
 - `git config user.name` y `user.email`: la identidad de Beto, solo en esta copia.
 - `git log --oneline`: trae el commit de Ana, con `origin/main` y `HEAD`.
 
-Note: Ana y Beto tienen carpetas distintas y no se ven entre sí: lo único que comparten es el remoto. Cada una puede hacer commits propios sin avisar. Para ver el trabajo de la otra persona hay que pasar por el remoto: una manda y la otra trae.
+Note: Ana y Beto no se ven entre sí: lo único que comparten es el remoto. Para ver el trabajo de la otra persona hay que pasar por él: una manda y la otra trae.
 
 ---
 
@@ -202,7 +202,7 @@ fa88542 (HEAD -> main) Empieza la lista
 - `git status`: «behind ... by 1 commit»: tu rama está atrás de `origin/main`.
 - `git log --oneline --all`: `origin/main` está un commit adelante de `main`.
 
-Note: `fetch` es seguro: nunca cambia tus archivos ni tu rama. Solo actualiza lo que sabés del remoto. Si el estado dice «behind», tu `main` todavía no tiene lo nuevo; falta integrarlo. El paréntesis de `git status` menciona `git pull`: es justo lo que sigue.
+Note: `fetch` nunca cambia tus archivos ni tu rama. Si el estado dice «behind», tu `main` todavía no tiene lo nuevo; falta integrarlo, y eso es `git pull`.
 
 ---
 
@@ -225,7 +225,7 @@ fa88542 Empieza la lista
 - `Fast-forward`: tu rama solo avanzó hasta `origin/main`.
 - `git log --oneline`: `main` y `origin/main` quedaron juntas.
 
-Note: Es lo mismo que ya viste en el subtema anterior: una fusión. Por eso, si tu rama no avanzó, termina en avance rápido; si las dos historias se separaron, Git se detiene y pregunta (se ve en los errores). Si preferís ver qué trajiste antes de integrar, hacé `fetch`, mirá con `git log --oneline --all` y después fusioná vos.
+Note: Es lo mismo que ya viste en el subtema anterior: una fusión. Si las dos historias se separaron, Git se detiene y pregunta (se ve en los errores). Si preferís ver qué trajiste antes de integrar, hacé `fetch`, mirá con `git log --oneline --all` y después fusioná vos.
 
 ---
 
@@ -343,28 +343,62 @@ estudiante@equipo:~/practica/remotos/ana$ git branch -r
   origin/HEAD -> origin/main
   origin/main
   origin/oferta
-estudiante@equipo:~/practica/remotos/ana$ cd ../beto
-estudiante@equipo:~/practica/remotos/beto$ git fetch
-remote: Enumerating objects: 10, done.
-remote: Counting objects: 100% (10/10), done.
-remote: Compressing objects: 100% (6/6), done.
-remote: Total 8 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
-Unpacking objects: 100% (8/8), 766 bytes | 766.00 KiB/s, done.
-From /home/estudiante/practica/remotos/remoto
-   55ab880..86afe3f  main       -> origin/main
- * [new branch]      oferta     -> origin/oferta
-estudiante@equipo:~/practica/remotos/beto$ git branch -r
-  origin/HEAD -> origin/main
-  origin/main
-  origin/oferta
 ```
 
 - `git switch -c oferta`, un archivo y un commit: una rama nueva con trabajo.
 - `git push -u origin oferta`: crea la rama en el remoto.
-- `git branch -r` en Ana: ahora hay `origin/oferta`.
-- `git fetch` y `git branch -r` en Beto: Beto también la ve.
+- `git branch -r`: ahora hay `origin/oferta`.
 
-Note: Fijate que Beto ve `origin/oferta` pero no tiene una rama `oferta` propia: lo que trajo es la rama remota. Para trabajar sobre ella tendría que crear una rama a partir de la remota; no hace falta acá.
+Note: Otra persona que haga `git fetch` va a ver `origin/oferta`, pero no una rama `oferta` propia: lo que trae es la rama remota.
+
+---
+
+## Conectar un repositorio que ya existe
+
+Hasta acá clonaste: el remoto ya existía y Git anotó `origin` solo. Si tu repositorio nace primero, el remoto se conecta después con `git remote add`, y el primer envío lleva `-u`, que guarda la relación entre tu `main` y `origin/main`.
+
+```consola
+estudiante@equipo:~/practica$ git init -q --bare -b main nuevo.git
+estudiante@equipo:~/practica$ git init -q conectar
+estudiante@equipo:~/practica$ cd conectar
+estudiante@equipo:~/practica/conectar$ git config user.name "Ana Pérez"
+estudiante@equipo:~/practica/conectar$ git config user.email ana@ejemplo.org
+estudiante@equipo:~/practica/conectar$ echo "Compras: pan" > lista.txt
+estudiante@equipo:~/practica/conectar$ git add lista.txt
+estudiante@equipo:~/practica/conectar$ git commit -m "Empieza la lista"
+[master (root-commit) 918457a] Empieza la lista
+ 1 file changed, 1 insertion(+)
+ create mode 100644 lista.txt
+estudiante@equipo:~/practica/conectar$ git branch -m main
+estudiante@equipo:~/practica/conectar$ git remote -v
+estudiante@equipo:~/practica/conectar$ git remote add origin ../nuevo.git
+estudiante@equipo:~/practica/conectar$ git remote -v
+origin	../nuevo.git (fetch)
+origin	../nuevo.git (push)
+estudiante@equipo:~/practica/conectar$ git branch -vv
+* main 918457a Empieza la lista
+estudiante@equipo:~/practica/conectar$ git push -u origin main
+To ../nuevo.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+estudiante@equipo:~/practica/conectar$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+estudiante@equipo:~/practica/conectar$ git branch -vv
+* main 918457a [origin/main] Empieza la lista
+```
+
+- `git branch -m main`: en esta máquina `git init` creó `master`; si en la tuya ya es `main`, no hace falta.
+- `git remote add origin ../nuevo.git`: agrega el remoto `origin`. Antes, `git remote -v` no mostraba nada.
+- `git branch -vv`: antes del envío, `main` no tiene relación con ningún remoto; después aparece `[origin/main]`.
+- `git push -u origin main`: manda `main` y guarda la relación; por eso `git status` ya compara con `origin/main`.
+
+> [!OJO]
+> **No probado:** con GitHub y SSH la dirección tiene otra forma. Según su documentación («Managing remote repositories»), es `git@github.com:USUARIO/REPOSITORIO.git` (USUARIO y REPOSITORIO son nombres de ejemplo), y se usaría con `git remote add origin` como arriba. Requiere cuenta y clave cargada.
+
+Note: En esta máquina `git config --get init.defaultBranch` no devolvió nada y la primera rama fue `master`: por eso hizo falta renombrarla. Pro Git y GitHub suelen escribir `git branch -M main`; la `-M` es `--move --force` (renombra aunque ya exista ese nombre) y acá alcanza `-m`, que ya conocés. Probalo vos: repetilo en una carpeta nueva y mirá `git branch -vv` antes y después de `git push -u`.
 
 ---
 
@@ -379,7 +413,7 @@ OpenSSH_10.2p1 Ubuntu-2ubuntu3.5, OpenSSL 3.5.5 27 Jan 2026
 
 - `ssh -V`: muestra la versión del programa `ssh` que trae tu Ubuntu.
 
-Note: Alcanza con saber que el programa existe en tu máquina. En vez de escribir tu contraseña cada vez, con SSH usás dos archivos que creás una sola vez. No vamos a conectarnos a ningún servicio en este subtema: practicar eso requiere una cuenta, y lo que depende de una cuenta se explica más adelante, sin ejecutarlo.
+Note: Alcanza con saber que el programa existe en tu máquina. En vez de escribir tu contraseña cada vez, con SSH usás dos archivos que creás una sola vez. No nos conectamos a ningún servicio: eso requiere una cuenta y se explica más adelante, sin ejecutarlo.
 
 ---
 
@@ -390,9 +424,9 @@ El {{t:par-de-claves}} son dos archivos que se crean juntos: uno que se guarda e
 > [!MODELO]
 > Pensalo como un candado y su llave: el candado se puede dar a cualquiera, la llave nunca sale de tus manos.
 
-Quien tenga tu clave privada puede hacerse pasar por vos. Por eso en esta presentación jamás la mostramos ni la copiamos a ningún lado.
+Quien tenga tu clave privada puede hacerse pasar por vos. Por eso jamás la mostramos ni la copiamos.
 
-Note: El candado es el archivo que se comparte; el servicio lo guarda y vos conservás la llave. Cuando te conectás, tu computadora prueba que tiene la llave que corresponde al candado que el servicio conoce, sin enviarla. El candado solo no sirve para entrar, y una llave que se filtra obliga a descartar el par y hacer uno nuevo.
+Note: El candado es el archivo que se comparte; el servicio lo guarda y vos conservás la llave. Cuando te conectás, tu computadora prueba que tiene la llave que corresponde a ese candado, sin enviarla. Una llave que se filtra obliga a descartar el par y hacer uno nuevo.
 
 ---
 
@@ -448,7 +482,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIVcBuNo9TWGC43pOdtJNaLKJhCtAakOUjZYRGlOuXy
 - `ls -l claves`: `mi_clave` tiene `rw-------`: solo tu usuario puede leerla. `mi_clave.pub` tiene `rw-r--r--`: cualquiera puede leerla.
 - `cat claves/mi_clave.pub`: la clave pública: una sola línea con el tipo de clave, el texto y el comentario.
 
-Note: La clave pública es la que se carga en el servicio. Es seguro mostrarla: sola no permite entrar. El archivo sin `.pub` es la clave privada, y **no se muestra con `cat` ni se copia**. Los permisos te lo recuerdan: ssh se niega a usar una clave privada que otras personas puedan leer. Tus claves y tus fechas serán otras.
+Note: La clave pública es la que se carga en el servicio. Es seguro mostrarla. El archivo sin `.pub` es la clave privada, y **no se muestra con `cat` ni se copia**. Los permisos te lo recuerdan: ssh se niega a usar una clave privada que otras personas puedan leer. Tus claves y tus fechas serán otras.
 
 ---
 
@@ -466,7 +500,7 @@ Overwrite (y/n)? n
 - `ssh-keygen` con un archivo que ya existe: te pregunta antes de reemplazarlo.
 - `n`: no reemplazar. Si dijeras `y`, perderías la clave anterior.
 
-Note: Una frase de contraseña protege el archivo: aunque alguien lo copie, no puede usarlo sin ella. Si la olvidás, no hay forma de recuperarla; se crea un par nuevo y se vuelve a cargar la pública. Las claves reales viven en la carpeta `.ssh` de tu usuario; acá no la tocamos. Hay un programa, ssh-agent, que recuerda la frase mientras trabajás; no lo usamos.
+Note: Una frase de contraseña protege el archivo: aunque alguien lo copie, no puede usarlo sin ella. Si la olvidás, no hay forma de recuperarla; se crea un par nuevo y se vuelve a cargar la pública. Las claves reales viven en la carpeta `.ssh` de tu usuario; acá no la tocamos.
 
 ---
 
@@ -480,7 +514,7 @@ Según la documentación de GitHub: en la configuración de tu cuenta, en la sec
 - La que se sube es siempre la **pública**.
 - La privada queda en tu computadora.
 
-Note: Esto lo dice la documentación oficial de GitHub y no lo ejecutamos. Si no tenés cuenta, no te preocupes: nada de este subtema depende de ella. Las consignas se hacen todas en tu máquina. Cuando tengas una cuenta, vas a repetir lo de esta diapositiva con una clave nueva y con frase de contraseña.
+Note: Esto lo dice la documentación oficial de GitHub y no lo ejecutamos. Si no tenés cuenta, nada de este subtema depende de ella: las consignas se hacen todas en tu máquina.
 
 ---
 
@@ -516,8 +550,6 @@ To /home/estudiante/practica/guiado/central.git
 branch 'main' set up to track 'origin/main'.
 estudiante@equipo:~/practica/guiado/yo$ git log --oneline --all
 2ac020d (HEAD -> main, origin/main) Primer commit
-estudiante@equipo:~/practica/guiado/yo$ exit
-exit
 ```
 
 - `git init --bare -b main central.git`: el lugar común.
@@ -526,13 +558,13 @@ exit
 - `git push -u origin main`: el primer envío.
 - `git log --oneline --all`: tu `main` y `origin/main` en el mismo commit.
 
-Note: Es el arranque de cualquier proyecto compartido: primero el lugar común, después tu copia, y al final el envío. Con un servicio como GitHub, el primer paso lo hacés en su web. Después viene el ciclo de siempre: cambiar, guardar, traer, integrar y enviar. Tus hashes serán otros.
+Note: Es el arranque de un proyecto compartido: primero el lugar común, después tu copia y el envío. Con GitHub, el primer paso se hace en su web. Tus hashes serán otros.
 
 ---
 
 ## Lectura
 
-Antes de las consignas, leé las fuentes oficiales. Son gratuitas y están en inglés. Las tres primeras son del libro Pro Git; las dos siguientes, de la documentación de GitHub:
+Antes de las consignas, leé las fuentes oficiales, gratuitas y en inglés. Las tres primeras son de Pro Git; las dos siguientes, de la documentación de GitHub:
 
 - {{ref:pg-remotos}}
 - {{ref:pg-ramas-remotas}}
@@ -540,7 +572,7 @@ Antes de las consignas, leé las fuentes oficiales. Son gratuitas y están en in
 - {{ref:gh-ssh-generar}}
 - {{ref:gh-ssh-agregar}}
 
-Note: Leelas en ese orden. En las de Pro Git vas a ver la rama principal con el nombre `master`, y `git pull` y `git fetch` explicados con más detalle. Las dos de GitHub explican pasos que no se pueden practicar sin una cuenta: leelas como referencia, sin ejecutar nada. Si alguna habla de `ssh-add` o `ssh-agent`, no lo uses todavía: la privada no se toca fuera de la carpeta de práctica.
+Note: Leelas en ese orden. En las de Pro Git vas a ver la rama principal con el nombre `master`. Las dos de GitHub explican pasos que no se pueden practicar sin una cuenta: leelas como referencia, sin ejecutar nada ni usar `ssh-add` o `ssh-agent`.
 
 ---
 
@@ -555,13 +587,13 @@ Un remoto sirve para respaldar tu trabajo y para compartirlo. Se usa siempre que
 > [!OJO]
 > Existe una opción para forzar el envío y pisar lo del remoto. No se usa en este curso: puede borrar el trabajo de otras personas.
 
-Note: Hay otra forma de identificarse ante un servicio, con usuario y contraseña o con una ficha que da el servicio, sobre una dirección que empieza con `https`. SSH es una de las opciones y es la que vemos acá; la elección depende del servicio y del equipo. No cubrimos aquí las propuestas de cambio de un servicio (los pull requests) ni los permisos del repositorio.
+Note: Hay otra forma de identificarse ante un servicio: una ficha que da el servicio, sobre una dirección que empieza con `https`. SSH es la que vemos acá; la elección depende del servicio y del equipo.
 
 ---
 
 ## Errores frecuentes: el remoto
 
-Tres errores comunes: enviar sin haber conectado un remoto, nombrar un remoto que no existe y clonar una dirección equivocada. Todos se leen en el mensaje:
+Dos errores comunes: enviar sin haber conectado un remoto y clonar una dirección equivocada. Los dos se leen en el mensaje:
 
 ```consola
 estudiante@equipo:~/practica$ mkdir solo
@@ -586,21 +618,14 @@ and then push using the remote name
 
     git push <name>
 
-estudiante@equipo:~/practica/solo$ git push origin main
-fatal: 'origin' does not appear to be a git repository
-fatal: Could not read from remote repository.
-
-Please make sure you have the correct access rights
-and the repository exists.
 estudiante@equipo:~/practica/solo$ git clone no-existe.git
 fatal: repository 'no-existe.git' does not exist
 ```
 
 - `git push` en un repositorio sin remoto: no hay destino configurado.
-- `git push origin main`: no existe ningún remoto llamado `origin`.
 - `git clone no-existe.git`: esa dirección no existe.
 
-Note: Los dos primeros mensajes te dicen lo mismo: el repositorio todavía no sabe a dónde mandar. La solución es clonar de un remoto, o conectar uno, algo que no vemos acá. El último es un error de dirección: revisá que la carpeta o la URL exista.
+Note: El primer mensaje dice que el repositorio todavía no sabe a dónde mandar: se arregla con `git remote add`, como en la diapositiva «Conectar un repositorio que ya existe». El segundo es un error de dirección: revisá que la carpeta o la URL exista.
 
 ---
 
@@ -641,7 +666,7 @@ fatal: Need to specify how to reconcile divergent branches.
 - `git pull` después de que Beto envió y Ana hizo un commit propio: trae lo nuevo y se detiene.
 - `Need to specify how to reconcile divergent branches`: Git pide que elijas cómo juntar las dos historias.
 
-Note: Es el mismo caso de las diapositivas anteriores, pero con `pull`, que decide por vos. El mensaje ofrece tres formas; una de ellas, el rebase, no se ve en este curso. La salida conocida es la de antes: `git fetch` y `git merge origin/main`, que ya sabés hacer, y después `git push`. Nada se perdió: tu commit sigue en tu rama.
+Note: Es el caso de las diapositivas anteriores, pero con `pull`. El mensaje ofrece tres formas; el rebase no se ve en este curso. La salida conocida es la de antes: `git fetch` y `git merge origin/main`, que ya sabés hacer, y después `git push`. Nada se perdió: tu commit sigue en tu rama. El mensaje sugiere `git config --global`, pero este curso no usa `--global` y no hay que ejecutarlo.
 
 ---
 
@@ -655,7 +680,7 @@ Se hacen en tu Ubuntu, en una carpeta propia dentro de tu carpeta de práctica y
 4. Armar un remoto, dos copias y un ciclo completo de trabajo.
 5. Crear un par de claves de práctica, mostrar la pública y explicar qué se comparte.
 
-Note: Cada consigna dice qué entregar. Ninguna necesita internet ni una cuenta, ni toca la carpeta `.ssh` de tu usuario. Todos los remotos son carpetas creadas por vos, y las claves se crean dentro de tu carpeta de práctica y se borran al final. Corré `git status` antes de cada paso para saber dónde estás.
+Note: Cada consigna dice qué entregar. Ninguna necesita internet ni una cuenta, ni toca la carpeta `.ssh` de tu usuario: los remotos son carpetas tuyas y las claves se crean y se borran en tu carpeta de práctica.
 
 ---
 
@@ -668,4 +693,4 @@ Hoy conectaste repositorios entre sí y viste cómo un servicio te reconoce.
 - Un envío rechazado se arregla trayendo, integrando y enviando de nuevo.
 - Con SSH, el par de claves: la pública se comparte, la privada nunca.
 
-Note: Con esto cerrás la unidad de Git: ya sabés guardar, ramificar, juntar y compartir. Lo que no probaste, subir la clave a GitHub y conectarte, queda para cuando tengas una cuenta, siguiendo la documentación oficial. Antes de seguir, comprobá que podés crear un remoto, clonarlo dos veces y pasar un cambio de una copia a la otra sin mirar esta presentación.
+Note: Con esto cerrás la unidad de Git: guardar, ramificar, juntar y compartir. Lo que no probaste (subir la clave a GitHub y conectarte) queda para cuando tengas una cuenta. Antes de seguir, comprobá que podés crear un remoto, clonarlo dos veces y pasar un cambio de una copia a la otra sin mirar esta presentación.
