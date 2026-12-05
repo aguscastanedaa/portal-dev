@@ -804,3 +804,32 @@ describe('índice de subtemas (M6)', () => {
     assert.match(texto(caja), /Subtema \(\d+ planificados, \d+ escritos\)/);
   });
 });
+
+describe('prueba de etapa en la página de la etapa (C6, ADR 012)', () => {
+  test('antes del texto de la prueba están el aviso de que se hace fuera de la app y el requisito previo', async () => {
+    const html = await pagina('etapas/e2');
+    const tarjeta = trozo(html, 'data-prueba-de-etapa="e2"', '</section>');
+    const aviso = tarjeta.indexOf('data-fuera-de-la-app');
+    const requisito = tarjeta.indexOf('data-requisito-previo');
+    const cuerpo = tarjeta.indexOf('mini proyecto de prueba');
+    assert.ok(aviso > 0 && requisito > aviso && cuerpo > requisito, `orden: ${aviso} ${requisito} ${cuerpo}`);
+    assert.match(texto(trozo(tarjeta, 'data-fuera-de-la-app', '</p>')), /Esta prueba se hace fuera de la app/);
+    assert.match(texto(trozo(tarjeta, 'data-requisito-previo', '</div>')), /Requisito previo: antes de empezar el reloj DATO FICTICIO: tener una cuenta inventada/);
+  });
+
+  test('el texto de la prueba se ve como Markdown (título, secciones y listas) y el botón de aprobar sigue donde estaba', async () => {
+    const html = await pagina('etapas/e2');
+    const tarjeta = trozo(html, 'data-prueba-de-etapa="e2"', '</section>');
+    assert.match(tarjeta, /<h3[^>]*>DATO FICTICIO: mini proyecto de prueba<\/h3>/);
+    assert.equal(veces(tarjeta, /<h4[^>]*>/g), 2);
+    assert.match(tarjeta, /<li>Sin IA\.<\/li>/);
+    assert.match(html, /data-prueba="e2"[\s\S]*data-accion="aprobar"[\s\S]*data-accion="deshacer"/);
+  });
+
+  test('una etapa con la prueba pendiente muestra el aviso, no inventa requisito previo y dice «Pendiente de definir»', async () => {
+    const tarjeta = trozo(await pagina('etapas/e1'), 'data-prueba-de-etapa="e1"', '</section>');
+    assert.match(tarjeta, /data-fuera-de-la-app/);
+    assert.doesNotMatch(tarjeta, /data-requisito-previo/);
+    assert.match(texto(tarjeta), /Pendiente de definir/);
+  });
+});

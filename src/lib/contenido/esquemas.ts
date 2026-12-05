@@ -51,6 +51,11 @@ export const esquemaEtapa = z.strictObject({
   /** Texto de la columna "Contenido" del Roadmap. */
   contenidoBreve: texto,
   pruebaDeEtapa: z.union([z.literal(PRUEBA_PENDIENTE), texto]),
+  /**
+   * C6 (ADR 012): lo que hay que tener hecho antes de empezar el reloj de la prueba (cuentas, claves, repositorios).
+   * Markdown, opcional. La página lo muestra antes del texto de la prueba.
+   */
+  requisitoPrevioDePrueba: texto.optional(),
 });
 
 /**

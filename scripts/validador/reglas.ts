@@ -171,7 +171,7 @@ export function regla2Referencias(c: Contenido): Problema[] {
 
   for (const { archivo, datos, cuerpo } of c.etapas) {
     exigir(hay.etapas, datos.requiere, 'Requiere la etapa', archivo, datos.id);
-    revisarTexto(`${cuerpo}\n${datos.pruebaDeEtapa}`, archivo, datos.id);
+    revisarTexto(`${cuerpo}\n${datos.pruebaDeEtapa}\n${datos.requisitoPrevioDePrueba ?? ''}`, archivo, datos.id);
   }
   for (const { archivo, datos, cuerpo } of c.unidades) {
     exigir(hay.etapas, [datos.etapa], 'Pertenece a la etapa', archivo, datos.id);
@@ -812,7 +812,7 @@ export function reglasDeFormato(c: Contenido): Problema[] {
     if (!cuerpo.trim()) {
       p.push(problema(ERROR, 'esquema', archivo, datos.id, 'Falta el objetivo (el texto debajo de los metadatos).'));
     }
-    marcas(`${cuerpo}\n${datos.pruebaDeEtapa}`, archivo, datos.id);
+    marcas(`${cuerpo}\n${datos.pruebaDeEtapa}\n${datos.requisitoPrevioDePrueba ?? ''}`, archivo, datos.id);
   }
   for (const { archivo, datos, cuerpo } of c.unidades) marcas(cuerpo, archivo, datos.id);
   for (const { archivo, datos, cuerpo } of c.subtemas) {

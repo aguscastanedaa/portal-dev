@@ -38,6 +38,7 @@ const indices = await leerIndices();
 const resumenDeEtapa = sumarResumenes(propias.map((u) => resumirIndice(indices.get(u.data.id))));
 const sinPlan = propias.filter((u) => !indices.has(u.data.id)).length;
 const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownAHtml(etapa.pruebaDeEtapa);
+const requisitoPrevio = etapa.requisitoPrevioDePrueba === undefined ? null : await markdownAHtml(etapa.requisitoPrevioDePrueba);
 ---
 
 <Base titulo={`${codigo} ${etapa.titulo}`} seccion="roadmap" etapa={etapa.id}>
@@ -131,8 +132,18 @@ const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownA
         )}
       </section>
 
-      <section class="tarjeta texto" aria-labelledby="prueba">
+      <section class="tarjeta texto" aria-labelledby="prueba" data-prueba-de-etapa={etapa.id}>
         <h2 id="prueba">Prueba de etapa</h2>
+        <p class="aviso" data-fuera-de-la-app>
+          <span aria-hidden="true">⚠ </span>
+          <strong>Esta prueba se hace fuera de la app.</strong> Acá se muestra la consigna y se registra el resultado: la app no corrige nada ni ejecuta código.
+        </p>
+        {requisitoPrevio !== null && (
+          <div class="requisito-previo" data-requisito-previo>
+            <h3>Requisito previo: antes de empezar el reloj</h3>
+            <Fragment set:html={requisitoPrevio} />
+          </div>
+        )}
         {prueba === null ? <p>{PRUEBA_PENDIENTE}</p> : <Fragment set:html={prueba} />}
       </section>
     </div>
@@ -281,5 +292,22 @@ const prueba = etapa.pruebaDeEtapa === PRUEBA_PENDIENTE ? null : await markdownA
   .tarjeta .ayuda {
     margin-top: 0.75rem;
     font-size: 0.8125rem;
+  }
+
+  .requisito-previo {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--acento);
+    border-radius: var(--radio-boton);
+  }
+
+  .requisito-previo h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .requisito-previo :global(p:last-child) {
+    margin-bottom: 0;
   }
 </style>
