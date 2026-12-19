@@ -6,6 +6,12 @@
 > Marcas: **[Decidido]** cerrado · **[Hipótesis]** estimación a ajustar · **[Pendiente]** falta decidir o verificar.
 
 Fecha: 2026-11-30. Meta de la primera entrega: **2026-12-11**.
+**v1.1.6 (2026-12-04):** regla C4: de 8 a `max(12, 3 × subtemas escritos)` preguntas por unidad escrita y al menos 3 por subtema; el cuestionario permite elegir «Toda la unidad» o «Solo un subtema»; la duración se mide con una sola fórmula (la del validador); subtema 4 pasa a 100 min.
+
+**v1.1.5 (2026-12-03):** D13: SSH mínimo (par de claves y autenticación en GitHub) dentro de `e0-git-remotos`; SSH completo, Vim y tmux quedan como pendientes opcionales para después del 11/12.
+
+**v1.1.4 (tras M5, 2026-12-01):** más profundidad: cada diapositiva explica más su concepto (sin más diapositivas) y la explicación ampliada también (el subtema pasa de 75 a unos 100 minutos: unos 45 de presentación y explicación, 30 de lectura y 25 de consignas; la presentación ocupa como mucho la mitad: 50 min); nuevo valor de diseño `--borde-control: #8c8a84` para botones secundarios; mejoras visuales dentro de la paleta actual (cuadros destacados, íconos simples, portada de subtema, letra más grande en diapositivas); enlaces a las fuentes originales. Ver sección 12.
+
 **v1.1.3 (tras C1 paso 1, 2026-11-30):** el ejecutar comandos en Ubuntu permite LEER fuera de la carpeta temporal (nunca escribir); C4 aclarada; ejemplos con usuario genérico. Ver sección 12.
 
 **v1.1.2 (tras M1, 2026-11-30):** el estado de unidad ignora los subtemas opcionales; `parcial` exige descripción y aplica la regla del 40 % como aviso; el aviso C13 solo salta si la parte citada no está verificada; el subtema muestra sus requisitos. Ver sección 12.
@@ -39,6 +45,7 @@ Un portal personal de estudio de ingeniería de software: roadmap por etapas con
 | D10 | Solo local (`npm run dev`) en esta primera fase. Publicar en la web es opcional y posterior | Decidido |
 | D11 | Primera entrega (11/12): **E0 completa** con la app funcionando de punta a punta. E1 se escribe **después**, durante tu primera semana de estudio | Decidido |
 | D12 | Todo el contenido nace `borrador`. Solo **vos** lo pasás a `revisado` | Decidido |
+| D13 | **SSH mínimo dentro de `e0-git-remotos`** (subtema 9): crear un par de claves, qué son la clave pública y la privada, y usarlas para autenticarse en GitHub. No suma subtemas. Lo que dependa de GitHub real (cuenta, cargar la clave en la web) se cita de la documentación oficial y queda «no probado»; lo prueba el usuario. Se decidió el 2026-12-03 (antes SSH figuraba como «Propuesta: fuera de E0» en `e0-subtemas.md`, sin decisión del usuario) | Decidido |
 
 ---
 
@@ -145,7 +152,8 @@ Estilo y estructura según la maqueta (`*.dc.html`). Lo marcado **NUEVO** o **CA
 | Elemento | Valor |
 |---|---|
 | Fondo de página / tarjetas | `#F7F6F3` / `#FFFFFF` |
-| Bordes | `#DAD8D2` |
+| Bordes (decorativos) | `#DAD8D2` |
+| Borde de controles (botones secundarios, desde v1.1.4) | `#8C8A84` (3,19 : 1 sobre la página, 3,45 : 1 sobre blanco) |
 | Texto / texto secundario / texto medio | `#1B1B1A` / `#5C5C57` / `#33332F` |
 | Acento | `#0B5C5C`, fondo suave `#DDEEEE` |
 | Etiqueta F | fondo `#FBE9C8`, texto `#6B4400` |
@@ -168,7 +176,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | C1 | **Unidad:** nuevo campo `contenido`: `planificada` \| `parcial` \| `escrita`. Una unidad `planificada` solo exige id, etapa, título y orden; no se le aplican las reglas de subtemas. Una `parcial` exige descripción de la unidad y que **cada subtema escrito** esté completo (presentación, referencias, consignas y al menos 1 pregunta) pero **no** exige las 8 a 12 preguntas de la unidad ni los términos de conjunto; esas reglas se aplican cuando pasa a `escrita` |
 | C2 | **Regla 10 reemplazada:** el build **no falla** por `borrador`. Falla si una unidad `revisada` contiene subtemas en `borrador`. Los borradores se muestran con la marca BORRADOR |
 | C3 | **Cuestionario:** la posición de `correcta` en el archivo no importa (la app mezcla). Cada opción **incorrecta** lleva `error`: el error de razonamiento real que representa. Error de build si falta |
-| C4 | **Calidad de preguntas (error de build, por unidad escrita; en unidad `parcial` SOLO la regla del 40 % pasa a aviso, todo lo demás sigue siendo error):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 1 pregunta por subtema; 8 a 12 por unidad. **Aviso** si más de un tercio son de puro recuerdo |
+| C4 | **Calidad de preguntas (error de build, por unidad escrita; en unidad `parcial` SOLO la regla del 40 % pasa a aviso, todo lo demás sigue siendo error):** la correcta no puede ser la opción más larga en más del 40 % de las preguntas; ninguna opción puede medir más del doble que otra; todas las preguntas con explicación; 4 opciones; una sola correcta; al menos 3 preguntas por subtema escrito; de 8 a `max(12, 3 × subtemas escritos)` por unidad (v1.1.6). El cuestionario deja elegir «Toda la unidad» o «Solo un subtema»; el mejor resultado se guarda por alcance. **Aviso** si más de un tercio son de puro recuerdo |
 | C5 | **Sintaxis de presentación (propia, mínima):** `---` separa diapositivas; `Note:` abre la **explicación ampliada** de esa diapositiva (se muestra debajo del visor, no dentro de la diapositiva); `{{t:id}}` término del glosario; `{{ref:id}}` referencia del subtema. No se usan atributos de reveal.js ni separadores verticales. El Markdown se convierte a HTML al compilar y reveal.js solo muestra el resultado |
 | C6 | **Regla 8 precisada:** todo `{{t:id}}` usado en una presentación debe estar en `terminos` del subtema (error). Un término declarado y no usado es aviso |
 | C7 | **Regla 9 precisada:** las definiciones del glosario referencian otros términos con `{{t:id}}`, y el build verifica que existan. El texto libre no se verifica |
@@ -192,7 +200,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 
 **Estándar de cada subtema:**
 - Presentación de **mínimo 8 diapositivas, sin máximo**: la cantidad sale de los conceptos (C11). Cada diapositiva de contenido lleva su **explicación ampliada**. Plantilla del esquema (portada, motivación, concepto, en el sistema completo, ejemplo guiado, lectura, cuándo sí y cuándo no, errores frecuentes, consignas, cierre).
-- Reparto orientativo de los 75 min: unos 35 de presentación y explicación, unos 25 de lectura de la bibliografía y unos 15 de consignas.
+- Reparto orientativo de los 100 min (desde v1.1.4; antes eran 75: 35/25/15): unos 45 de presentación y explicación, unos 30 de lectura de la bibliografía y unos 25 de consignas. La profundidad se agrega EN LA PROPIA DIAPOSITIVA (cada concepto se explica en varias frases, con el porqué y un ejemplo; sin aumentar la cantidad de diapositivas ni pasar de 2 conceptos nuevos por diapositiva) y se completa en la explicación ampliada (errores típicos, relaciones con lo anterior y lo que viene, «probalo vos»). Orientación: unas 110 a 150 palabras visibles por diapositiva de concepto y unas 80 a 120 en su Note:; el total de la presentación apunta a unos 4000 a 4500 palabras para 25 diapositivas (tope del validador: 50 min).
 - **Un concepto nuevo por diapositiva** (máximo dos). De lo concreto a lo abstracto: situación, "mirá qué hace" (cada comando con su traducción línea por línea), definición, modelo mental, error típico.
 - Ninguna jerga ni sintaxis antes de definirla. Los ejemplos parten de lo que ya conocés (IDE, web, git desde el IDE).
 - Referencias a la bibliografía con **parte exacta verificada** o sin parte (`completo`).
@@ -252,6 +260,7 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | Criterios de las pruebas de etapa E1 a E9 | Antes de estudiar cada etapa |
 | Mermaid (diagramas) | Después de M5 |
 | Fuente para autenticación con remoto de Git | Al escribir `e0-git-remotos` |
+| SSH completo (conectarse a otra máquina, claves, copiar archivos) como subtema opcional, quizá en E1 después de TLS; Vim y tmux como complementos opcionales de E0; depuración y empaquetado | Después del 11/12: el usuario decide |
 | Clases 2, 3 y 5 de Missing Semester 2026; Pro Git cap. 2 sobre remotos | Al escribir los subtemas que las usan |
 
 ---
@@ -268,3 +277,6 @@ Vale `esquema-de-contenido.md` v0.2 con **estas modificaciones** (prevalecen):
 | v1.1.1 (tras M0) | Ubuntu en WSL2 como entorno de aprendizaje; `contenido: parcial` (C1); `subtemasPlanificados` y `opcional` (C12); recursos `no-verificado` fallan el build (C13); `id` de referencia (C14); avance de etapa con denominador planificado (5.10); reglas de consulta de la prueba de E0; filtro de Bibliografía para `rfc` y `repositorio`; 24 unidades en lugar de 23 |
 | v1.1.2 (tras M1) | Estado de unidad sin opcionales (5.4); `parcial` exige descripción (C1); regla del 40 % como aviso en `parcial` (C4); aviso C13 solo con parte sin verificar; línea Requiere en el subtema (5.6) |
 | v1.1.3 (tras C1 paso 1) | Lectura permitida fuera de la carpeta temporal (solo directorios del sistema); C4 aclarada; usuario genérico en salidas publicadas |
+| v1.1.4 (tras M5) | Profundidad en cada diapositiva y en su explicación ampliada, sin más diapositivas; subtema de unos 100 min (reparto 45/30/25, tope de presentación 50 min); `--borde-control`; mejoras visuales dentro de la paleta; enlaces a fuentes originales; M4 y M5 aprobados |
+| v1.1.6 (2026-12-04) | Regla de preguntas por unidad (mín. 8, máx. `max(12, 3×subtemas)`, ≥3 por subtema); cuestionario por subtema; duración con la fórmula del validador |
+| v1.1.5 (2026-12-03) | D13: SSH mínimo dentro de `e0-git-remotos`; pendientes opcionales para después del 11/12 (SSH completo, Vim, tmux, depuración, empaquetado) |
