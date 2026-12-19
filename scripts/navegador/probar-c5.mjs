@@ -65,7 +65,7 @@ try {
           const k = await texto(16);
           comprobar('diapositiva 16: ssh-keygen con -f dentro de la carpeta de práctica, sin tocar .ssh', k.titulo === 'Crear el par con ssh-keygen' && k.texto.includes('ssh-keygen -t ed25519 -f claves/mi_clave') && !/\/\.ssh\//.test(k.texto), k.titulo);
           const g = await texto(19);
-          comprobar('diapositiva 19: lo que necesita GitHub está marcado como no probado', /no probado/i.test(g.titulo) && /no se probó/.test(g.texto) && /cuenta de GitHub/.test(g.texto), g.titulo);
+          comprobar('diapositiva 19: lo probado por el usuario con GitHub se dice como tal, sin su nombre real, y lo que falta sigue marcado como no probado', /probado por el usuario/i.test(g.titulo) && /2026-12-19/.test(g.texto) && /No probado/.test(g.texto) && /clonar por SSH/.test(g.texto) && g.texto.includes('SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU') && g.texto.includes('Hi USUARIO!'), g.titulo);
           const t = (await Promise.all([15, 16, 17, 18].map(texto))).map((x) => x.texto).join(' ');
           comprobar('ninguna diapositiva de claves muestra el contenido de una clave privada', !/BEGIN OPENSSH PRIVATE KEY|PRIVATE KEY-----/.test(t) && t.includes('ssh-ed25519 AAAA'), '');
         }
