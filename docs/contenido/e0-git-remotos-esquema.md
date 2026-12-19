@@ -58,7 +58,7 @@ Ubuntu 26.04.1 LTS en WSL2, `git version 2.53.0`, `OpenSSH_10.2p1`. Todo ocurre 
 | 15 | Crear el par con ssh-keygen | clave pública; `ssh-keygen` | 141 + 63 |
 | 16 | Ver la clave pública | `ls -l` de las claves; `cat` de la pública | 97 + 60 |
 | 17 | Cuidar las claves | cuidar las claves; `ssh-keygen` ante un archivo repetido | 84 + 64 |
-| 18 | Usar la clave en GitHub (no probado) | GitHub (no probado) | 114 + 54 |
+| 18 | Usar la clave en GitHub (probado por el usuario) | GitHub (probado por el usuario) | 114 + 54 |
 | 19 | Ejemplo guiado: de un remoto a un envío | — (ejemplo guiado) | 208 + 48 |
 | 20 | Lectura | — | 36 + 71 |
 | 21 | Cuándo conviene cada cosa | — | 88 + 65 |
@@ -349,8 +349,9 @@ Posiciones de la correcta: {"c":3,"a":3,"d":3,"b":3}
 | `git pull` | 23 | Ejecutado |
 | `git push --force` | diapositivas 21 (aviso) | **No ejecutado**: solo se dice, sin escribirlo, que existe una opción que fuerza el envío y que no se usa |
 | `git config pull.rebase ...` | diapositiva 23 (aviso de Git) | **No ejecutado**: aparece solo dentro del mensaje real de Git |
-| Subir la clave a GitHub y `ssh -T git@github.com` | diapositiva 18 | **No probado**: requiere una cuenta; se explica según la documentación oficial |
-| Clonar por una dirección SSH de GitHub | no está en el texto | **No probado y no incluido** |
+| Generar el par con `ssh-keygen -t ed25519 -C` (ubicación por defecto, con frase de contraseña), cargar la pública y `ssh -T git@github.com` | diapositiva 18 | **Probado por el usuario el 2026-12-19** en su Ubuntu (WSL2) con una cuenta real; respondió «Hi USUARIO! You've successfully authenticated, but GitHub does not provide shell access.». La primera conexión mostró la huella ED25519 y pidió `yes`; la huella `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` coincide con la de la documentación «GitHub's SSH key fingerprints» (comparada el 2026-12-19). No se publican su usuario ni su correo |
+| Clonar por una dirección SSH de GitHub | no está en el texto | **No probado y no incluido** (queda para la prueba de E0) |
+| `git remote add` con una dirección de GitHub y enviar a GitHub | diapositiva 13 (nota «No probado») | **No probado**; queda para la prueba de E0 |
 | `ssh-add`, `ssh-agent`, `~/.ssh` | diapositivas 17 y 20 (notas) | **No ejecutado**: solo se nombran para decir que no se usan |
 
 ### Transcripción real de la presentación

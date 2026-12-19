@@ -504,17 +504,17 @@ Note: Una frase de contraseña protege el archivo: aunque alguien lo copie, no p
 
 ---
 
-## Usar la clave en GitHub (no probado)
+## Usar la clave en GitHub (probado por el usuario)
 
 > [!OJO]
-> Esta diapositiva **no se probó**: requiere una cuenta de GitHub. Se explica según la documentación oficial; los pasos exactos pueden cambiar. Probalo vos si tenés cuenta.
+> Probado por el usuario el 2026-12-19 en Ubuntu (WSL2), con cuenta real: par ed25519 en la ubicación por defecto, con frase de contraseña. **No probado:** clonar por SSH, `git remote add` con una dirección de GitHub y enviar a GitHub.
 
-Según la documentación de GitHub: en la configuración de tu cuenta, en la sección de claves SSH y GPG, agregás una clave nueva y pegás el contenido de tu clave pública, el archivo que termina en `.pub`. Para comprobar la conexión se usa `ssh -T git@github.com`: si todo está bien, GitHub saluda con tu nombre de usuario y avisa que no da acceso a una terminal.
+En la configuración de tu cuenta, en claves SSH y GPG, agregás una clave nueva y pegás tu clave pública, la que termina en `.pub`. Luego se usa `ssh -T git@github.com`. La primera vez muestra la huella del servidor y pide confirmar con `yes`: compará esa huella con la de la documentación de GitHub (ED25519: `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`). La respuesta fue «Hi USUARIO! You've successfully authenticated, but GitHub does not provide shell access.».
 
-- La que se sube es siempre la **pública**.
+- Se sube siempre la **pública**.
 - La privada queda en tu computadora.
 
-Note: Esto lo dice la documentación oficial de GitHub y no lo ejecutamos. Si no tenés cuenta, nada de este subtema depende de ella: las consignas se hacen todas en tu máquina.
+Note: Los pasos coinciden con la documentación oficial de GitHub. En las consignas no se usa tu carpeta `.ssh`.
 
 ---
 
